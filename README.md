@@ -93,6 +93,35 @@ CSVs (inlined as `window.SAMPLE`) into `index.html`.
 > *function* on purpose: the minified libraries contain `$` sequences that
 > `String.replace` would otherwise mis-interpret as `$&` / `$'` patterns.
 
+## Deploy to Netlify (behind a login)
+
+The app is a static file, so hosting it is just serving `index.html` over
+HTTPS with an access gate in front. This repo ships the config for a
+password-protected Netlify deploy — the uploaded support data is still
+processed entirely in the browser, so the gate only controls who can open the
+page; no data is ever sent to the host.
+
+`netlify.toml` builds `index.html` into `dist/`, and
+`netlify/edge-functions/auth.js` puts the whole site behind HTTP Basic Auth.
+
+**Setup (once):**
+
+1. In Netlify, **Add new site → Import from Git**, pick this repo, and choose
+   the branch to deploy. The build command and publish dir come from
+   `netlify.toml` — leave them as detected.
+2. **Site settings → Environment variables**, add:
+   - `SITE_PASSWORD` — a strong shared password (**required**).
+   - `SITE_USER` — optional, defaults to `sectigo`.
+3. Deploy. Visitors get a login prompt; only the right user/password gets in.
+   Everything is served over automatic HTTPS.
+
+To rotate the password, change `SITE_PASSWORD` and redeploy. The password lives
+only in Netlify's environment — never in the repo.
+
+> **Want per-person SSO** (logins tied to your identity provider) instead of one
+> shared password? Use Netlify's paid password/SSO protection, or swap the edge
+> function for an OAuth gate — a small change. Ask and I'll add it.
+
 ## The KPI engine
 
 `src/kpi.js` is the reusable core and is deliberately decoupled from the UI. Each

@@ -7,3 +7,6 @@ package-lock.json
 *.pptx
 *.png
 !docs/*.png
+
+# netlify build output
+dist/

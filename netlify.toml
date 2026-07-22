@@ -1,0 +1,21 @@
+# Netlify deploy config for the Support KPI Board.
+# The app is one self-contained static file built from src/ by build.mjs.
+# Access is gated by the edge function in netlify/edge-functions/auth.js,
+# which enforces HTTP Basic Auth using SITE_USER / SITE_PASSWORD env vars
+# (set those in the Netlify UI — never commit the password).
+
+[build]
+  command = "node build.mjs && rm -rf dist && mkdir dist && cp index.html dist/index.html"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Belt-and-suspenders security headers on every response.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
