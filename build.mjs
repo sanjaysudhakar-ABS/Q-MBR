@@ -21,14 +21,13 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 // Load order matters: vendor libs first, then engine, sample data, controller.
 // Each file carries its own identifying comment header, so wrap it verbatim.
+// Charts are hand-rolled SVG (kpi-charts.js) and PNG export is self-contained,
+// so Chart.js / PptxGenJS / html-to-image are no longer bundled.
 const FILES = [
   'vendor/papaparse.min.js',
   'vendor/xlsx.full.min.js',
-  'vendor/chart.umd.min.js',
-  'vendor/pptxgen.bundle.js',
-  'vendor/htmltoimage.min.js',
   'src/kpi.js',
-  'src/rollup.js',
+  'src/kpi-charts.js',
 ];
 
 const script = (body) => `<script>\n${body.trim()}\n</script>`;

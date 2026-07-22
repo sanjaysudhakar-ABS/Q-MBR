@@ -1,308 +1,294 @@
 'use strict';
-/* Board-slide app controller. Reuses window.KPI + window.ROLLUP.
-   Renders the composed slide as a live DOM node (so PNG/SVG/copy all come from one source),
-   with Chart.js panels, editable data table, targets, YoY, segment, and decision bar. */
+/* ============================================================================
+   app.js — Support KPI board controller.
+
+   Loads raw Cases / Surveys / Calls / Chats exports (CSV or XLSX), computes
+   all metrics with the kpi.js engine at the selected grain, and renders one
+   interactive tile per metric: switchable chart type (bar/line/area/donut),
+   hover values, target status, and a per-metric deck-ready PNG export.
+   Channels with no data show an "upload export" empty state.
+============================================================================ */
+const KPI = window.KPI, KC = window.KPICharts;
+
+/* channel → upload metadata (source names match the requirements sheet) */
+const CH = {
+  calls:  { label:'Calls',  source:'Zoom',        upload:'Zoom Calls export' },
+  chats:  { label:'Chats',  source:'Zoom',        upload:'Zoom Chats export' },
+  cases:  { label:'Cases',  source:'Salesforce',  upload:'Salesforce Cases export' },
+  survey: { label:'Voice of Customer', source:'SurveyMonkey', upload:'SurveyMonkey export' },
+};
+const GROUP_ORDER = ['calls','chats','cases','survey'];
+
+/* one-line definitions for the catalog (mapped from Reporting_Requirements.xlsx) */
+const DEF = {
+  calls_offered:'Calls received (entered the queue).', calls_handled:'Calls answered by agents.',
+  calls_abandoned:'Calls abandoned in the queue.', calls_transferred:'Warm + direct transfers.',
+  calls_sla:'% of calls answered within SLA.', calls_abandon_pct:'Abandoned ÷ offered.',
+  calls_aht:'Talk + hold + wrap-up per call.',
+  chats_offered:'Chats received (entered the queue).', chats_handled:'Chats answered by agents.',
+  chats_overflowed:'Chats overflowed / abandoned.', chats_transferred:'Warm + direct transfers.',
+  chats_sla:'% of chats answered within SLA.', chats_overflow_pct:'Overflowed ÷ offered.',
+  chats_aht:'Talk + hold + wrap-up per chat.', chats_msgs:'Total messages ÷ total chats.',
+  cases_offered:'Cases offered to Tech Support.', cases_closed:'Cases with status = Closed.',
+  cases_frt:'First email response − case created.', cases_fdr:'% closed within 1 day of creation.',
+  cases_resolution:'Avg (closed − created).', cases_frt_assigned:'First response − agent assigned.',
+  cases_fdr_assigned:'% closed ≤1 day of agent assignment.', cases_resolution_assigned:'Avg (closed − assigned).',
+  cases_time_between:'Avg customer→agent reply gap.', cases_emails:'Total emails ÷ total cases.',
+  cases_transfer_in:'Cases moved into Tech Support.', cases_transfer_out:'Cases moved out of Tech Support.',
+  cases_reopened:'Closed cases reopened on customer reply.', cases_return_rate:'Reopened ÷ offered.',
+  survey_ces:'% who found it easy to resolve their issue.', survey_csat:'Positive surveys ÷ total.',
+  survey_nps:'(Promoters − Detractors) ÷ responses.',
+};
+/* metric-appropriate default chart type */
+function defaultType(kpi){
+  if(kpi.format==='nps') return 'donut';
+  if(kpi.format==='pct') return 'line';
+  if(kpi.format==='hms'||kpi.format==='hours'||kpi.format==='days') return 'area';
+  return 'bar';
+}
 
 const S = {
-  cases:null, surveys:null,          // normalized rows
-  segDim:'platformType', segVal:'__ALL__',
-  yoy:true, showTargets:true,
-  targets:{ volume:4700, fdr:60, resHours:12 },
-  title:'Support KPI Trends', segLabel:'All Tiers',
-  decision:{
-    well:'First day resolution improved this period\nVolume growth absorbed without added headcount',
-    watch:'Ticket volume trending up year over year\nStaffing holding through the quarter',
-    ask:'Approve knowledge-base investment to hold resolution time under target.',
-  },
-  board:null, charts:{},
+  rows:{ calls:[], chats:[], cases:[], survey:[] },
+  grain:'monthly', segVal:'__ALL__',
+  types:{},                 // kpi.id → chart type
+  views:{},                 // kpi.id → computed view (full trend, from computeKpi)
+  win:{},                   // channel → {s,e} slice of the trend to display
+  segments:[],
 };
-
-const PAL = { ink:'#0E3B3B', teal:'#12b3a6', bar:'#0E6E68', barHi:'#2DE0C8', prior:'#9DB8B6',
-  target:'#8A9A9A', text:'#23403F', muted:'#6E8683', slideBg:'#F1EFE9', mint:'#2DE0C8', ask:'#F6C6AE' };
-
-function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmtVol(v){ return v==null?'—':Math.round(v).toLocaleString(); }
-function fmtPct(v){ return v==null?'—':v+'%'; }
-function fmtHrs(v){ return v==null?'—':v+' hrs'; }
-
-/* ---------- data load ---------- */
-async function loadFile(kind, file){
-  const rows = await parseTabular(file);
-  const clean = rows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
-  const ch = kind==='cases'?'cases':'survey';
-  const norm = KPI.normalizeRows(ch, clean, KPI.guessMapping(ch, Object.keys(clean[0])));
-  if (kind==='cases') S.cases = norm; else S.surveys = norm;
-  document.getElementById('load-status').textContent =
-    `${kind==='cases'?'Cases':'Surveys'}: ${clean.length.toLocaleString()} rows loaded.`;
-  refreshBoard();
+/* how many recent periods to show per grain */
+const WINDOW = { daily:30, weekly:16, monthly:12, quarterly:8, annual:5 };
+/* replicate kpi.js grain bucketing so we can window the trend consistently */
+function grainKey(grain, d){
+  const y=d.getFullYear();
+  if(grain==='daily')   return d.toISOString().slice(0,10);
+  if(grain==='weekly'){ const dt=new Date(d); const day=(dt.getDay()+6)%7; dt.setDate(dt.getDate()-day); return dt.toISOString().slice(0,10); }
+  if(grain==='monthly') return y+'-'+String(d.getMonth()+1).padStart(2,'0');
+  if(grain==='quarterly') return y+'-Q'+(Math.floor(d.getMonth()/3)+1);
+  if(grain==='annual')  return String(y);
+  return y+'-'+String(d.getMonth()+1).padStart(2,'0');
 }
-function loadSample(){
-  const cr = Papa.parse(SAMPLE.cases,{header:true,skipEmptyLines:true}).data.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
-  const sr = Papa.parse(SAMPLE.surveys,{header:true,skipEmptyLines:true}).data.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
-  S.cases = KPI.normalizeRows('cases', cr, KPI.guessMapping('cases', Object.keys(cr[0])));
-  S.surveys = KPI.normalizeRows('survey', sr, KPI.guessMapping('survey', Object.keys(sr[0])));
-  document.getElementById('load-status').textContent = `Sample loaded: ${cr.length.toLocaleString()} cases, ${sr.length.toLocaleString()} surveys.`;
-  refreshBoard();
-}
+KPI.KPIS.forEach(k=>{ S.types[k.id]=defaultType(k); });
+
+/* ---------- data loading ---------- */
 function parseTabular(file){
   const n=file.name.toLowerCase();
   if(n.endsWith('.csv')) return new Promise((res,rej)=>Papa.parse(file,{header:true,skipEmptyLines:true,complete:r=>res(r.data),error:rej}));
-  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{try{const wb=XLSX.read(r.result,{type:'array',cellDates:true});res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}));}catch(e){rej(e);}};r.onerror=rej;r.readAsArrayBuffer(file);});
+  return new Promise((res,rej)=>{ const r=new FileReader();
+    r.onload=()=>{ try{ const wb=XLSX.read(r.result,{type:'array',cellDates:true}); res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})); }catch(e){ rej(e); } };
+    r.onerror=rej; r.readAsArrayBuffer(file); });
+}
+function ingest(channel, rawRows){
+  const clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
+  if(!clean.length){ return 0; }
+  const map=KPI.guessMapping(channel, Object.keys(clean[0]));
+  S.rows[channel]=KPI.normalizeRows(channel, clean, map);
+  return S.rows[channel].length;
+}
+async function loadFile(channel, file){
+  try{
+    const n=ingest(channel, await parseTabular(file));
+    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded.`);
+    recompute();
+  }catch(e){ setStatus(`Could not read ${CH[channel].label} file: ${e.message}`, true); }
+}
+function loadSample(){
+  if(typeof SAMPLE==='undefined'){ setStatus('No sample data bundled.', true); return; }
+  const cr=Papa.parse(SAMPLE.cases,{header:true,skipEmptyLines:true}).data;
+  const sr=Papa.parse(SAMPLE.surveys,{header:true,skipEmptyLines:true}).data;
+  ingest('cases', cr); ingest('survey', sr);
+  S.rows.calls=[]; S.rows.chats=[];   // no Zoom sample — those tiles stay empty
+  setStatus(`Sample loaded: ${S.rows.cases.length.toLocaleString()} cases, ${S.rows.survey.length.toLocaleString()} surveys. Upload Zoom exports for Calls & Chats.`);
+  recompute();
 }
 
-/* ---------- recompute + render ---------- */
-function refreshBoard(){
-  if(!S.cases){ return; }
-  S.board = ROLLUP.buildBoardData(S.cases, S.surveys||[], {segDim:S.segDim, segVal:S.segVal, windowMonths:12});
-  buildSegmentOptions();
-  renderControls();
-  renderSlide();
+/* ---------- compute ---------- */
+function segRows(channel){ const rows=S.rows[channel]; return S.segVal==='__ALL__'?rows:rows.filter(r=>r.platformType===S.segVal); }
+function npsBands(rows){
+  const scored=rows.filter(r=>r.responded===true && r.nps!=null);
+  return { promoters:scored.filter(r=>r.nps>=9).length, passives:scored.filter(r=>r.nps>=7&&r.nps<=8).length,
+    detractors:scored.filter(r=>r.nps<=6).length, responses:scored.length };
 }
-
-function buildSegmentOptions(){
-  const sel = document.getElementById('seg-select');
-  if(!sel) return;
-  const cur = S.segVal;
-  const segs = (S.board && S.board.segments) || [];
-  sel.innerHTML = `<option value="__ALL__">All Tiers</option>` +
-    segs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
-  sel.value = cur;
+function recompute(){
+  buildSegments();
+  S.views={}; S.win={};
+  KPI.KPIS.forEach(kpi=>{ S.views[kpi.id]=KPI.computeKpi(kpi, segRows(kpi.channel), S.grain); });
+  GROUP_ORDER.forEach(ch=>{ S.win[ch]=windowFor(ch); });
+  renderBoard(); renderControls();
 }
-
-/* ---------- the slide (single DOM source for view + PNG + copy) ---------- */
-function renderSlide(){
-  const b = S.board;
-  const el = document.getElementById('slide');
-  const months = b.months.map(m=>m.label);
-  const segLabel = S.segVal==='__ALL__' ? 'All Tiers' : S.segVal;
-  const nb = b.npsBands;
-
-  const panelDelta = (arr)=>{ const v=arr.filter(x=>x!=null); if(v.length<2||v[v.length-2]===0) return '';
-    const d=Math.round((v[v.length-1]-v[v.length-2])/Math.abs(v[v.length-2])*1000)/10;
-    return `<span class="delta ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}% vs prior month</span>`; };
-
-  el.innerHTML = `
-    <div class="s-head">
-      <h1>${esc(S.title)} <span class="seg">${esc(segLabel)}</span></h1>
-      <div class="s-legend"><span class="k ty"></span>This year <span class="k py"></span>Prior year</div>
-    </div>
-    <div class="s-grid">
-      <div class="s-nps">
-        <div class="np-title">Support NPS</div>
-        <div class="np-sub">${nb.responses.toLocaleString()} responses</div>
-        <div class="np-mid">
-          <div class="np-num">${nb.nps==null?'—':nb.nps}</div><div class="np-lbl">NPS</div>
-          <canvas id="c-donut" width="150" height="150"></canvas>
-        </div>
-        <div class="np-legend">
-          <div><span class="dot" style="background:${PAL.mint}"></span>Promoters<b>${nb.promoters}</b><i>(${nb.promoterPct}%)</i></div>
-          <div><span class="dot" style="background:${PAL.prior}"></span>Passives<b>${nb.passives}</b><i>(${nb.passivePct}%)</i></div>
-          <div><span class="dot" style="background:${PAL.ask}"></span>Detractors<b>${nb.detractors}</b><i>(${nb.detractorPct}%)</i></div>
-        </div>
-      </div>
-      ${panelHtml('volume','Volume '+segLabel, fmtVol(b.series.volume[b.series.volume.length-1]), panelDelta(b.series.volume), S.showTargets&&S.targets.volume!=null?('Target '+fmtVol(S.targets.volume)):'')}
-      ${panelHtml('fdr','FDR % '+segLabel, fmtPct(b.series.fdr[b.series.fdr.length-1]), panelDelta(b.series.fdr), S.showTargets&&S.targets.fdr!=null?('Target '+fmtPct(S.targets.fdr)):'')}
-      ${panelHtml('resHours','Resolution Time '+segLabel, fmtHrs(b.series.resHours[b.series.resHours.length-1]), panelDelta(b.series.resHours), S.showTargets&&S.targets.resHours!=null?('Target '+fmtHrs(S.targets.resHours)):'')}
-    </div>
-    <div class="s-decision">
-      ${decBox('What went well', S.decision.well, 'well')}
-      ${decBox('What we are watching', S.decision.watch, 'watch')}
-      ${decBox('Asks & decisions', S.decision.ask, 'ask')}
-    </div>
-    <div class="s-foot"><span>Reporting period: ${months[0]} – ${months[months.length-1]}</span><span>Sectigo Confidential</span></div>
-  `;
-  // draw charts
-  drawDonut();
-  drawPanel('volume','bar');
-  drawPanel('fdr','bar');
-  drawPanel('resHours','line');
+/* window a channel's trend: drop a partial trailing period, keep the last N.
+   The returned {s,e} indices align with computeKpi's sorted-key trend arrays. */
+function windowFor(channel){
+  const cnt={};
+  segRows(channel).forEach(r=>{ if(r.time){ const k=grainKey(S.grain,r.time); cnt[k]=(cnt[k]||0)+1; } });
+  const keys=Object.keys(cnt).sort();
+  if(!keys.length) return {s:0,e:0};
+  let e=keys.length;
+  if(e>=2 && cnt[keys[e-1]] < 0.4*cnt[keys[e-2]]) e-=1;   // drop partial trailing period
+  const N=WINDOW[S.grain]||12;
+  return { s:Math.max(0,e-N), e };
 }
-function panelHtml(key,title,last,delta,target){
-  return `<div class="s-panel" data-key="${key}">
-    <div class="p-head"><span class="p-title">${esc(title)}</span>${delta}</div>
-    <div class="p-last">${last}</div>
-    <div class="p-chart"><canvas id="c-${key}"></canvas></div>
-    ${target?`<div class="p-target">${esc(target)}</div>`:''}
+/* windowed view: trend sliced to the display window, headline = latest period */
+function viewFor(kpi){
+  const v=S.views[kpi.id];
+  if(!v || !v.trend) return v;
+  const w=S.win[kpi.channel] || {s:0, e:v.trend.labels.length};
+  const labels=v.trend.labels.slice(w.s,w.e), values=v.trend.values.slice(w.s,w.e);
+  let headline=null; for(let i=values.length-1;i>=0;i--){ if(values[i]!=null){ headline=values[i]; break; } }
+  return { id:v.id, headline, grain:v.trend.grain, breakdowns:v.breakdowns, trend:{grain:v.trend.grain, labels, values} };
+}
+function buildSegments(){
+  const counts={};
+  Object.values(S.rows).forEach(list=>list.forEach(r=>{ const v=r.platformType||'(unspecified)'; counts[v]=(counts[v]||0)+1; }));
+  S.segments=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+}
+function hasData(channel){ return S.rows[channel].length>0; }
+
+/* ---------- deltas & status ---------- */
+function delta(kpi, view){
+  const vals=(view.trend?view.trend.values:[]).filter(v=>v!=null);
+  if(vals.length<2 || kpi.higherBetter==null) return {cls:'flat', txt:'— vs prior'};
+  const last=vals[vals.length-1], prev=vals[vals.length-2];
+  if(prev===0) return {cls:'flat', txt:'— vs prior'};
+  const d=(last-prev)/Math.abs(prev)*100, imp=(kpi.higherBetter && d>=0)||(!kpi.higherBetter && d<0);
+  return {cls: Math.abs(d)<0.15?'flat':(imp?'good':'bad'), txt:`${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(1)}% vs prior`};
+}
+function statusOf(kpi, view){
+  if(kpi.target==null || view.headline==null) return {cls:'none', txt:'No target'};
+  const meets=kpi.higherBetter ? view.headline>=kpi.target : view.headline<=kpi.target;
+  const near =kpi.higherBetter ? view.headline>=kpi.target*0.97 : view.headline<=kpi.target*1.05;
+  return meets?{cls:'good',txt:'On target'}:near?{cls:'watch',txt:'Watch'}:{cls:'below',txt:'Below target'};
+}
+function donutOpts(kpi, view){
+  if(kpi.format==='int'){ const dim=S.segVal==='__ALL__'?'platformType':'issueType';
+    return { comp: view.breakdowns ? view.breakdowns[dim] : null }; }
+  if(kpi.format==='nps') return { bands: npsBands(segRows('survey')) };
+  return {};
+}
+function period(view){ const l=view.trend?view.trend.labels:[]; return l.length?`${l[0]} – ${l[l.length-1]}`:'—'; }
+
+/* ---------- board ---------- */
+const TYPES=[['bar','Bar'],['line','Line'],['area','Area'],['donut','Donut']];
+const ICON={
+ bar:'<svg viewBox="0 0 12 12"><rect x="0" y="6" width="2.5" height="6" fill="currentColor"/><rect x="4.7" y="3" width="2.5" height="9" fill="currentColor"/><rect x="9.4" y="1" width="2.5" height="11" fill="currentColor"/></svg>',
+ line:'<svg viewBox="0 0 12 12"><polyline points="0,9 4,5 7,7 12,1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+ area:'<svg viewBox="0 0 12 12"><polygon points="0,12 0,9 4,5 7,7 12,1 12,12" fill="currentColor" opacity="0.85"/></svg>',
+ donut:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 8"/></svg>'};
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function tileHTML(kpi){
+  const view=viewFor(kpi), type=S.types[kpi.id];
+  const d=delta(kpi,view), st=statusOf(kpi,view);
+  const val = view.headline==null ? '—' : KPI.formatValue(kpi, view.headline);
+  const types=TYPES.map(([t,l])=>`<button data-t="${t}" class="${type===t?'on':''}" title="${l} chart" aria-label="${l} chart">${ICON[t]}</button>`).join('');
+  return `<div class="tile" data-id="${kpi.id}">
+    <div class="thead"><div><div class="tname">${esc(kpi.label)}</div><div class="tdef">${esc(DEF[kpi.id]||kpi.unit||'')}</div></div>
+      <div class="tval">${esc(val)}<small class="${d.cls}">${d.txt}</small></div></div>
+    <div class="chart">${KC.chartSVG(kpi, view, type, 320, 150, donutOpts(kpi,view))}</div>
+    <div class="tfoot"><div class="ctype">${types}</div>
+      <div class="tright"><span class="status ${st.cls}"><span class="sd"></span>${st.txt}</span>
+        <button class="pngbtn" title="Download this metric as PNG">PNG</button></div></div>
   </div>`;
 }
-function decBox(title,body,cls){
-  const bullets=(body||'').split('\n').filter(Boolean).map(t=>`<li>${esc(t.replace(/^[-•]\s*/,''))}</li>`).join('');
-  return `<div class="dec ${cls}"><h4>${esc(title)}</h4><ul>${bullets}</ul></div>`;
+function emptyTileHTML(kpi){
+  return `<div class="tile empty" data-id="${kpi.id}">
+    <div class="thead"><div><div class="tname">${esc(kpi.label)}</div><div class="tdef">${esc(DEF[kpi.id]||'')}</div></div></div>
+    <div class="chart nodata"><span>No data — upload the ${esc(CH[kpi.channel].upload)}</span></div>
+    <div class="tfoot"><span class="status none"><span class="sd"></span>Awaiting data</span></div>
+  </div>`;
 }
-
-function destroyChart(id){ if(S.charts[id]){ S.charts[id].destroy(); delete S.charts[id]; } }
-
-function drawDonut(){
-  const nb=S.board.npsBands; const el=document.getElementById('c-donut'); if(!el) return;
-  destroyChart('donut');
-  S.charts.donut=new Chart(el,{type:'doughnut',
-    data:{labels:['Promoters','Passives','Detractors'],datasets:[{data:[nb.promoters,nb.passives,nb.detractors],
-      backgroundColor:[PAL.mint,PAL.prior,PAL.ask],borderColor:PAL.slideBg,borderWidth:2}]},
-    options:{cutout:'62%',plugins:{legend:{display:false},tooltip:{enabled:false}},responsive:false,animation:false}});
+function renderBoard(){
+  const root=document.getElementById('board'); if(!root) return;
+  if(!GROUP_ORDER.some(g=>hasData(g))){
+    root.innerHTML=`<div class="welcome">Load the sample, or upload your Cases, Surveys, Calls &amp; Chats exports to build the board.</div>`;
+    return;
+  }
+  root.innerHTML='';
+  GROUP_ORDER.forEach(ch=>{
+    const kpis=KPI.KPIS_BY_CHANNEL(ch).filter(k=>k.id!=='cases_return_rate'); // folded into cases_reopened
+    const grid=document.createElement('div'); grid.className='grid';
+    grid.innerHTML=kpis.map(k=>hasData(ch)?tileHTML(k):emptyTileHTML(k)).join('');
+    const sec=document.createElement('div');
+    sec.innerHTML=`<div class="sec"><h2>${ch==='survey'?'Voice of Customer':CH[ch].label}</h2>
+      <span class="cnt">${kpis.length} metrics</span><span class="rule"></span>
+      <span class="src">${esc(CH[ch].source)}${hasData(ch)?'':' · no data'}</span></div>`;
+    sec.appendChild(grid); root.appendChild(sec);
+  });
 }
-function drawPanel(key,type){
-  const b=S.board; const el=document.getElementById('c-'+key); if(!el) return;
-  destroyChart(key);
-  const months=b.months.map(m=>m.label);
-  const vals=b.series[key].map(v=>v==null?null:v);
-  const prior=b.prior?b.prior[key].map(v=>v==null?null:v):null;
-  const tgt = S.showTargets ? S.targets[key] : null;
-  const ds=[];
-  if(type==='bar'){
-    ds.push({type:'bar',label:'This year',data:vals,backgroundColor:vals.map((_,i)=>i===vals.length-1?PAL.barHi:PAL.bar),
-      borderRadius:2,order:2});
-  } else {
-    ds.push({type:'line',label:'This year',data:vals,borderColor:PAL.bar,backgroundColor:'rgba(14,110,104,0.12)',
-      borderWidth:2,pointRadius:0,fill:true,tension:0.3,order:2});
-  }
-  if(S.yoy && prior && prior.some(v=>v!=null)){
-    ds.push({type:'line',label:'Prior year',data:prior,borderColor:PAL.prior,borderWidth:1.5,
-      pointRadius:2,pointBackgroundColor:PAL.prior,fill:false,tension:0.3,order:1});
-  }
-  const ann = (tgt!=null)?{ // target line via a flat dataset
-    type:'line',label:'Target',data:months.map(()=>tgt),borderColor:PAL.target,borderWidth:1,borderDash:[4,3],
-    pointRadius:0,fill:false,order:0} : null;
-  if(ann) ds.push(ann);
-  S.charts[key]=new Chart(el,{data:{labels:months,datasets:ds},
-    options:{responsive:true,maintainAspectRatio:false,animation:false,
-      plugins:{legend:{display:false},tooltip:{enabled:true}},
-      scales:{x:{ticks:{color:PAL.muted,font:{size:8},maxRotation:0,autoSkip:true,maxTicksLimit:6},grid:{display:false}},
-        y:{ticks:{color:PAL.muted,font:{size:8}},grid:{color:'#E3E1DA'},beginAtZero: key!=='resHours'}}}});
+function rerenderTile(tile){
+  const kpi=KPI.KPI_BY_ID(tile.dataset.id), view=viewFor(kpi), type=S.types[kpi.id];
+  tile.querySelector('.chart').innerHTML=KC.chartSVG(kpi, view, type, 320, 150, donutOpts(kpi,view));
+  tile.querySelectorAll('.ctype button').forEach(b=>b.classList.toggle('on', b.dataset.t===type));
 }
 
 /* ---------- controls ---------- */
 function renderControls(){
-  const b=S.board; if(!b) return;
-  // targets
-  document.getElementById('t-volume').value = S.targets.volume ?? '';
-  document.getElementById('t-fdr').value = S.targets.fdr ?? '';
-  document.getElementById('t-res').value = S.targets.resHours ?? '';
-  document.getElementById('cb-yoy').checked = S.yoy;
-  document.getElementById('cb-targets').checked = S.showTargets;
-  // decision text
-  document.getElementById('d-well').value = S.decision.well;
-  document.getElementById('d-watch').value = S.decision.watch;
-  document.getElementById('d-ask').value = S.decision.ask;
-  document.getElementById('t-title').value = S.title;
-  // data table
-  renderDataTable();
+  const sel=document.getElementById('seg-select'); if(!sel) return;
+  const cur=S.segVal;
+  sel.innerHTML=`<option value="__ALL__">All platforms</option>`+S.segments.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  sel.value=cur;
 }
-function renderDataTable(){
-  const b=S.board; const box=document.getElementById('data-table');
-  const rows = b.months.map((m,i)=>`<tr>
-    <td>${m.label}</td>
-    <td>${fmtVol(b.series.volume[i])}</td>
-    <td>${b.series.fdr[i]==null?'—':b.series.fdr[i]}</td>
-    <td>${b.series.resHours[i]==null?'—':b.series.resHours[i]}</td>
-    <td>${b.series.nps[i]==null?'—':b.series.nps[i]}</td></tr>`).join('');
-  box.innerHTML = `<table><thead><tr><th>Month</th><th>Volume</th><th>FDR %</th><th>Res hrs</th><th>NPS</th></tr></thead><tbody>${rows}</tbody></table>`;
+function pngFor(kpi){
+  const view=viewFor(kpi), type=S.types[kpi.id];
+  const segLabel=S.segVal==='__ALL__'?'All platforms':S.segVal;
+  KC.exportPNG(kpi, view, type, {
+    delta:delta(kpi,view), status:statusOf(kpi,view), opts:donutOpts(kpi,view),
+    sub: DEF[kpi.id]||kpi.unit,
+    footer:`${segLabel} · ${CH[kpi.channel].source} · ${period(view)} · ${grainLabel()}`,
+  }, kpi.id+'.png');
 }
+function grainLabel(){ const g=KPI.GRAINS.find(x=>x.key===S.grain); return g?g.label:S.grain; }
 
-function wireControls(){
-  document.getElementById('seg-select').onchange = e=>{ S.segVal=e.target.value; refreshBoard(); };
-  document.getElementById('cb-yoy').onchange = e=>{ S.yoy=e.target.checked; renderSlide(); };
-  document.getElementById('cb-targets').onchange = e=>{ S.showTargets=e.target.checked; renderSlide(); };
-  const tv=document.getElementById('t-volume'), tf=document.getElementById('t-fdr'), tr=document.getElementById('t-res');
-  tv.oninput=()=>{ S.targets.volume = tv.value===''?null:parseFloat(tv.value); renderSlide(); };
-  tf.oninput=()=>{ S.targets.fdr = tf.value===''?null:parseFloat(tf.value); renderSlide(); };
-  tr.oninput=()=>{ S.targets.resHours = tr.value===''?null:parseFloat(tr.value); renderSlide(); };
-  document.getElementById('t-title').oninput=e=>{ S.title=e.target.value; renderSlide(); };
-  document.getElementById('d-well').oninput=e=>{ S.decision.well=e.target.value; renderSlide(); };
-  document.getElementById('d-watch').oninput=e=>{ S.decision.watch=e.target.value; renderSlide(); };
-  document.getElementById('d-ask').oninput=e=>{ S.decision.ask=e.target.value; renderSlide(); };
-
-  document.getElementById('f-cases').onchange=e=>{ if(e.target.files[0]) loadFile('cases',e.target.files[0]); };
-  document.getElementById('f-surveys').onchange=e=>{ if(e.target.files[0]) loadFile('surveys',e.target.files[0]); };
+/* ---------- wiring ---------- */
+function wire(){
   document.getElementById('btn-sample').onclick=loadSample;
+  [['f-cases','cases'],['f-surveys','survey'],['f-calls','calls'],['f-chats','chats']].forEach(([id,ch])=>{
+    const el=document.getElementById(id); if(el) el.onchange=e=>{ if(e.target.files[0]) loadFile(ch, e.target.files[0]); };
+  });
+  document.querySelectorAll('#grain-seg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#grain-seg button').forEach(x=>x.classList.toggle('on',x===b));
+    S.grain=b.dataset.g; recompute();
+  });
+  const seg=document.getElementById('seg-select'); if(seg) seg.onchange=e=>{ S.segVal=e.target.value; recompute(); };
+  document.getElementById('gtype').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#gtype button').forEach(x=>x.classList.toggle('on',x===b));
+    KPI.KPIS.forEach(k=>S.types[k.id]=b.dataset.t); renderBoard();
+  });
+  document.getElementById('board').addEventListener('click',e=>{
+    const tb=e.target.closest('.ctype button');
+    if(tb){ const tile=e.target.closest('.tile'); S.types[tile.dataset.id]=tb.dataset.t; rerenderTile(tile); return; }
+    const png=e.target.closest('.pngbtn');
+    if(png){ pngFor(KPI.KPI_BY_ID(e.target.closest('.tile').dataset.id)); }
+  });
+  // tabs
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+    ['board','catalog'].forEach(v=>document.getElementById('view-'+v).hidden=(v!==t.dataset.view));
+  });
+  // tooltip
+  const tt=document.getElementById('tt');
+  document.addEventListener('mousemove',e=>{
+    const h=e.target.closest('.hit');
+    if(h){ tt.innerHTML=`${esc(h.dataset.l)} · <b>${esc(h.dataset.v)}</b>`; tt.style.left=e.clientX+'px'; tt.style.top=e.clientY+'px'; tt.style.opacity='1'; }
+    else tt.style.opacity='0';
+  });
+}
+function setStatus(msg,err){ const el=document.getElementById('load-status'); if(el){ el.textContent=msg; el.className='load-status'+(err?' err':''); } }
 
-  document.getElementById('ex-png').onclick=exportPNG;
-  document.getElementById('ex-pptx').onclick=exportPPTX;
-  document.getElementById('ex-copy').onclick=copyPNG;
+/* ---------- catalog ---------- */
+function renderCatalog(){
+  const body=document.getElementById('cat-body'); if(!body) return;
+  const cnt=document.getElementById('cat-count'); if(cnt) cnt.textContent=KPI.KPIS.length+' metrics';
+  const outFmt={int:'Number',pct:'Percentage',hms:'Time (hh:mm:ss)',hours:'Hours',days:'Days',decimal:'Count',nps:'Score'};
+  body.innerHTML=KPI.KPIS.map(k=>`<tr>
+    <td><b>${esc(k.label)}</b></td><td><span class="chip ${k.channel}">${k.channel==='survey'?'Voice of Customer':CH[k.channel].label}</span></td>
+    <td class="def">${esc(DEF[k.id]||'')}</td><td class="unit">${esc(CH[k.channel].source)}</td>
+    <td class="unit">D/W/M/Q/Y</td><td class="unit">${outFmt[k.format]||''}</td></tr>`).join('');
 }
-
-/* ---------- exports ---------- */
-async function slideToCanvas(scale){
-  // html-to-image renders the DOM slide (including Chart.js canvases) to a PNG at hi-dpi
-  const node=document.getElementById('slide');
-  const dataUrl = await htmlToImage.toPng(node, { pixelRatio:scale||4, backgroundColor:PAL.slideBg, cacheBust:true });
-  return dataUrl;
-}
-async function exportPNG(){
-  try{
-    const url=await slideToCanvas(4);
-    const a=document.createElement('a'); a.href=url; a.download='kpi-board-slide.png'; a.click();
-    setStatus('PNG (4×) downloaded.');
-  }catch(e){ setStatus('PNG export failed: '+e.message, true); }
-}
-async function copyPNG(){
-  try{
-    const url=await slideToCanvas(3);
-    const blob=await (await fetch(url)).blob();
-    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-    setStatus('Slide image copied to clipboard.');
-  }catch(e){ setStatus('Copy failed (browser clipboard restriction): '+e.message, true); }
-}
-async function exportPPTX(){
-  try{
-    const b=S.board, months=b.months.map(m=>m.label);
-    const pptx=new PptxGenJS(); pptx.defineLayout({name:'W',width:13.33,height:7.5}); pptx.layout='W';
-    const s=pptx.addSlide(); s.background={color:'F1EFE9'};
-    const segLabel=S.segVal==='__ALL__'?'All Tiers':S.segVal;
-    s.addText([{text:S.title+'  ',options:{color:'0E3B3B',bold:true,fontSize:30}},{text:segLabel,options:{color:'6E8683',fontSize:16}}],{x:0.55,y:0.35,w:12,h:0.7});
-    // NPS
-    const nb=b.npsBands;
-    s.addText('Support NPS',{x:0.55,y:1.25,w:3.4,h:0.3,color:'23403F',bold:true,fontSize:13});
-    s.addText(`${nb.responses.toLocaleString()} responses`,{x:0.55,y:1.55,w:3.4,h:0.25,color:'6E8683',fontSize:10});
-    s.addText(nb.nps==null?'—':String(nb.nps),{x:0.55,y:1.95,w:1.7,h:1.0,color:'0E3B3B',bold:true,fontSize:44,align:'center'});
-    s.addText('NPS',{x:0.55,y:2.95,w:1.7,h:0.25,color:'6E8683',fontSize:10,align:'center'});
-    s.addChart(pptx.ChartType.doughnut,[{name:'NPS',labels:['Promoters','Passives','Detractors'],values:[nb.promoters,nb.passives,nb.detractors]}],
-      {x:2.35,y:1.7,w:1.7,h:1.7,holeSize:60,showLegend:false,showValue:false,chartColors:['2DE0C8','9DB8B6','F6C6AE']});
-    [['Promoters',nb.promoters,nb.promoterPct,'2DE0C8'],['Passives',nb.passives,nb.passivePct,'9DB8B6'],['Detractors',nb.detractors,nb.detractorPct,'F6C6AE']].forEach((r,i)=>{
-      const y=3.5+i*0.32;
-      s.addShape(pptx.ShapeType.rect,{x:0.6,y:y+0.03,w:0.14,h:0.14,fill:{color:r[3]},line:{color:r[3]}});
-      s.addText(r[0],{x:0.82,y:y,w:1.5,h:0.25,color:'23403F',fontSize:10});
-      s.addText(String(r[1]),{x:2.3,y:y,w:0.7,h:0.25,color:'23403F',bold:true,fontSize:10,align:'right'});
-      s.addText(`(${r[2]}%)`,{x:3.05,y:y,w:0.9,h:0.25,color:'6E8683',fontSize:10});
-    });
-    const panels=[['volume','Volume '+segLabel,'bar',v=>Math.round(v).toLocaleString(),S.targets.volume],
-                  ['fdr','FDR % '+segLabel,'bar',v=>v+'%',S.targets.fdr],
-                  ['resHours','Resolution Time '+segLabel,'line',v=>v+' hrs',S.targets.resHours]];
-    const px0=4.35,pw=2.9,gap=0.05,py=1.35,ph=2.55;
-    panels.forEach(([key,title,type,fmt,tgt],idx)=>{
-      const x=px0+idx*(pw+gap); const vals=b.series[key].map(v=>v==null?0:v); const prior=b.prior?b.prior[key].map(v=>v==null?0:v):null;
-      s.addText(title,{x:x,y:py,w:pw-0.9,h:0.3,color:'23403F',bold:true,fontSize:12});
-      const opts={x:x,y:py+0.35,w:pw,h:ph-0.35,barDir:'col',showLegend:false,showTitle:false,chartColors:['0E6E68'],
-        catAxisLabelColor:'6E8683',catAxisLabelFontSize:7,valAxisLabelColor:'6E8683',valAxisLabelFontSize:7,
-        valGridLine:{color:'E3E1DA',size:1},catGridLine:{style:'none'},showValue:false};
-      if(type==='line'){opts.lineSize=2;opts.lineDataSymbol='none';}
-      if(S.yoy && prior && prior.some(v=>v)){
-        s.addChart([{type:(type==='bar'?pptx.ChartType.bar:pptx.ChartType.line),data:[{name:'This year',labels:months,values:vals}],options:{chartColors:['0E6E68'],barDir:'col',lineSize:2,lineDataSymbol:'none'}},
-          {type:pptx.ChartType.line,data:[{name:'Prior year',labels:months,values:prior}],options:{chartColors:['9DB8B6'],lineSize:1.5,lineDataSymbol:'circle',lineDataSymbolSize:4}}],opts);
-      } else {
-        s.addChart(type==='bar'?pptx.ChartType.bar:pptx.ChartType.line,[{name:'This year',labels:months,values:vals}],opts);
-      }
-      if(S.showTargets && tgt!=null) s.addText('Target '+fmt(tgt),{x:x,y:py+ph-0.02,w:pw,h:0.22,color:'6E8683',fontSize:7.5,align:'right'});
-      s.addText(fmt(b.series[key][b.series[key].length-1]??0),{x:x,y:py+0.33,w:pw-0.1,h:0.24,color:'0E3B3B',bold:true,fontSize:9,align:'right'});
-    });
-    const dbar=[['What went well',S.decision.well,'BFEDE6'],['What we are watching',S.decision.watch,'BBD0D2'],['Asks & decisions',S.decision.ask,'F6C6AE']];
-    const by=4.35,bh=2.15,bw=4.0,bgap=0.16,bx0=0.55;
-    dbar.forEach(([title,body,fill],i)=>{const x=bx0+i*(bw+bgap);
-      s.addShape(pptx.ShapeType.roundRect,{x:x,y:by,w:bw,h:bh,fill:{color:fill},line:{color:fill},rectRadius:0.08});
-      s.addText(title,{x:x+0.22,y:by+0.16,w:bw-0.44,h:0.3,color:'0E3B3B',bold:true,fontSize:12});
-      const bl=(body||'').split('\n').filter(Boolean).map(t=>({text:t.replace(/^[-•]\s*/,''),options:{bullet:true,breakLine:true,fontSize:10,color:'23403F',paraSpaceAfter:4}}));
-      s.addText(bl.length?bl:[{text:'—'}],{x:x+0.22,y:by+0.55,w:bw-0.44,h:bh-0.7,valign:'top'});
-    });
-    s.addText('Reporting period: '+months[0]+' – '+months[months.length-1],{x:0.55,y:6.95,w:6,h:0.3,color:'6E8683',fontSize:9});
-    s.addText('Sectigo Confidential',{x:9.5,y:6.95,w:3.3,h:0.3,color:'6E8683',fontSize:9,align:'right'});
-    await pptx.writeFile({fileName:'kpi-board-slide.pptx'});
-    setStatus('PPTX downloaded — native, editable charts.');
-  }catch(e){ setStatus('PPTX export failed: '+e.message, true); }
-}
-function setStatus(msg,err){ const el=document.getElementById('ex-status'); el.textContent=msg; el.className='ex-status'+(err?' err':''); }
 
 /* ---------- init ---------- */
-function init(){ wireControls(); buildSegmentOptions(); }
-if (typeof window!=='undefined'){
-  window.BOARD={S,refreshBoard,renderSlide,loadSample,exportPPTX};
+function init(){ wire(); renderCatalog(); recompute(); }
+if(typeof window!=='undefined'){
+  window.APP={S,recompute,loadSample};
   window.addEventListener('DOMContentLoaded', init);
 }

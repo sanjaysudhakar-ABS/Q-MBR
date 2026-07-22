@@ -1,7 +1,7 @@
 {
   "name": "q-mbr",
   "version": "1.0.0",
-  "description": "Executive Deck Generator — raw support exports into a board-ready KPI slide, exportable as PNG, native editable PPTX, or to the clipboard. Runs fully offline in the browser.",
+  "description": "Support KPI Board — raw Zoom/Salesforce/SurveyMonkey exports into an interactive board of all 31 support metrics, each a switchable chart with per-metric PNG export. Runs fully offline in the browser.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs"
