@@ -1,0 +1,475 @@
+/* ============================================================================
+   kpi.js — Support Ops KPI engine, aligned to the Sectigo Reporting BRD v1.1
+   Framework-free. Works in the browser (window.KPI) and Node (module.exports).
+
+   Channels:  calls · chats · cases · survey
+   Grains:    daily · weekly · monthly · quarterly · annual  (user-selectable)
+   Breakdown: Platform Type · Issue Type · Issue Sub-Type  (BRD §5.5)
+
+   Each KPI is one reduce(rows) function. Trend (at any grain) and every
+   breakdown are "partition the rows, apply the same reduce" — so adding a KPI
+   is a few lines and it automatically gets a headline, a trend at all five
+   grains, and all three drill-downs.
+============================================================================ */
+(function (root) {
+'use strict';
+
+const CHANNELS = ['calls', 'chats', 'cases', 'survey'];
+const CHANNEL_LABEL = { calls:'Calls', chats:'Chats', cases:'Cases', survey:'Survey' };
+
+/* time grains ------------------------------------------------------------- */
+const GRAINS = [
+  {key:'daily',     label:'Daily'},
+  {key:'weekly',    label:'Weekly'},
+  {key:'monthly',   label:'Monthly'},
+  {key:'quarterly', label:'Quarterly'},
+  {key:'annual',    label:'Annual'},
+];
+
+/* breakdown dimensions (BRD §5.5) ---------------------------------------- */
+const DRILL_DIMS = [
+  {key:'platformType', label:'Platform Type'},
+  {key:'issueType',    label:'Issue Type'},
+  {key:'issueSubType', label:'Issue Sub-Type'},
+];
+
+/* ------------------------------------------------------------------------ */
+/* Column field definitions per channel. `synonyms` drive auto-mapping.     */
+/* Shared classification fields (platform/issue/subtype) appear on each.    */
+/* ------------------------------------------------------------------------ */
+const CLASS_FIELDS = [
+  {key:'platformType', label:'Platform Type', required:false,
+    synonyms:['platform type','platform','product platform','product']},
+  {key:'issueType', label:'Issue Type', required:false,
+    synonyms:['issue type','case type','case reason','category','type','issue']},
+  {key:'issueSubType', label:'Issue Sub-Type', required:false,
+    synonyms:['issue sub-type','issue subtype','sub type','subtype','sub-type','sub category','subcategory']},
+];
+
+const FIELD_DEFS = {
+  calls: [
+    {key:'created', label:'Call date / time', required:true,
+      synonyms:['date','call date','start time','started','created','call time','timestamp','offered time']},
+    {key:'offered', label:'Offered (Y/N or count flag)', required:false,
+      synonyms:['offered','call offered','entered queue','is offered']},
+    {key:'handled', label:'Handled (Y/N)', required:false,
+      synonyms:['handled','answered','call handled','is handled','was answered']},
+    {key:'abandoned', label:'Abandoned (Y/N)', required:false,
+      synonyms:['abandoned','abandon','call abandoned','dropped','missed']},
+    {key:'warmTransfer', label:'Warm transfer (Y/N or count)', required:false,
+      synonyms:['warm transfer','warm transfers','warm transfer count']},
+    {key:'directTransfer', label:'Direct transfer (Y/N or count)', required:false,
+      synonyms:['direct transfer','direct transfers','direct transfer count']},
+    {key:'sla', label:'Answered within SLA (Y/N)', required:false,
+      synonyms:['sla met','answered within sla','within sla','sla','service level','answered in sla']},
+    {key:'talk', label:'Talk time (sec)', required:false,
+      synonyms:['talk time','talk','talk seconds','talk time (s)']},
+    {key:'hold', label:'Hold time (sec)', required:false,
+      synonyms:['hold time','hold','hold seconds','hold time (s)']},
+    {key:'wrap', label:'Wrap-up time (sec)', required:false,
+      synonyms:['wrap up','wrap-up','wrap','wrap time','after call work','acw','wrap time (s)']},
+    {key:'handleTime', label:'Handle time (sec) — if pre-computed', required:false,
+      synonyms:['handle time','aht','handle time (s)','handling time','duration','call duration']},
+    ...CLASS_FIELDS,
+  ],
+  chats: [
+    {key:'created', label:'Chat date / time', required:true,
+      synonyms:['date','chat date','start time','started','created','timestamp','offered time']},
+    {key:'offered', label:'Offered (Y/N)', required:false,
+      synonyms:['offered','chat offered','entered queue','is offered']},
+    {key:'handled', label:'Handled (Y/N)', required:false,
+      synonyms:['handled','answered','chat handled','is handled']},
+    {key:'overflowed', label:'Overflowed / abandoned (Y/N)', required:false,
+      synonyms:['overflowed','overflow','abandoned','abandon','dropped','missed']},
+    {key:'warmTransfer', label:'Warm transfer (Y/N or count)', required:false,
+      synonyms:['warm transfer','warm transfers','warm transfer count']},
+    {key:'directTransfer', label:'Direct transfer (Y/N or count)', required:false,
+      synonyms:['direct transfer','direct transfers','direct transfer count']},
+    {key:'sla', label:'Answered within SLA (Y/N)', required:false,
+      synonyms:['sla met','answered within sla','within sla','sla','service level']},
+    {key:'talk', label:'Talk time (sec)', required:false,
+      synonyms:['talk time','talk','talk seconds','talk time (s)']},
+    {key:'hold', label:'Hold time (sec)', required:false,
+      synonyms:['hold time','hold','hold seconds','hold time (s)']},
+    {key:'wrap', label:'Wrap-up time (sec)', required:false,
+      synonyms:['wrap up','wrap-up','wrap','wrap time','after chat work','wrap time (s)']},
+    {key:'handleTime', label:'Handle time (sec) — if pre-computed', required:false,
+      synonyms:['handle time','aht','handle time (s)','handling time','duration','chat duration']},
+    {key:'chatMsgs', label:'Messages in chat', required:false,
+      synonyms:['message count','messages','msgs','chat messages','total messages','number of messages']},
+    ...CLASS_FIELDS,
+  ],
+  cases: [
+    {key:'created', label:'Created date', required:true,
+      synonyms:['created date','created','opened','open date','date opened','created on','date']},
+    {key:'closed', label:'Closed date', required:false,
+      synonyms:['closed date','closed','resolved','resolution date','close date','date closed','closed on']},
+    {key:'status', label:'Case status', required:false,
+      synonyms:['case status','status','state']},
+    {key:'firstResponse', label:'First email response time', required:false,
+      synonyms:['first email response time','first response time','first response','first reply','frt','first email response']},
+    {key:'agentAssigned', label:'1st agent assigned time', required:false,
+      synonyms:['1st agent assigned time','agent assigned time','first agent assigned','assigned time','agent assigned']},
+    {key:'emailCount', label:'Emails on case', required:false,
+      synonyms:['email count','emails','total emails','number of emails','email messages','messages']},
+    {key:'avgTimeBetween', label:'Avg time between emails (hrs) — if pre-computed', required:false,
+      synonyms:['avg time between emails','time between emails','avg email gap','email gap hours']},
+    {key:'reopened', label:'Reopened (Y/N)', required:false,
+      synonyms:['reopened','was reopened','reopen','is reopened','reopened flag']},
+    {key:'transferredIn', label:'Transferred into Tech Support (Y/N)', required:false,
+      synonyms:['transferred in','transfer in','transferred into','ticket transferred in']},
+    {key:'transferredOut', label:'Transferred out of Tech Support (Y/N)', required:false,
+      synonyms:['transferred out','transfer out','transferred out of','ticket transferred out']},
+    {key:'sla', label:'SLA met (Y/N) — optional', required:false,
+      synonyms:['sla met','within sla','sla','service level']},
+    ...CLASS_FIELDS,
+  ],
+  survey: [
+    {key:'created', label:'Survey / response date', required:true,
+      synonyms:['date','sent date','response date','survey date','created','submitted','timestamp','responded date']},
+    {key:'responded', label:'Responded (Y/N)', required:false,
+      synonyms:['responded','response','completed','answered','did respond']},
+    {key:'cesPositive', label:'CES positive (Y/N) — "made it easy"', required:false,
+      synonyms:['ces positive','effort positive','made it easy','ces agree','easy']},
+    {key:'ces', label:'CES raw score — if not pre-classified', required:false,
+      synonyms:['ces','ces score','effort score','customer effort','ces (1-7)','ces (1-5)']},
+    {key:'csatPositive', label:'CSAT positive (Y/N)', required:false,
+      synonyms:['csat positive','satisfied','positive survey','csat agree']},
+    {key:'csat', label:'CSAT raw score — if not pre-classified', required:false,
+      synonyms:['csat','csat score','satisfaction','sat score','csat (1-5)']},
+    {key:'nps', label:'NPS score (0-10)', required:false,
+      synonyms:['nps','nps score','net promoter','recommend score','nps (0-10)']},
+    ...CLASS_FIELDS,
+  ],
+};
+
+/* ---------- parsing helpers ---------- */
+function parseDateVal(v){
+  if (v instanceof Date && !isNaN(v)) return v;
+  if (v === '' || v == null) return null;
+  if (typeof v === 'number'){
+    const d = new Date(Math.round((v-25569)*86400*1000));
+    return isNaN(d) ? null : d;
+  }
+  const s = String(v).trim();
+  let d = new Date(s);
+  if (!isNaN(d)) return d;
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if (m){
+    let a=m[1], b=m[2], y=m[3]; if (y.length===2) y='20'+y;
+    d = new Date(`${y}-${b.padStart(2,'0')}-${a.padStart(2,'0')}`); if(!isNaN(d)) return d;
+    d = new Date(`${y}-${a.padStart(2,'0')}-${b.padStart(2,'0')}`); if(!isNaN(d)) return d;
+  }
+  return null;
+}
+const TRUE_WORDS  = ['y','yes','true','1','met','pass','passed','on time','within sla','responded','complete','completed','positive','agree','easy','reopened','offered','handled','answered','abandoned','overflowed'];
+const FALSE_WORDS = ['n','no','false','0','miss','missed','breached','not met','fail','failed','negative','disagree'];
+function parseBool(v){
+  if (v === '' || v == null) return null;
+  const s = String(v).trim().toLowerCase();
+  if (TRUE_WORDS.includes(s)) return true;
+  if (FALSE_WORDS.includes(s)) return false;
+  const n = parseFloat(s); if (!isNaN(n)) return n > 0;
+  return null;
+}
+function parseNum(v){
+  if (v === '' || v == null) return null;
+  const n = parseFloat(String(v).replace(/[, ]/g,''));
+  return isNaN(n) ? null : n;
+}
+
+/* ---------- auto-map headers -> fields for one channel ---------- */
+function guessMapping(channel, headers){
+  const defs = FIELD_DEFS[channel];
+  const used = new Set(), map = {};
+  for (const def of defs){
+    let found = '';
+    for (const h of headers){ if(used.has(h)) continue;
+      if (def.synonyms.includes(h.trim().toLowerCase())){ found=h; break; } }
+    if (!found) for (const h of headers){ if(used.has(h)) continue;
+      if (def.synonyms.some(s=>h.trim().toLowerCase()===s)){ found=h; break; } }
+    if (!found) for (const h of headers){ if(used.has(h)) continue;
+      if (def.synonyms.some(s=>h.trim().toLowerCase().includes(s))){ found=h; break; } }
+    if (found) used.add(found);
+    map[def.key] = found;
+  }
+  return map;
+}
+
+/* ---------- normalize raw rows -> typed rows for one channel ---------- */
+function normalizeRows(channel, rawRows, mapping){
+  const get = (row,key)=> mapping[key] ? row[mapping[key]] : undefined;
+  return rawRows.map(row=>{
+    const t = {
+      time: parseDateVal(get(row,'created')),
+      platformType: String(get(row,'platformType') ?? '').trim() || '(unspecified)',
+      issueType:    String(get(row,'issueType')    ?? '').trim() || '(unspecified)',
+      issueSubType: String(get(row,'issueSubType') ?? '').trim() || '(unspecified)',
+    };
+    if (channel === 'calls' || channel === 'chats'){
+      t.offered   = parseBool(get(row,'offered'));
+      t.handled   = parseBool(get(row,'handled'));
+      t.abandoned = parseBool(get(row, channel==='chats' ? 'overflowed' : 'abandoned'));
+      t.warm      = parseNum(get(row,'warmTransfer'));   if (t.warm==null) t.warm = parseBool(get(row,'warmTransfer'))?1:(get(row,'warmTransfer')!=null?0:null);
+      t.direct    = parseNum(get(row,'directTransfer')); if (t.direct==null) t.direct = parseBool(get(row,'directTransfer'))?1:(get(row,'directTransfer')!=null?0:null);
+      t.sla       = parseBool(get(row,'sla'));
+      const talk=parseNum(get(row,'talk')), hold=parseNum(get(row,'hold')), wrap=parseNum(get(row,'wrap'));
+      const pre  = parseNum(get(row,'handleTime'));
+      if (pre != null) t.handleSec = pre;
+      else if (talk!=null || hold!=null || wrap!=null) t.handleSec = (talk||0)+(hold||0)+(wrap||0);
+      else t.handleSec = null;
+      if (channel === 'chats') t.chatMsgs = parseNum(get(row,'chatMsgs'));
+    } else if (channel === 'cases'){
+      t.closed        = parseDateVal(get(row,'closed'));
+      t.status        = String(get(row,'status') ?? '').trim();
+      t.firstResponse = parseDateVal(get(row,'firstResponse'));
+      t.agentAssigned = parseDateVal(get(row,'agentAssigned'));
+      t.emailCount    = parseNum(get(row,'emailCount'));
+      t.avgTimeBetween= parseNum(get(row,'avgTimeBetween'));
+      t.reopened      = parseBool(get(row,'reopened'));
+      t.transferredIn = parseBool(get(row,'transferredIn'));
+      t.transferredOut= parseBool(get(row,'transferredOut'));
+      t.sla           = parseBool(get(row,'sla'));
+      // "closed" truth: explicit closed date, or status text
+      const closedByStatus = /clos/i.test(t.status);
+      t.isClosed = !!t.closed || closedByStatus;
+    } else if (channel === 'survey'){
+      t.responded   = parseBool(get(row,'responded'));
+      t.cesPositive = parseBool(get(row,'cesPositive'));
+      t.ces         = parseNum(get(row,'ces'));
+      t.csatPositive= parseBool(get(row,'csatPositive'));
+      t.csat        = parseNum(get(row,'csat'));
+      t.nps         = parseNum(get(row,'nps'));
+      if (t.responded == null) t.responded = (t.cesPositive!=null || t.ces!=null || t.csatPositive!=null || t.csat!=null || t.nps!=null);
+    }
+    return t;
+  }).filter(t => t.time instanceof Date && !isNaN(t.time));
+}
+
+/* ---------- small reduce helpers ---------- */
+function avg(nums){ return nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : null; }
+function rate(rows, pred, denomPred){
+  const denom = denomPred ? rows.filter(denomPred) : rows;
+  if (!denom.length) return null;
+  return 100 * denom.filter(pred).length / denom.length;
+}
+function count(rows, pred){ return rows.filter(pred).length; }
+function sameCalDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function dayDiff(a,b){ return (b-a)/86400000; }        // days
+function hourDiff(a,b){ return (b-a)/3600000; }        // hours
+
+// treat a call/chat as "offered" when the offered flag is true OR unmapped (every row counts)
+const isOffered = r => r.offered !== false;
+const isHandled = r => r.handled === true || (r.handled==null && r.abandoned!==true);
+
+/* ============================================================================
+   KPI CATALOG — 31 KPIs from BRD §4, grouped by channel
+   format: int | pct | hours | days | minutes | hms | nps
+============================================================================ */
+const KPIS = [
+  /* ---------- 4.1 CALLS ---------- */
+  { id:'calls_offered',   channel:'calls', label:'Calls Offered',   unit:'calls', format:'int', higherBetter:null,
+    reduce: rows => count(rows, isOffered) },
+  { id:'calls_handled',   channel:'calls', label:'Calls Handled',   unit:'calls', format:'int', higherBetter:true,
+    reduce: rows => count(rows, isHandled) },
+  { id:'calls_abandoned', channel:'calls', label:'Calls Abandoned', unit:'calls', format:'int', higherBetter:false,
+    reduce: rows => count(rows, r=>r.abandoned===true) },
+  { id:'calls_transferred', channel:'calls', label:'Calls Transferred', unit:'transfers', format:'int', higherBetter:null,
+    reduce: rows => { const s=rows.reduce((a,r)=>a+(r.warm||0)+(r.direct||0),0); return s; } },
+  { id:'calls_sla', channel:'calls', label:'Service Level (SLA %)', unit:'answered within SLA', format:'pct', higherBetter:true, target:80,
+    reduce: rows => { const off=count(rows,isOffered); if(!off) return null; return 100*count(rows,r=>r.sla===true)/off; } },
+  { id:'calls_abandon_pct', channel:'calls', label:'Abandoned %', unit:'of offered', format:'pct', higherBetter:false, target:5,
+    reduce: rows => { const off=count(rows,isOffered); if(!off) return null; return 100*count(rows,r=>r.abandoned===true)/off; } },
+  { id:'calls_aht', channel:'calls', label:'Average Handling Time', unit:'AHT', format:'hms', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.handleSec!=null && r.handleSec>0).map(r=>r.handleSec)) },
+
+  /* ---------- 4.2 CHATS ---------- */
+  { id:'chats_offered',   channel:'chats', label:'Chats Offered',   unit:'chats', format:'int', higherBetter:null,
+    reduce: rows => count(rows, isOffered) },
+  { id:'chats_handled',   channel:'chats', label:'Chats Handled',   unit:'chats', format:'int', higherBetter:true,
+    reduce: rows => count(rows, isHandled) },
+  { id:'chats_overflowed', channel:'chats', label:'Chats Overflowed', unit:'chats', format:'int', higherBetter:false,
+    reduce: rows => count(rows, r=>r.abandoned===true) },
+  { id:'chats_transferred', channel:'chats', label:'Chats Transferred', unit:'transfers', format:'int', higherBetter:null,
+    reduce: rows => rows.reduce((a,r)=>a+(r.warm||0)+(r.direct||0),0) },
+  { id:'chats_sla', channel:'chats', label:'Service Level (SLA %)', unit:'answered within SLA', format:'pct', higherBetter:true, target:80,
+    reduce: rows => { const off=count(rows,isOffered); if(!off) return null; return 100*count(rows,r=>r.sla===true)/off; } },
+  { id:'chats_overflow_pct', channel:'chats', label:'Overflow %', unit:'of offered', format:'pct', higherBetter:false, target:8,
+    reduce: rows => { const off=count(rows,isOffered); if(!off) return null; return 100*count(rows,r=>r.abandoned===true)/off; } },
+  { id:'chats_aht', channel:'chats', label:'Average Handling Time', unit:'AHT', format:'hms', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.handleSec!=null && r.handleSec>0).map(r=>r.handleSec)) },
+  { id:'chats_msgs', channel:'chats', label:'Average Messages per Chat', unit:'messages', format:'decimal', higherBetter:null,
+    reduce: rows => avg(rows.filter(r=>r.chatMsgs!=null && r.chatMsgs>0).map(r=>r.chatMsgs)) },
+
+  /* ---------- 4.3 CASES ---------- */
+  { id:'cases_offered', channel:'cases', label:'Cases Offered', unit:'cases', format:'int', higherBetter:null,
+    reduce: rows => rows.length },
+  { id:'cases_closed', channel:'cases', label:'Cases Closed', unit:'cases', format:'int', higherBetter:true,
+    reduce: rows => count(rows, r=>r.isClosed) },
+  { id:'cases_frt', channel:'cases', label:'First Response Time (FRT)', unit:'from case creation', format:'hours', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.firstResponse && r.firstResponse>=r.time).map(r=>hourDiff(r.time,r.firstResponse))) },
+  { id:'cases_fdr', channel:'cases', label:'First Day Resolution %', unit:'closed ≤ 1 day', format:'pct', higherBetter:true, target:60,
+    reduce: rows => rate(rows, r=>r.closed && dayDiff(r.time,r.closed)<=1, r=>!!r.closed) },
+  { id:'cases_resolution', channel:'cases', label:'Resolution Time', unit:'from creation', format:'days', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.closed && r.closed>=r.time).map(r=>dayDiff(r.time,r.closed))) },
+  { id:'cases_frt_assigned', channel:'cases', label:'FRT from Agent Assignment', unit:'from assignment', format:'hours', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.firstResponse && r.agentAssigned && r.firstResponse>=r.agentAssigned).map(r=>hourDiff(r.agentAssigned,r.firstResponse))) },
+  { id:'cases_fdr_assigned', channel:'cases', label:'First Day Resolution from Assignment %', unit:'closed ≤ 1 day of assign', format:'pct', higherBetter:true, target:60,
+    reduce: rows => rate(rows, r=>r.closed && r.agentAssigned && dayDiff(r.agentAssigned,r.closed)<=1, r=>!!(r.closed && r.agentAssigned)) },
+  { id:'cases_resolution_assigned', channel:'cases', label:'Resolution Time from Assignment', unit:'from assignment', format:'days', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.closed && r.agentAssigned && r.closed>=r.agentAssigned).map(r=>dayDiff(r.agentAssigned,r.closed))) },
+  { id:'cases_time_between', channel:'cases', label:'Average Time Between Emails', unit:'customer→agent gap', format:'hours', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.avgTimeBetween!=null).map(r=>r.avgTimeBetween)) },
+  { id:'cases_emails', channel:'cases', label:'Average Emails per Case', unit:'emails', format:'decimal', higherBetter:false,
+    reduce: rows => avg(rows.filter(r=>r.emailCount!=null).map(r=>r.emailCount)) },
+  { id:'cases_transfer_in', channel:'cases', label:'Tickets Transferred In', unit:'to Tech Support', format:'int', higherBetter:null,
+    reduce: rows => count(rows, r=>r.transferredIn===true) },
+  { id:'cases_transfer_out', channel:'cases', label:'Tickets Transferred Out', unit:'from Tech Support', format:'int', higherBetter:null,
+    reduce: rows => count(rows, r=>r.transferredOut===true) },
+  { id:'cases_reopened', channel:'cases', label:'Reopened Cases', unit:'cases', format:'int', higherBetter:false,
+    reduce: rows => count(rows, r=>r.reopened===true) },
+  { id:'cases_return_rate', channel:'cases', label:'Return Rate %', unit:'reopened ÷ offered', format:'pct', higherBetter:false, target:5,
+    reduce: rows => rows.length ? 100*count(rows,r=>r.reopened===true)/rows.length : null },
+
+  /* ---------- 4.3 SURVEY (CSAT / CES / NPS) ---------- */
+  { id:'survey_ces', channel:'survey', label:'Customer Effort Score (CES %)', unit:'"made it easy"', format:'pct', higherBetter:true, target:80,
+    reduce: rows => {
+      const resp = rows.filter(r=>r.responded===true);
+      if (resp.some(r=>r.cesPositive!=null)){
+        const d = resp.filter(r=>r.cesPositive!=null); if(!d.length) return null;
+        return 100*d.filter(r=>r.cesPositive===true).length/d.length;
+      }
+      const d = resp.filter(r=>r.ces!=null); if(!d.length) return null;   // fallback: raw >=5 on 1-7 = positive
+      return 100*d.filter(r=>r.ces>=5).length/d.length;
+    } },
+  { id:'survey_csat', channel:'survey', label:'Customer Satisfaction (CSAT %)', unit:'positive ÷ total', format:'pct', higherBetter:true, target:85,
+    reduce: rows => {
+      const resp = rows.filter(r=>r.responded===true);
+      if (resp.some(r=>r.csatPositive!=null)){
+        const d = resp.filter(r=>r.csatPositive!=null); if(!d.length) return null;
+        return 100*d.filter(r=>r.csatPositive===true).length/d.length;
+      }
+      const d = resp.filter(r=>r.csat!=null); if(!d.length) return null;  // fallback: >=4 on 1-5 = positive
+      return 100*d.filter(r=>r.csat>=4).length/d.length;
+    } },
+  { id:'survey_nps', channel:'survey', label:'Net Promoter Score (NPS)', unit:'promoters − detractors', format:'nps', higherBetter:true,
+    reduce: rows => {
+      const d = rows.filter(r=>r.responded===true && r.nps!=null);
+      if (!d.length) return null;
+      const prom=d.filter(r=>r.nps>=9).length, det=d.filter(r=>r.nps<=6).length;
+      return 100*(prom-det)/d.length;
+    } },
+];
+
+const KPIS_BY_CHANNEL = channel => KPIS.filter(k=>k.channel===channel);
+const KPI_BY_ID = id => KPIS.find(k=>k.id===id);
+
+/* ---------- time bucketing at a chosen grain ---------- */
+function grainKey(grain, d){
+  const y=d.getFullYear();
+  if (grain==='daily')   return d.toISOString().slice(0,10);
+  if (grain==='weekly'){ const dt=new Date(d); const day=(dt.getDay()+6)%7; dt.setDate(dt.getDate()-day); return dt.toISOString().slice(0,10); }
+  if (grain==='monthly') return y+'-'+String(d.getMonth()+1).padStart(2,'0');
+  if (grain==='quarterly') return y+'-Q'+(Math.floor(d.getMonth()/3)+1);
+  if (grain==='annual')  return String(y);
+  return y+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+function grainLabel(grain, key){
+  if (grain==='daily' || grain==='weekly'){ const d=new Date(key); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+  if (grain==='monthly'){ const p=key.split('-'); return new Date(p[0],p[1]-1,1).toLocaleDateString('en-US',{month:'short',year:'2-digit'}); }
+  if (grain==='quarterly'){ const p=key.split('-Q'); return `Q${p[1]} '${String(p[0]).slice(2)}`; }
+  if (grain==='annual') return key;
+  return key;
+}
+// auto-pick a sensible default grain from the data span
+function autoGrain(dates){
+  if (!dates.length) return 'monthly';
+  const s=dates.slice().sort((a,b)=>a-b);
+  const span=(s[s.length-1]-s[0])/86400000;
+  if (span<=21) return 'daily';
+  if (span<=120) return 'weekly';
+  if (span<=730) return 'monthly';
+  if (span<=1825) return 'quarterly';
+  return 'annual';
+}
+
+/* ---------- compute one KPI: headline + trend(at grain) + breakdowns ---------- */
+function computeKpi(kpi, rows, grain){
+  const headline = roundVal(kpi, kpi.reduce(rows));
+  const dated = rows.filter(r=>r.time);
+  const g = grain || autoGrain(dated.map(r=>r.time));
+
+  let trend = null;
+  if (dated.length){
+    const groups = {};
+    dated.forEach(r=>{ const k=grainKey(g,r.time); (groups[k]=groups[k]||[]).push(r); });
+    const keys = Object.keys(groups).sort();
+    trend = { grain:g, labels: keys.map(k=>grainLabel(g,k)),
+      values: keys.map(k=>roundVal(kpi, kpi.reduce(groups[k]))) };
+  }
+
+  const breakdowns = {};
+  DRILL_DIMS.forEach(dim=>{
+    const groups = {};
+    rows.forEach(r=>{ const v=r[dim.key]||'(unspecified)'; (groups[v]=groups[v]||[]).push(r); });
+    let entries = Object.entries(groups)
+      .map(([name,rs])=>({ name, n:rs.length, value:roundVal(kpi, kpi.reduce(rs)) }))
+      .filter(e=>e.value!=null)
+      .sort((a,b)=>b.n-a.n)
+      .slice(0,12);
+    breakdowns[dim.key] = { labels: entries.map(e=>e.name), values: entries.map(e=>e.value) };
+  });
+
+  return { id:kpi.id, headline, grain:g, trend, breakdowns };
+}
+
+function roundVal(kpi, v){
+  if (v == null) return null;
+  switch (kpi.format){
+    case 'int':     return Math.round(v);
+    case 'nps':     return Math.round(v);
+    case 'hms':     return Math.round(v);         // seconds
+    case 'pct': case 'hours': case 'days': case 'minutes': case 'decimal':
+      return Math.round(v*10)/10;
+    default: return v;
+  }
+}
+
+/* ---------- display formatting ---------- */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function formatValue(kpi, v){
+  if (v == null) return '—';
+  switch (kpi.format){
+    case 'int':     return Math.round(v).toLocaleString();
+    case 'pct':     return (Math.round(v*10)/10) + '%';
+    case 'nps':     return (v>0?'+':'') + Math.round(v);
+    case 'decimal': return (Math.round(v*10)/10).toFixed(1);
+    case 'days':    return (Math.round(v*10)/10).toFixed(1) + ' d';
+    case 'hours':   {
+      if (v < 1) return Math.round(v*60) + ' min';
+      return (Math.round(v*10)/10).toFixed(1) + ' h';
+    }
+    case 'minutes': return (Math.round(v*10)/10).toFixed(1) + ' min';
+    case 'hms':     { const s=Math.round(v); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+                      return (h>0? h+':'+pad2(m)+':'+pad2(ss) : m+':'+pad2(ss)); }
+    default: return String(v);
+  }
+}
+// short axis formatter for charts (no unit suffix noise on ticks)
+function axisValue(kpi, v){
+  if (v==null) return '';
+  if (kpi.format==='hms'){ const s=Math.round(v); const m=Math.floor(s/60); return m+'m'; }
+  return formatValue(kpi, v);
+}
+
+/* ---------- exports ---------- */
+const API = {
+  CHANNELS, CHANNEL_LABEL, GRAINS, FIELD_DEFS, DRILL_DIMS, KPIS,
+  KPIS_BY_CHANNEL, KPI_BY_ID,
+  guessMapping, normalizeRows, computeKpi, formatValue, axisValue, autoGrain,
+  parseDateVal, parseBool, parseNum,
+};
+root.KPI = API;
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+
+})(typeof window !== 'undefined' ? window : globalThis);

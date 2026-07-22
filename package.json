@@ -1,0 +1,11 @@
+{
+  "name": "q-mbr",
+  "version": "1.0.0",
+  "description": "Executive Deck Generator — raw support exports into a board-ready KPI slide, exportable as PNG, native editable PPTX, or to the clipboard. Runs fully offline in the browser.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "license": "MIT",
+  "private": true
+}

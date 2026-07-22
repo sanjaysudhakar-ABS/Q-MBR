@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Executive Deck Generator — Sectigo Support KPIs</title>
+<style>
+:root{
+  --ink:#0E3B3B; --teal:#12b3a6; --bar:#0E6E68; --barHi:#2DE0C8; --prior:#9DB8B6;
+  --slide-bg:#F1EFE9; --text:#23403F; --muted:#6E8683; --panel:#FFFFFF; --border:#DED9CE;
+  --app-bg:#0E3B3B; --well:#BFEDE6; --watch:#BBD0D2; --ask:#F6C6AE;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+body{background:#EDEAE2;color:var(--text);font-family:var(--font);}
+button{font-family:var(--font);cursor:pointer;} input,select,textarea{font-family:var(--font);}
+
+/* top bar */
+.appbar{background:var(--app-bg);color:#EAF3F1;padding:16px 24px;}
+.appbar h1{margin:0;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.appbar h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--barHi);}
+.appbar p{margin:3px 0 14px;font-size:12px;color:#9FC2BD;}
+.appbar .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.appbar .row .btn{background:transparent;color:#EAF3F1;border:1px solid #2E6560;border-radius:20px;padding:7px 15px;font-size:13px;}
+.appbar .row .btn:hover{border-color:var(--barHi);color:#fff;}
+.appbar .row .btn.primary{background:var(--barHi);color:#04302b;border-color:var(--barHi);font-weight:600;}
+.appbar .row .sep{width:1px;height:22px;background:#2E6560;margin:0 4px;}
+.appbar .row label.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:#CFE4E1;}
+
+.wrap{display:grid;grid-template-columns:330px 1fr;gap:22px;max-width:1500px;margin:22px auto;padding:0 22px;}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr;}}
+
+/* control panel */
+.ctrl{display:flex;flex-direction:column;gap:16px;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px 18px;}
+.card h3{margin:0 0 4px;font-size:14px;color:var(--ink);}
+.card .hint{font-size:11.5px;color:var(--muted);margin:0 0 12px;line-height:1.45;}
+.card .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.card .field label{font-size:12px;color:var(--muted);}
+.card input[type=text],.card input[type=number],.card select,.card textarea{
+  border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text);background:#fff;}
+.card textarea{min-height:64px;resize:vertical;line-height:1.4;}
+.card .tgt-row{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-bottom:8px;}
+.card .tgt-row span{font-size:12.5px;color:var(--text);}
+.mini{font-size:12px;color:var(--muted);}
+.btn2{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;font-size:12.5px;}
+.btn2:hover{border-color:var(--teal);}
+.btn2.full{width:100%;}
+#data-table table{width:100%;border-collapse:collapse;font-size:11.5px;}
+#data-table th{color:var(--muted);text-align:right;font-weight:500;padding:4px 6px;border-bottom:1px solid var(--border);}
+#data-table th:first-child{text-align:left;}
+#data-table td{text-align:right;padding:3px 6px;color:var(--text);}
+#data-table td:first-child{text-align:left;color:var(--muted);}
+.load-status{font-size:11.5px;color:var(--teal);margin-top:6px;min-height:15px;}
+
+/* stage */
+.stage{display:flex;flex-direction:column;gap:14px;}
+.stage-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.stage-bar .exbtn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:600;}
+.stage-bar .exbtn:hover{background:#12504b;}
+.stage-bar .exbtn.alt{background:var(--barHi);color:#04302b;border-color:var(--barHi);}
+.ex-status{font-size:12px;color:var(--teal);margin-left:6px;} .ex-status.err{color:#C0392B;}
+
+/* the slide — 16:9 board */
+#slide{background:var(--slide-bg);border-radius:12px;padding:26px 30px;box-shadow:0 8px 30px rgba(14,59,59,.14);
+  aspect-ratio:16/9;display:flex;flex-direction:column;overflow:hidden;color:var(--text);}
+#slide .s-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--barHi);padding-bottom:8px;}
+#slide .s-head h1{margin:0;font-size:27px;color:var(--ink);font-weight:700;}
+#slide .s-head h1 .seg{font-size:16px;color:var(--muted);font-weight:500;margin-left:6px;}
+#slide .s-legend{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+#slide .s-legend .k{width:16px;height:3px;display:inline-block;border-radius:2px;}
+#slide .s-legend .k.ty{background:var(--bar);} #slide .s-legend .k.py{background:var(--prior);height:2px;}
+
+#slide .s-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:14px;flex:0 0 auto;margin-top:12px;}
+#slide .s-nps .np-title{font-size:13px;font-weight:700;color:var(--text);}
+#slide .s-nps .np-sub{font-size:10px;color:var(--muted);margin-bottom:4px;}
+#slide .s-nps .np-mid{display:flex;align-items:center;gap:6px;position:relative;}
+#slide .s-nps .np-num{font-size:38px;font-weight:700;color:var(--ink);line-height:1;}
+#slide .s-nps .np-lbl{font-size:10px;color:var(--muted);align-self:flex-end;margin-bottom:6px;}
+#slide .s-nps canvas{margin-left:auto;}
+#slide .s-nps .np-legend{margin-top:6px;font-size:10.5px;}
+#slide .s-nps .np-legend div{display:flex;align-items:center;gap:5px;margin-bottom:2px;}
+#slide .s-nps .np-legend .dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+#slide .s-nps .np-legend b{margin-left:auto;color:var(--text);} #slide .s-nps .np-legend i{color:var(--muted);font-style:normal;width:38px;text-align:right;}
+
+#slide .s-panel{display:flex;flex-direction:column;min-width:0;}
+#slide .s-panel .p-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px;}
+#slide .s-panel .p-title{font-size:12px;font-weight:700;color:var(--text);}
+#slide .s-panel .delta{font-size:8.5px;color:var(--muted);white-space:nowrap;}
+#slide .s-panel .delta.up{color:#1E8E73;} #slide .s-panel .delta.down{color:#C0654A;}
+#slide .s-panel .p-last{font-size:9px;font-weight:700;color:var(--ink);text-align:right;margin-top:1px;}
+#slide .s-panel .p-chart{flex:1;position:relative;min-height:120px;}
+#slide .s-panel .p-target{font-size:8px;color:var(--muted);text-align:right;}
+
+#slide .s-decision{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;flex:1;margin-top:14px;min-height:0;}
+#slide .dec{border-radius:12px;padding:12px 16px;overflow:hidden;}
+#slide .dec.well{background:var(--well);} #slide .dec.watch{background:var(--watch);} #slide .dec.ask{background:var(--ask);}
+#slide .dec h4{margin:0 0 6px;font-size:13px;color:var(--ink);}
+#slide .dec ul{margin:0;padding-left:16px;} #slide .dec li{font-size:11px;color:var(--text);margin-bottom:3px;line-height:1.35;}
+#slide .s-foot{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:10px;}
+
+.empty{background:var(--panel);border:1px dashed var(--border);border-radius:12px;padding:40px;text-align:center;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <h1><span class="dot"></span> Executive Deck Generator</h1>
+  <p>Board-ready Support KPI slide from raw exports · rendered locally, nothing leaves this machine</p>
+  <div class="row">
+    <select id="seg-select" class="btn" style="color:#04302b;"><option value="__ALL__">All Tiers</option></select>
+    <label class="chk"><input type="checkbox" id="cb-yoy" checked> Year-over-year overlay</label>
+    <label class="chk"><input type="checkbox" id="cb-targets" checked> Target lines</label>
+    <span class="sep"></span>
+    <button class="btn primary" id="btn-sample">Load sample data</button>
+    <label class="btn" style="position:relative;overflow:hidden;">Cases CSV… <input type="file" id="f-cases" accept=".csv,.xlsx,.xls" style="position:absolute;inset:0;opacity:0;cursor:pointer;"></label>
+    <label class="btn" style="position:relative;overflow:hidden;">Surveys CSV… <input type="file" id="f-surveys" accept=".csv,.xlsx,.xls" style="position:absolute;inset:0;opacity:0;cursor:pointer;"></label>
+  </div>
+  <div class="load-status" id="load-status"></div>
+</div>
+
+<div class="wrap">
+  <!-- CONTROLS -->
+  <div class="ctrl">
+    <div class="card">
+      <h3>Slide</h3>
+      <div class="field"><label>Title</label><input type="text" id="t-title" value="Support KPI Trends"></div>
+    </div>
+    <div class="card">
+      <h3>Reference lines (targets)</h3>
+      <p class="hint">Set a target per KPI; blank = no line.</p>
+      <div class="tgt-row"><span>Volume</span><input type="number" id="t-volume"></div>
+      <div class="tgt-row"><span>FDR %</span><input type="number" id="t-fdr"></div>
+      <div class="tgt-row"><span>Resolution (hrs)</span><input type="number" id="t-res"></div>
+    </div>
+    <div class="card">
+      <h3>Monthly data (rolled up)</h3>
+      <p class="hint">Auto-aggregated from your case & survey exports.</p>
+      <div id="data-table"><p class="mini">Load data to populate.</p></div>
+    </div>
+    <div class="card">
+      <h3>Decision bar</h3>
+      <div class="field"><label>What went well (one per line)</label><textarea id="d-well"></textarea></div>
+      <div class="field"><label>What we are watching</label><textarea id="d-watch"></textarea></div>
+      <div class="field"><label>Asks &amp; decisions</label><textarea id="d-ask"></textarea></div>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage">
+    <div class="stage-bar">
+      <button class="exbtn alt" id="ex-copy">Copy</button>
+      <button class="exbtn" id="ex-png">PNG 4K</button>
+      <button class="exbtn" id="ex-pptx">PPTX</button>
+      <span class="ex-status" id="ex-status"></span>
+    </div>
+    <div id="slide"><div class="empty">Load sample data (or your Cases &amp; Surveys exports) to build the board slide.</div></div>
+  </div>
+</div>
+
+<!--BUILD:SCRIPTS-->
+
+</body>
+</html>
