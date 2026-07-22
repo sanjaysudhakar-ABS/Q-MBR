@@ -3,181 +3,140 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Support KPI Reporting — Design Mockup</title>
+<title>Support KPI Reporting — Interactive Mockup</title>
 <style>
 :root{
   --ink:#0E3B3B; --teal:#0E6E68; --tealHi:#12b3a6; --mint:#2DE0C8; --prior:#9DB8B6;
   --bg:#EDEAE2; --slide:#F1EFE9; --panel:#FFFFFF; --border:#DED9CE;
-  --text:#23403F; --muted:#6E8683; --faint:#9AAFAC;
+  --text:#23403F; --muted:#6E8683; --faint:#9AAFAC; --grid:#E7E4DB;
   --good:#0E6E68; --goodBg:#DCF1EE; --watch:#B9852B; --watchBg:#F6EAD3; --below:#C0544B; --belowBg:#F6DED9;
-  --well:#BFEDE6; --watchband:#BBD0D2; --ask:#F6C6AE;
-  --grid:#E7E4DB;
   --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box;} html,body{margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased;}
 
-/* ---- top bar ---- */
 .appbar{background:var(--ink);color:#EAF3F1;padding:14px 26px;}
-.appbar .brand{display:flex;align-items:center;gap:10px;}
 .appbar h1{margin:0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:9px;}
 .appbar h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);}
-.appbar .tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#04302b;background:var(--mint);padding:3px 9px;border-radius:20px;font-weight:700;}
+.appbar h1 .tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#04302b;background:var(--mint);padding:3px 9px;border-radius:20px;font-weight:700;}
 .appbar p{margin:4px 0 0;font-size:12px;color:#9FC2BD;}
 
-/* ---- view tabs ---- */
 .tabs{display:flex;gap:6px;padding:12px 26px 0;background:var(--ink);}
-.tab{background:transparent;border:none;color:#AECFCB;font-family:var(--font);font-size:13.5px;font-weight:600;
-  padding:9px 16px;border-radius:9px 9px 0 0;cursor:pointer;}
-.tab:hover{color:#fff;}
-.tab.on{background:var(--bg);color:var(--ink);}
+.tab{background:transparent;border:none;color:#AECFCB;font-family:var(--font);font-size:13.5px;font-weight:600;padding:9px 16px;border-radius:9px 9px 0 0;cursor:pointer;}
+.tab:hover{color:#fff;} .tab.on{background:var(--bg);color:var(--ink);}
 
-/* ---- filter bar ---- */
-.filters{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;
-  background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:18px 26px 0;}
+.mock-note{background:#FBF4E4;border:1px solid #EAD9A8;color:#7a5c1e;border-radius:10px;padding:10px 14px;margin:16px 26px 0;font-size:12px;}
+.mock-note b{color:#5f4713;}
+
+.toolbar{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:18px 26px 0;}
 .fg{display:flex;flex-direction:column;gap:5px;}
 .fg label{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;}
 .seg{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
 .seg button{border:none;background:#fff;color:var(--text);font-family:var(--font);font-size:12.5px;padding:6px 11px;cursor:pointer;border-right:1px solid var(--border);}
-.seg button:last-child{border-right:none;}
-.seg button.on{background:var(--teal);color:#fff;font-weight:600;}
+.seg button:last-child{border-right:none;} .seg button.on{background:var(--teal);color:#fff;font-weight:600;}
 .pill{border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 11px;font-size:12.5px;color:var(--text);font-family:var(--font);min-width:150px;}
-.filters .note{margin-left:auto;font-size:11px;color:var(--muted);max-width:230px;line-height:1.4;align-self:center;}
+.toolbar .spacer{flex:1;}
+.actions{display:flex;gap:8px;align-items:center;}
+.btn{border:1px solid var(--teal);background:var(--teal);color:#fff;font-family:var(--font);font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;}
+.btn.ghost{background:#fff;color:var(--teal);}
+.btn:hover{filter:brightness(1.05);}
+.gtype{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.gtype button{border:none;background:#fff;color:var(--muted);font-family:var(--font);font-size:12px;padding:6px 10px;cursor:pointer;border-right:1px solid var(--border);}
+.gtype button:last-child{border-right:none;} .gtype button.on{background:var(--ink);color:#fff;}
 
-.view{padding:20px 26px 40px;}
-.view[hidden]{display:none;}
+.view{padding:20px 26px 40px;} .view[hidden]{display:none;}
+.sec{margin:24px 0 12px;display:flex;align-items:baseline;gap:12px;} .sec:first-child{margin-top:6px;}
+.sec h2{margin:0;font-size:15px;color:var(--ink);font-weight:700;}
+.sec .cnt{font-size:11.5px;color:var(--muted);} .sec .rule{flex:1;height:1px;background:var(--border);} .sec .src{font-size:11px;color:var(--faint);}
 
-/* ---- section headers ---- */
-.sec{margin:26px 0 12px;display:flex;align-items:baseline;gap:12px;}
-.sec:first-child{margin-top:6px;}
-.sec h2{margin:0;font-size:15px;color:var(--ink);font-weight:700;letter-spacing:.01em;}
-.sec .cnt{font-size:11.5px;color:var(--muted);}
-.sec .rule{flex:1;height:1px;background:var(--border);}
-.sec .src{font-size:11px;color:var(--faint);}
-
-/* ---- stat tiles ---- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;}
-.tile{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px 14px 11px;position:relative;overflow:hidden;}
-.tile .lbl{font-size:12px;color:var(--muted);font-weight:600;line-height:1.25;min-height:29px;}
-.tile .row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:3px;}
-.tile .val{font-size:25px;font-weight:750;color:var(--ink);letter-spacing:-.01em;line-height:1;}
-.tile .unit{font-size:10.5px;color:var(--faint);margin-top:4px;}
-.tile .spark{margin-top:9px;}
-.tile .foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:6px;}
-.delta{font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:3px;}
-.delta.good{color:var(--good);} .delta.bad{color:var(--below);} .delta.flat{color:var(--muted);}
-.status{font-size:10.5px;font-weight:700;padding:2.5px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:14px 15px 11px;display:flex;flex-direction:column;}
+.tile .thead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.tile .tname{font-size:13px;font-weight:700;color:var(--ink);line-height:1.25;}
+.tile .tdef{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.3;min-height:26px;}
+.tile .tval{font-size:22px;font-weight:750;color:var(--ink);text-align:right;line-height:1;white-space:nowrap;}
+.tile .tval small{display:block;font-size:10.5px;font-weight:700;margin-top:4px;}
+.tile .tval small.good{color:var(--good);} .tile .tval small.bad{color:var(--below);} .tile .tval small.flat{color:var(--muted);}
+.tile .chart{margin-top:8px;position:relative;}
+.tile .sub{font-size:11px;color:var(--muted);margin-top:7px;}
+.tile .sub b{color:var(--text);}
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
+.ctype{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;}
+.ctype button{border:none;background:#fff;color:var(--muted);font-family:var(--font);padding:6px 9px;cursor:pointer;border-right:1px solid var(--border);display:inline-flex;align-items:center;}
+.ctype button:last-child{border-right:none;} .ctype button.on{background:var(--teal);color:#fff;}
+.ctype button svg{width:14px;height:14px;display:block;}
+.tright{display:flex;align-items:center;gap:8px;}
+.status{font-size:10px;font-weight:700;padding:2.5px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;}
 .status .sd{width:6px;height:6px;border-radius:50%;}
 .status.good{color:var(--good);background:var(--goodBg);} .status.good .sd{background:var(--good);}
 .status.watch{color:var(--watch);background:var(--watchBg);} .status.watch .sd{background:var(--watch);}
 .status.below{color:var(--below);background:var(--belowBg);} .status.below .sd{background:var(--below);}
 .status.none{color:var(--muted);background:#EEEBE3;} .status.none .sd{background:var(--muted);}
+.pngbtn{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:7px;padding:5px 8px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);}
+.pngbtn:hover{border-color:var(--teal);color:var(--teal);}
 
-/* ---- deep dive ---- */
-.dd-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px;}
-.dd-head .chan{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#fff;}
-.dd-head .chan button{border:none;background:#fff;color:var(--text);font-family:var(--font);font-size:13px;padding:8px 15px;cursor:pointer;border-right:1px solid var(--border);font-weight:600;}
-.dd-head .chan button:last-child{border-right:none;}
-.dd-head .chan button.on{background:var(--ink);color:#fff;}
-.dd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:14px;}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px 16px 12px;}
-.card .ch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
-.card .ch-title{font-size:13.5px;font-weight:700;color:var(--ink);}
-.card .ch-sub{font-size:11px;color:var(--muted);margin-top:2px;}
-.card .ch-val{font-size:22px;font-weight:750;color:var(--ink);text-align:right;line-height:1;}
-.card .ch-val small{display:block;font-size:10.5px;color:var(--faint);font-weight:600;margin-top:3px;}
-.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:9px;align-items:center;}
-.legend .k{display:inline-flex;align-items:center;gap:5px;}
-.legend .k i{width:14px;height:0;border-top-width:3px;border-top-style:solid;display:inline-block;border-radius:2px;}
-.legend .k .bar{width:11px;height:11px;border-radius:2px;}
-.breakdown{margin-top:6px;}
-.bd-row{display:grid;grid-template-columns:120px 1fr 46px;align-items:center;gap:9px;margin:7px 0;font-size:11.5px;}
-.bd-row .bn{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.bd-track{height:12px;background:#EEEBE3;border-radius:3px;overflow:hidden;}
-.bd-fill{height:100%;background:var(--teal);border-radius:3px;}
-.bd-row .bv{text-align:right;color:var(--muted);font-weight:600;}
+/* tooltip */
+#tt{position:fixed;pointer-events:none;background:#0E3B3B;color:#EAF3F1;font-size:11.5px;padding:6px 9px;border-radius:7px;opacity:0;transform:translate(-50%,-120%);transition:opacity .08s;white-space:nowrap;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+#tt b{color:#fff;}
 
-/* ---- catalog table ---- */
+/* catalog */
 .cat-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:auto;}
 table.cat{border-collapse:collapse;width:100%;font-size:12.5px;min-width:820px;}
-table.cat th{position:sticky;top:0;background:#F7F5F0;text-align:left;color:var(--ink);font-weight:700;font-size:11px;
-  letter-spacing:.04em;text-transform:uppercase;padding:11px 12px;border-bottom:2px solid var(--border);white-space:nowrap;}
+table.cat th{position:sticky;top:0;background:#F7F5F0;text-align:left;color:var(--ink);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:11px 12px;border-bottom:2px solid var(--border);white-space:nowrap;}
 table.cat td{padding:10px 12px;border-bottom:1px solid var(--grid);vertical-align:top;color:var(--text);}
-table.cat tr:hover td{background:#FAF9F5;}
-table.cat td.def{color:var(--muted);max-width:320px;line-height:1.4;}
+table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);max-width:320px;line-height:1.4;}
 .chip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap;}
 .chip.calls{background:#E3F0EF;color:#0E6E68;} .chip.chats{background:#E7ECEC;color:#3C5A57;}
 .chip.cases{background:#EDEBE2;color:#6b5d2e;} .chip.voc{background:#FBE9DE;color:#9a4e30;}
 .unit{font-size:11px;color:var(--muted);white-space:nowrap;}
-.grp-count{display:inline-flex;gap:5px;align-items:center;font-size:11px;color:var(--muted);margin-left:6px;}
-
 .footline{margin:22px 26px 30px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
-.mock-note{background:#FBF4E4;border:1px solid #EAD9A8;color:#7a5c1e;border-radius:10px;padding:10px 14px;margin:16px 26px 0;font-size:12px;}
-.mock-note b{color:#5f4713;}
 </style>
 </head>
 <body>
 
 <div class="appbar">
-  <div class="brand">
-    <h1><span class="dot"></span> Support KPI Reporting <span class="tag">Mockup</span></h1>
-  </div>
-  <p>All 31 metrics from the Reporting Requirements sheet · designed for board decks, PNG &amp; native PPTX export</p>
+  <h1><span class="dot"></span> Support KPI Reporting <span class="tag">Interactive Mockup</span></h1>
+  <p>All 31 metrics · one chart per tile, switchable type · interactive &amp; PNG-exportable · board decks &amp; native PPTX</p>
 </div>
 
 <div class="tabs">
-  <button class="tab on" data-view="scorecard">Scorecard — all metrics</button>
-  <button class="tab" data-view="deepdive">Channel deep-dive</button>
+  <button class="tab on" data-view="board">Metric board</button>
   <button class="tab" data-view="catalog">Metric catalog</button>
 </div>
 
 <div class="mock-note">
-  <b>This is a static design mockup.</b> Numbers are representative sample data to show layout, chart choices, and how all
-  metrics fit together — the real app would compute these from the Zoom &amp; Salesforce exports. Nothing here is wired up yet.
+  <b>Static design mockup — but live.</b> Charts are interactive (hover for values, switch type per tile, export any metric to PNG).
+  Numbers are representative sample data; the real app would compute them from the Zoom &amp; Salesforce exports.
 </div>
 
-<!-- ===================== FILTER BAR ===================== -->
-<div class="filters">
-  <div class="fg"><label>Report level</label>
-    <div class="seg"><button class="on">Manager</button><button>Agent</button></div></div>
-  <div class="fg"><label>Time grain</label>
-    <div class="seg"><button>Daily</button><button>Weekly</button><button class="on">Monthly</button><button>Quarterly</button><button>Yearly</button></div></div>
-  <div class="fg"><label>Platform type</label>
-    <select class="pill"><option>All platforms</option><option>WHMCS - Retail</option><option>WHMCS - Partner</option><option>SPP Partner Platform</option><option>SCM Pro</option><option>Codeguard</option><option>CaaS</option><option>Xolphin</option></select></div>
-  <div class="fg"><label>Division</label>
-    <div class="seg"><button class="on">All</button><button>T1</button><button>T2</button></div></div>
-  <div class="fg"><label>Department</label>
-    <select class="pill"><option>Ecommerce / Partner Support</option></select></div>
-  <div class="note">Filters mirror the sheet's Agent/Manager, Zoom queue, and Salesforce (Dept · Division · Platform) conditions.</div>
-</div>
-
-<!-- ===================== VIEW 1: SCORECARD ===================== -->
-<div class="view" id="view-scorecard"></div>
-
-<!-- ===================== VIEW 2: DEEP DIVE ===================== -->
-<div class="view" id="view-deepdive" hidden>
-  <div class="dd-head">
-    <div class="chan" id="chanpick">
-      <button class="on" data-chan="calls">Calls</button>
-      <button data-chan="chats">Chats</button>
-      <button data-chan="cases">Cases</button>
-      <button data-chan="voc">Voice of Customer</button>
+<!-- ===== BOARD ===== -->
+<div class="view" id="view-board">
+  <div class="toolbar">
+    <div class="fg"><label>Report level</label><div class="seg"><button class="on">Manager</button><button>Agent</button></div></div>
+    <div class="fg"><label>Time grain</label><div class="seg"><button>Daily</button><button>Weekly</button><button class="on">Monthly</button><button>Quarterly</button><button>Yearly</button></div></div>
+    <div class="fg"><label>Platform type</label>
+      <select class="pill"><option>All platforms</option><option>WHMCS - Retail</option><option>WHMCS - Partner</option><option>SPP Partner Platform</option><option>SCM Pro</option><option>Codeguard</option><option>CaaS</option><option>Xolphin</option></select></div>
+    <div class="fg"><label>Division</label><div class="seg"><button class="on">All</button><button>T1</button><button>T2</button></div></div>
+    <div class="spacer"></div>
+    <div class="fg"><label>Set all charts to</label>
+      <div class="gtype" id="gtype">
+        <button data-t="bar" class="on">Bar</button><button data-t="line">Line</button><button data-t="area">Area</button><button data-t="donut">Donut</button>
+      </div></div>
+    <div class="actions">
+      <button class="btn ghost" id="ex-board">⤓ Export board PNG</button>
+      <button class="btn" id="ex-pptx">⧉ Export PPTX</button>
     </div>
-    <div class="ch-sub" style="color:var(--muted)">Monthly · last 12 months · This year vs prior year · target reference lines</div>
   </div>
-  <div class="dd-grid" id="dd-grid"></div>
+  <div id="board"></div>
 </div>
 
-<!-- ===================== VIEW 3: CATALOG ===================== -->
+<!-- ===== CATALOG ===== -->
 <div class="view" id="view-catalog" hidden>
   <div class="sec"><h2>Metric catalog</h2><span class="cnt" id="cat-count"></span><span class="rule"></span>
     <span class="src">Source: Reporting_Requirements.xlsx · Sigma Requirements</span></div>
-  <div class="cat-wrap">
-    <table class="cat">
-      <thead><tr><th>Metric</th><th>Channel</th><th>Definition</th><th>Source</th><th>Grain</th><th>Output</th></tr></thead>
-      <tbody id="cat-body"></tbody>
-    </table>
-  </div>
+  <div class="cat-wrap"><table class="cat">
+    <thead><tr><th>Metric</th><th>Channel</th><th>Definition</th><th>Source</th><th>Grain</th><th>Output</th></tr></thead>
+    <tbody id="cat-body"></tbody></table></div>
 </div>
 
 <div class="footline">
@@ -185,248 +144,252 @@ table.cat td.def{color:var(--muted);max-width:320px;line-height:1.4;}
   <span>Sectigo — Internal reporting mockup</span>
 </div>
 
+<div id="tt"></div>
+
 <script>
-/* ---------- seeded RNG so the mockup is stable across reloads ---------- */
-function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+/* ============ palette (literal hex so exported SVG rasterizes correctly) ============ */
+const C={teal:'#0E6E68',tealHi:'#12b3a6',mint:'#2DE0C8',prior:'#9DB8B6',grid:'#E7E4DB',muted:'#6E8683',
+  ink:'#0E3B3B',text:'#23403F',slide:'#F1EFE9',panel:'#FFFFFF',below:'#C0544B',faint:'#E1DED5'};
+const SEQ=['#0A4A46','#0E6E68','#3E9E97','#9AC9C4'];   // sequential teal (magnitude-ranked donut)
+const BANDS={good:'#0E6E68',neutral:'#C7D3D1',bad:'#F0B49A'};
+const MONTHS=['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+const PLATFORMS=['WHMCS - Retail','SCM Pro','WHMCS - Partner','Xolphin','CaaS','SPP Partner','Codeguard'];
 
-/* ---------- metric catalog: all 31 from the requirements sheet ---------- */
-// fmt: int | pct | hms | hours | days | decimal | nps
-// dir: 'up' = higher is better, 'down' = lower is better, null = neutral volume
-const M = [
-  // ---- CALLS (Zoom Contact Center) ----
-  {g:'calls', n:'Calls Offered',            fmt:'int',   base:5240, dir:null, def:'Number of calls received (entered the queue).', src:'Zoom'},
-  {g:'calls', n:'Calls Handled',            fmt:'int',   base:4910, dir:'up', def:'Calls answered by agents from the offered count.', src:'Zoom'},
-  {g:'calls', n:'Calls Abandoned',          fmt:'int',   base:305,  dir:'down',def:'Calls abandoned in the queue.', src:'Zoom'},
-  {g:'calls', n:'Calls Transferred',        fmt:'int',   base:430,  dir:null, def:'Warm + direct transfers to other queues.', src:'Zoom'},
-  {g:'calls', n:'Service Level (SLA) %',    fmt:'pct',   base:82,   dir:'up', tgt:80, def:'% of calls answered within the SLA.', src:'Zoom'},
-  {g:'calls', n:'Abandoned %',              fmt:'pct',   base:5.8,  dir:'down',tgt:5,  def:'Abandoned ÷ offered.', src:'Zoom'},
-  {g:'calls', n:'Average Handling Time',    fmt:'hms',   base:512,  dir:'down',def:'Talk + hold + wrap-up per call.', src:'Zoom'},
-  // ---- CHATS (Zoom Contact Center) ----
-  {g:'chats', n:'Chats Offered',            fmt:'int',   base:3820, dir:null, def:'Number of chats received (entered the queue).', src:'Zoom'},
-  {g:'chats', n:'Chats Handled',            fmt:'int',   base:3610, dir:'up', def:'Chats answered by agents from the offered count.', src:'Zoom'},
-  {g:'chats', n:'Chats Overflowed',         fmt:'int',   base:240,  dir:'down',def:'Chats overflowed / abandoned in the queue.', src:'Zoom'},
-  {g:'chats', n:'Chats Transferred',        fmt:'int',   base:185,  dir:null, def:'Warm + direct transfers to other queues.', src:'Zoom'},
-  {g:'chats', n:'Service Level (SLA) %',    fmt:'pct',   base:79,   dir:'up', tgt:80, def:'% of chats answered within the SLA.', src:'Zoom'},
-  {g:'chats', n:'Overflow %',               fmt:'pct',   base:6.3,  dir:'down',tgt:8,  def:'Overflowed ÷ offered.', src:'Zoom'},
-  {g:'chats', n:'Average Handling Time',    fmt:'hms',   base:733,  dir:'down',def:'Talk + hold + wrap-up per chat.', src:'Zoom'},
-  {g:'chats', n:'Average Messages per Chat',fmt:'decimal',base:9.4, dir:null, def:'Total messages ÷ total chats.', src:'Zoom'},
-  // ---- CASES (Salesforce) ----
-  {g:'cases', n:'Cases Offered',            fmt:'int',   base:4720, dir:null, def:'Cases offered to Tech Support queue.', src:'Salesforce'},
-  {g:'cases', n:'Cases Closed',             fmt:'int',   base:4530, dir:'up', def:'Cases with status = Closed.', src:'Salesforce'},
-  {g:'cases', n:'First Response Time',      fmt:'hours', base:3.2,  dir:'down',def:'First email response − case created.', src:'Salesforce'},
-  {g:'cases', n:'First Day Resolution %',   fmt:'pct',   base:61,   dir:'up', tgt:60, def:'% of cases closed within 1 day of creation.', src:'Salesforce'},
-  {g:'cases', n:'Resolution Time',          fmt:'days',  base:1.8,  dir:'down',def:'Avg (closed − created).', src:'Salesforce'},
-  {g:'cases', n:'FRT from Agent Assignment',fmt:'hours', base:2.1,  dir:'down',def:'First response − 1st agent assigned time.', src:'Salesforce'},
-  {g:'cases', n:'FDR from Assignment %',    fmt:'pct',   base:66,   dir:'up', tgt:60, def:'% closed within 1 day of agent assignment.', src:'Salesforce'},
-  {g:'cases', n:'Resolution from Assignment',fmt:'days', base:1.5,  dir:'down',def:'Avg (closed − 1st agent assigned).', src:'Salesforce'},
-  {g:'cases', n:'Avg Time Between Emails',  fmt:'hours', base:5.4,  dir:'down',def:'Avg customer→agent reply gap.', src:'Salesforce'},
-  {g:'cases', n:'Average Emails per Case',  fmt:'decimal',base:4.3, dir:'down',def:'Total emails ÷ total cases.', src:'Salesforce'},
-  {g:'cases', n:'Tickets Transferred In',   fmt:'int',   base:210,  dir:null, def:'Cases moved into Tech Support from other depts.', src:'Salesforce'},
-  {g:'cases', n:'Tickets Transferred Out',  fmt:'int',   base:160,  dir:null, def:'Cases moved from Tech Support to other depts.', src:'Salesforce'},
-  {g:'cases', n:'Reopened Cases',           fmt:'int',   base:132,  dir:'down',def:'Closed cases reopened on customer reply. Return Rate = reopened ÷ offered.', src:'Salesforce',
-     sub:{label:'Return rate', fmt:'pct', base:2.8, tgt:5, dir:'down'}, output:'Number + Percentage'},
-  // ---- VOICE OF CUSTOMER (SurveyMonkey) ----
-  {g:'voc',   n:'Customer Effort Score %',  fmt:'pct',   base:83,   dir:'up', tgt:80, def:'% who agreed "Sectigo made it easy to resolve my issue".', src:'SurveyMonkey'},
-  {g:'voc',   n:'Customer Satisfaction %',  fmt:'pct',   base:88,   dir:'up', tgt:85, def:'Positive surveys ÷ total surveys.', src:'SurveyMonkey'},
-  {g:'voc',   n:'Net Promoter Score',       fmt:'nps',   base:55,   dir:'up', def:'(Promoters − Detractors) ÷ responses × 100.', src:'SurveyMonkey'},
+/* ============ metric catalog: all 31 from the sheet ============ */
+const M=[
+ {g:'calls',n:'Calls Offered',fmt:'int',base:5240,dir:null,def:'Calls received (entered the queue).',src:'Zoom',type:'bar'},
+ {g:'calls',n:'Calls Handled',fmt:'int',base:4910,dir:'up',def:'Calls answered by agents.',src:'Zoom',type:'bar'},
+ {g:'calls',n:'Calls Abandoned',fmt:'int',base:305,dir:'down',def:'Calls abandoned in the queue.',src:'Zoom',type:'bar'},
+ {g:'calls',n:'Calls Transferred',fmt:'int',base:430,dir:null,def:'Warm + direct transfers.',src:'Zoom',type:'bar'},
+ {g:'calls',n:'Service Level (SLA) %',fmt:'pct',base:82,dir:'up',tgt:80,def:'% answered within SLA.',src:'Zoom',type:'line'},
+ {g:'calls',n:'Abandoned %',fmt:'pct',base:5.8,dir:'down',tgt:5,def:'Abandoned ÷ offered.',src:'Zoom',type:'line'},
+ {g:'calls',n:'Average Handling Time',fmt:'hms',base:512,dir:'down',def:'Talk + hold + wrap per call.',src:'Zoom',type:'area'},
+ {g:'chats',n:'Chats Offered',fmt:'int',base:3820,dir:null,def:'Chats received (entered the queue).',src:'Zoom',type:'bar'},
+ {g:'chats',n:'Chats Handled',fmt:'int',base:3610,dir:'up',def:'Chats answered by agents.',src:'Zoom',type:'bar'},
+ {g:'chats',n:'Chats Overflowed',fmt:'int',base:240,dir:'down',def:'Chats overflowed / abandoned.',src:'Zoom',type:'bar'},
+ {g:'chats',n:'Chats Transferred',fmt:'int',base:185,dir:null,def:'Warm + direct transfers.',src:'Zoom',type:'bar'},
+ {g:'chats',n:'Service Level (SLA) %',fmt:'pct',base:79,dir:'up',tgt:80,def:'% answered within SLA.',src:'Zoom',type:'line'},
+ {g:'chats',n:'Overflow %',fmt:'pct',base:6.3,dir:'down',tgt:8,def:'Overflowed ÷ offered.',src:'Zoom',type:'line'},
+ {g:'chats',n:'Average Handling Time',fmt:'hms',base:733,dir:'down',def:'Talk + hold + wrap per chat.',src:'Zoom',type:'area'},
+ {g:'chats',n:'Average Messages per Chat',fmt:'decimal',base:9.4,dir:null,def:'Total messages ÷ total chats.',src:'Zoom',type:'line'},
+ {g:'cases',n:'Cases Offered',fmt:'int',base:4720,dir:null,def:'Cases offered to Tech Support.',src:'Salesforce',type:'bar'},
+ {g:'cases',n:'Cases Closed',fmt:'int',base:4530,dir:'up',def:'Cases with status = Closed.',src:'Salesforce',type:'bar'},
+ {g:'cases',n:'First Response Time',fmt:'hours',base:3.2,dir:'down',def:'First email response − created.',src:'Salesforce',type:'area'},
+ {g:'cases',n:'First Day Resolution %',fmt:'pct',base:61,dir:'up',tgt:60,def:'% closed within 1 day of creation.',src:'Salesforce',type:'line'},
+ {g:'cases',n:'Resolution Time',fmt:'days',base:1.8,dir:'down',def:'Avg (closed − created).',src:'Salesforce',type:'area'},
+ {g:'cases',n:'FRT from Agent Assignment',fmt:'hours',base:2.1,dir:'down',def:'First response − agent assigned.',src:'Salesforce',type:'area'},
+ {g:'cases',n:'FDR from Assignment %',fmt:'pct',base:66,dir:'up',tgt:60,def:'% closed ≤1 day of assignment.',src:'Salesforce',type:'line'},
+ {g:'cases',n:'Resolution from Assignment',fmt:'days',base:1.5,dir:'down',def:'Avg (closed − assigned).',src:'Salesforce',type:'area'},
+ {g:'cases',n:'Avg Time Between Emails',fmt:'hours',base:5.4,dir:'down',def:'Avg customer→agent reply gap.',src:'Salesforce',type:'area'},
+ {g:'cases',n:'Average Emails per Case',fmt:'decimal',base:4.3,dir:'down',def:'Total emails ÷ total cases.',src:'Salesforce',type:'line'},
+ {g:'cases',n:'Tickets Transferred In',fmt:'int',base:210,dir:null,def:'Cases moved into Tech Support.',src:'Salesforce',type:'bar'},
+ {g:'cases',n:'Tickets Transferred Out',fmt:'int',base:160,dir:null,def:'Cases moved out of Tech Support.',src:'Salesforce',type:'bar'},
+ {g:'cases',n:'Reopened Cases',fmt:'int',base:132,dir:'down',def:'Closed cases reopened on reply. Return Rate = reopened ÷ offered.',src:'Salesforce',type:'bar',
+   sub:{label:'Return rate',fmt:'pct',base:2.8,tgt:5,dir:'down'},output:'Number + Percentage'},
+ {g:'voc',n:'Customer Effort Score %',fmt:'pct',base:83,dir:'up',tgt:80,def:'% agreed "Sectigo made it easy".',src:'SurveyMonkey',type:'line'},
+ {g:'voc',n:'Customer Satisfaction %',fmt:'pct',base:88,dir:'up',tgt:85,def:'Positive surveys ÷ total.',src:'SurveyMonkey',type:'line'},
+ {g:'voc',n:'Net Promoter Score',fmt:'nps',base:55,dir:'up',def:'(Promoters − Detractors) ÷ responses.',src:'SurveyMonkey',type:'donut'},
 ];
+const GROUPS=[{key:'calls',label:'Calls',src:'Zoom Contact Center'},{key:'chats',label:'Chats',src:'Zoom Contact Center'},
+  {key:'cases',label:'Cases',src:'Salesforce — Cases & Case History'},{key:'voc',label:'Voice of Customer',src:'SurveyMonkey responses with case'}];
 
-const GROUPS = [
-  {key:'calls', label:'Calls',  src:'Zoom Contact Center'},
-  {key:'chats', label:'Chats',  src:'Zoom Contact Center'},
-  {key:'cases', label:'Cases',  src:'Salesforce — Cases & Case History'},
-  {key:'voc',   label:'Voice of Customer', src:'SurveyMonkey responses with case'},
-];
-const MONTHS = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
-
-/* ---------- generate a 12-month + prior-year series per metric ---------- */
-function series(spec, seed){
-  const r = rng(seed);
-  const drift = (spec.dir==='up'?1:spec.dir==='down'?-1:0.3) * spec.base * 0.012; // gentle trend
-  const vol = spec.base * (spec.fmt==='pct'?0.035: spec.fmt==='nps'?0.09:0.06);
-  const cap = v => spec.fmt==='pct' ? Math.min(99.5, Math.max(0,v)) : Math.max(0,v);
-  const out=[]; let v=spec.base*(0.93+r()*0.05);
-  for(let i=0;i<12;i++){ v += drift*(0.6+r()*0.8) + (r()-0.5)*vol; out.push(cap(v)); }
-  const prior = out.map(x=> cap(x*(0.9+r()*0.06) - drift*4));
-  return {cur:out, prior};
+/* ============ data generation ============ */
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function series(spec,seed){
+  const r=rng(seed);
+  const drift=(spec.dir==='up'?1:spec.dir==='down'?-1:0.3)*spec.base*0.012;
+  const vol=spec.base*(spec.fmt==='pct'?0.035:spec.fmt==='nps'?0.09:0.06);
+  const cap=v=>spec.fmt==='pct'?Math.min(99.5,Math.max(0,v)):Math.max(0,v);
+  const out=[];let v=spec.base*(0.93+r()*0.05);
+  for(let i=0;i<12;i++){v+=drift*(0.6+r()*0.8)+(r()-0.5)*vol;out.push(cap(v));}
+  const prior=out.map(x=>cap(x*(0.9+r()*0.06)-drift*4));
+  return{cur:out,prior};
 }
-/* attach series to each metric */
-M.forEach((m,i)=>{ const s=series(m, 1000+i*37); m.cur=s.cur; m.prior=s.prior;
-  m.last=s.cur[s.cur.length-1]; m.prev=s.cur[s.cur.length-2];
-  if(m.sub){ const ss=series(m.sub, 7000+i*37); m.sub.cur=ss.cur; m.sub.last=ss.cur[ss.cur.length-1]; m.sub.prev=ss.cur[ss.cur.length-2]; }
+M.forEach((m,i)=>{const s=series(m,1000+i*37);m.cur=s.cur;m.prior=s.prior;m.last=s.cur[11];m.prev=s.cur[10];
+  m.plat=(()=>{const r=rng(4000+i*13);const w=PLATFORMS.map(()=>0.3+r());const sum=w.reduce((a,b)=>a+b,0);
+    return PLATFORMS.map((p,k)=>({p,val:m.last*w[k]/sum})).sort((a,b)=>b.val-a.val);})();
+  if(m.sub){const ss=series(m.sub,7000+i*37);m.sub.last=ss.cur[11];}
 });
 
-/* ---------- value formatting ---------- */
-function fmtVal(m, v){
-  if(v==null) return '—';
-  switch(m.fmt){
-    case 'int': return Math.round(v).toLocaleString();
-    case 'pct': return (Math.round(v*10)/10)+'%';
-    case 'nps': return (v>0?'+':'')+Math.round(v);
-    case 'decimal': return (Math.round(v*10)/10).toFixed(1);
-    case 'days': return (Math.round(v*10)/10).toFixed(1)+' d';
-    case 'hours': return v<1? Math.round(v*60)+' min' : (Math.round(v*10)/10).toFixed(1)+' h';
-    case 'hms': { const s=Math.round(v),mm=Math.floor(s/60),ss=s%60; return mm+':'+String(ss).padStart(2,'0'); }
+/* ============ formatting ============ */
+function fmtVal(m,v){if(v==null)return'—';switch(m.fmt){
+  case'int':return Math.round(v).toLocaleString();
+  case'pct':return(Math.round(v*10)/10)+'%';
+  case'nps':return(v>0?'+':'')+Math.round(v);
+  case'decimal':return(Math.round(v*10)/10).toFixed(1);
+  case'days':return(Math.round(v*10)/10).toFixed(1)+' d';
+  case'hours':return v<1?Math.round(v*60)+' min':(Math.round(v*10)/10).toFixed(1)+' h';
+  case'hms':{const s=Math.round(v),mm=Math.floor(s/60),ss=s%60;return mm+':'+String(ss).padStart(2,'0');}}return''+v;}
+function tick(m,v){if(m.fmt==='int')return v>=1000?(Math.round(v/100)/10)+'k':Math.round(v);
+  if(m.fmt==='pct')return Math.round(v)+'%';if(m.fmt==='hms')return Math.round(v/60)+'m';
+  if(m.fmt==='nps')return Math.round(v);return Math.round(v*10)/10;}
+function delta(m){if(m.prev===0||m.dir===null)return{cls:'flat',txt:'— vs prior'};
+  const d=(m.last-m.prev)/Math.abs(m.prev)*100,imp=(m.dir==='up'&&d>=0)||(m.dir==='down'&&d<0);
+  return{cls:Math.abs(d)<0.15?'flat':(imp?'good':'bad'),txt:`${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(1)}% vs prior`};}
+function status(tgt,dir,last){if(tgt==null)return{cls:'none',txt:'No target'};
+  const meets=dir==='up'?last>=tgt:last<=tgt,near=dir==='up'?last>=tgt*0.97:last<=tgt*1.05;
+  return meets?{cls:'good',txt:'On target'}:near?{cls:'watch',txt:'Watch'}:{cls:'below',txt:'Below target'};}
+
+/* ============ chart builders → return inner SVG markup for a given geometry ============ */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function trendMarks(m,type,G){
+  const {W,H,pL,pR,pT,pB}=G, vals=m.cur;
+  let mn=Math.min(...vals),mx=Math.max(...vals);
+  if(m.tgt!=null){mn=Math.min(mn,m.tgt);mx=Math.max(mx,m.tgt);}
+  mn=(m.fmt==='pct'||m.dir==='up')?mn*0.9:Math.max(0,mn*0.85);
+  const R=(mx-mn)||1;mx+=R*0.08;const R2=(mx-mn)||1;
+  const n=vals.length, x=i=>pL+(i+0.5)*(W-pL-pR)/n, y=v=>H-pB-(v-mn)/R2*(H-pT-pB);
+  let g='',hit='';
+  for(let t=0;t<=2;t++){const val=mn+R2*t/2,yy=y(val);
+    g+=`<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W-pR}" y2="${yy.toFixed(1)}" stroke="${C.grid}" stroke-width="1"/>`
+      +`<text x="${(pL-5).toFixed(1)}" y="${(yy+3).toFixed(1)}" text-anchor="end" font-size="9" fill="${C.muted}">${tick(m,val)}</text>`;}
+  let body='';
+  if(type==='bar'){const bw=(W-pL-pR)/n*0.6;
+    vals.forEach((v,i)=>{const h=Math.max(1,H-pB-y(v)),xx=x(i)-bw/2,hl=i===n-1;
+      body+=`<rect x="${xx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hl?C.tealHi:C.teal}"/>`;});
+  }else{const pts=vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    if(type==='area')body+=`<polygon points="${pL},${H-pB} ${pts} ${W-pR},${H-pB}" fill="rgba(14,110,104,0.12)"/>`;
+    body+=`<polyline points="${pts}" fill="none" stroke="${C.teal}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    vals.forEach((v,i)=>{if(i===n-1)body+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${C.teal}" stroke="#fff" stroke-width="1.5"/>`;});
   }
-  return String(v);
+  if(m.tgt!=null){const yy=y(m.tgt);body+=`<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W-pR}" y2="${yy.toFixed(1)}" stroke="${C.below}" stroke-width="1.2" stroke-dasharray="4 3"/>`;}
+  let xl='';MONTHS.forEach((mo,i)=>{if(i%2===0)xl+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="8.5" fill="${C.muted}">${mo}</text>`;});
+  vals.forEach((v,i)=>{const bw=(W-pL-pR)/n;hit+=`<rect class="hit" x="${(x(i)-bw/2).toFixed(1)}" y="${pT}" width="${bw.toFixed(1)}" height="${(H-pT-pB).toFixed(1)}" fill="transparent" data-l="${MONTHS[i]}" data-v="${esc(fmtVal(m,v))}"/>`;});
+  return g+body+xl+hit;
 }
-function unitOf(m){ return {int:'count',pct:'percentage',nps:'promoters − detractors',decimal:'average',days:'days',hours:'hours',hms:'mm:ss'}[m.fmt]; }
+function donutMarks(m,G){
+  const {W,H}=G, cx=H/2+6, cy=H/2, r=H*0.34, ring=r*0.42;
+  let slices, center, centerSub;
+  if(m.fmt==='nps'){const resp=1600, prom=Math.round(resp*0.62), det=Math.round(resp*0.14), pas=resp-prom-det;
+    slices=[{l:'Promoters',v:prom,c:BANDS.good},{l:'Passives',v:pas,c:BANDS.neutral},{l:'Detractors',v:det,c:BANDS.bad}];
+    center=fmtVal(m,m.last);centerSub='NPS';
+  }else if(m.fmt==='pct'){const good=m.last, rem=Math.max(0,100-good);
+    slices=[{l:(m.dir==='down'?'Occurred':'Met'),v:good,c:C.teal},{l:'Remainder',v:rem,c:C.faint}];
+    center=fmtVal(m,m.last);centerSub='';
+  }else{const top=m.plat.slice(0,3);const other=m.plat.slice(3).reduce((a,b)=>a+b.val,0);
+    slices=top.map((t,i)=>({l:t.p,v:t.val,c:SEQ[i]})).concat([{l:'Other',v:other,c:SEQ[3]}]);
+    center=fmtVal(m,m.last);centerSub='total';
+  }
+  const total=slices.reduce((a,s)=>a+s.v,0)||1;let a0=-Math.PI/2,body='',hit='';
+  slices.forEach(s=>{const frac=s.v/total,a1=a0+frac*2*Math.PI,gap=0.03;
+    const p=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+    const [x0,y0]=p(a0+gap,r),[x1,y1]=p(a1-gap,r),large=(a1-a0)>Math.PI?1:0;
+    body+=`<path d="M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${s.c}" stroke-width="${ring.toFixed(1)}"/>`;
+    const mid=(a0+a1)/2,[hx,hy]=p(mid,r);
+    hit+=`<circle class="hit" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(ring/2).toFixed(1)}" fill="transparent" data-l="${esc(s.l)}" data-v="${esc(m.fmt==='pct'?(Math.round(s.v*10)/10+'%'):Math.round(s.v).toLocaleString())}"/>`;
+    a0=a1;});
+  body+=`<text x="${cx.toFixed(1)}" y="${(cy+2).toFixed(1)}" text-anchor="middle" font-size="21" font-weight="700" fill="${C.ink}">${center}</text>`;
+  if(centerSub)body+=`<text x="${cx.toFixed(1)}" y="${(cy+16).toFixed(1)}" text-anchor="middle" font-size="9" fill="${C.muted}">${centerSub}</text>`;
+  // legend to the right
+  const lx=cx+r+ring/2+16;let ly=cy-slices.length*9+6;
+  slices.forEach(s=>{body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${s.c}"/>`
+    +`<text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10.5" fill="${C.text}">${esc(s.l)}</text>`;ly+=18;});
+  return body+hit;
+}
+function chartSVG(m,type,W,H){
+  const inner = type==='donut'? donutMarks(m,{W,H}) : trendMarks(m,type,{W,H,pL:34,pR:8,pT:8,pB:20});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet" font-family="-apple-system,Segoe UI,Roboto,sans-serif">${inner}</svg>`;
+}
 
-/* ---------- delta + target status ---------- */
-function delta(m){
-  if(m.prev===0||m.dir===null) return {cls:'flat',txt:'—'};
-  const d=(m.last-m.prev)/Math.abs(m.prev)*100;
-  const improving = (m.dir==='up' && d>=0) || (m.dir==='down' && d<0);
-  const arrow = d>=0?'▲':'▼';
-  return {cls: Math.abs(d)<0.15?'flat':(improving?'good':'bad'), txt:`${arrow} ${Math.abs(d).toFixed(1)}%`};
+/* ============ render board ============ */
+const TYPES=[['bar','Bar'],['line','Line'],['area','Area'],['donut','Donut']];
+const TYPE_ICON={
+ bar:'<svg viewBox="0 0 12 12"><rect x="0" y="6" width="2.5" height="6" fill="currentColor"/><rect x="4.7" y="3" width="2.5" height="9" fill="currentColor"/><rect x="9.4" y="1" width="2.5" height="11" fill="currentColor"/></svg>',
+ line:'<svg viewBox="0 0 12 12"><polyline points="0,9 4,5 7,7 12,1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+ area:'<svg viewBox="0 0 12 12"><polygon points="0,12 0,9 4,5 7,7 12,1 12,12" fill="currentColor" opacity="0.85"/></svg>',
+ donut:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 8"/></svg>'};
+function tileHTML(m,idx){
+  const d=delta(m), st=m.sub?status(m.sub.tgt,m.sub.dir,m.sub.last):status(m.tgt,m.dir,m.last);
+  const sub=m.sub?`<div class="sub">${m.sub.label} <b>${fmtVal(m.sub,m.sub.last)}</b></div>`:'';
+  const types=TYPES.map(([t,l])=>`<button data-t="${t}" class="${m.type===t?'on':''}" title="${l} chart" aria-label="${l} chart">${TYPE_ICON[t]}</button>`).join('');
+  return `<div class="tile" data-idx="${idx}">
+    <div class="thead"><div><div class="tname">${m.n}</div><div class="tdef">${m.def}</div></div>
+      <div class="tval">${fmtVal(m,m.last)}<small class="${d.cls}">${d.txt}</small></div></div>
+    <div class="chart">${chartSVG(m,m.type,320,150)}</div>
+    ${sub}
+    <div class="tfoot"><div class="ctype">${types}</div>
+      <div class="tright"><span class="status ${st.cls}"><span class="sd"></span>${st.txt}</span>
+        <button class="pngbtn" title="Download this metric as PNG">PNG</button></div></div>
+  </div>`;
 }
-function status(m){
-  if(m.tgt==null) return {cls:'none',txt:'No target'};
-  const meets = m.dir==='up' ? m.last>=m.tgt : m.last<=m.tgt;
-  const near = m.dir==='up' ? m.last>=m.tgt*0.97 : m.last<=m.tgt*1.05;
-  if(meets) return {cls:'good',txt:'On target'};
-  if(near)  return {cls:'watch',txt:'Watch'};
-  return {cls:'below',txt:'Below target'};
-}
-
-/* ---------- tiny sparkline SVG ---------- */
-function spark(vals, w=204, h=34, pad=3){
-  const mn=Math.min(...vals), mx=Math.max(...vals), rng=(mx-mn)||1;
-  const x=i=> pad + i*(w-2*pad)/(vals.length-1);
-  const y=v=> h-pad - (v-mn)/rng*(h-2*pad);
-  const pts=vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const area=`${pad},${h-pad} ${pts} ${w-pad},${h-pad}`;
-  const lx=x(vals.length-1).toFixed(1), ly=y(vals[vals.length-1]).toFixed(1);
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
-    <polygon points="${area}" fill="rgba(14,110,104,0.10)"/>
-    <polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${lx}" cy="${ly}" r="3" fill="var(--teal)" stroke="#fff" stroke-width="1.5"/>
-  </svg>`;
-}
-
-/* ---------- render scorecard ---------- */
-function renderScorecard(){
-  const root=document.getElementById('view-scorecard'); root.innerHTML='';
+function renderBoard(){
+  const root=document.getElementById('board');root.innerHTML='';
   GROUPS.forEach(gr=>{
-    const items=M.filter(m=>m.g===gr.key);
+    const items=M.map((m,i)=>[m,i]).filter(([m])=>m.g===gr.key);
     const sec=document.createElement('div');
     sec.innerHTML=`<div class="sec"><h2>${gr.label}</h2><span class="cnt">${items.length} metrics</span><span class="rule"></span><span class="src">${gr.src}</span></div>`;
-    const grid=document.createElement('div'); grid.className='grid';
-    items.forEach(m=>{
-      const d=delta(m);
-      const st= m.sub ? status({tgt:m.sub.tgt,dir:m.sub.dir,last:m.sub.last}) : status(m);
-      const subLine = m.sub
-        ? `<div style="font-size:11px;color:var(--muted);margin-top:8px">${m.sub.label}
-             <b style="color:var(--text)">${fmtVal(m.sub,m.sub.last)}</b></div>` : '';
-      const el=document.createElement('div'); el.className='tile';
-      el.innerHTML=`<div class="lbl">${m.n}</div>
-        <div class="row"><div class="val">${fmtVal(m,m.last)}</div><div class="unit">${unitOf(m)}</div></div>
-        ${spark(m.cur)}
-        ${subLine}
-        <div class="foot">
-          <span class="delta ${d.cls}">${d.txt}<span style="color:var(--faint);font-weight:500">vs prior</span></span>
-          <span class="status ${st.cls}"><span class="sd"></span>${st.txt}</span>
-        </div>`;
-      grid.appendChild(el);
-    });
-    sec.appendChild(grid); root.appendChild(sec);
+    const grid=document.createElement('div');grid.className='grid';
+    grid.innerHTML=items.map(([m,i])=>tileHTML(m,i)).join('');
+    sec.appendChild(grid);root.appendChild(sec);
   });
 }
+function rerenderTile(tile){const idx=+tile.dataset.idx,m=M[idx];
+  tile.querySelector('.chart').innerHTML=chartSVG(m,m.type,320,150);
+  tile.querySelectorAll('.ctype button').forEach(b=>b.classList.toggle('on',b.dataset.t===m.type));}
 
-/* ---------- deep-dive: YoY bar+line chart per metric + one breakdown ---------- */
-function yoyChart(m){
-  const W=306,H=150, padL=34,padR=8,padT=10,padB=22;
-  const all=[...m.cur,...m.prior].filter(v=>v!=null);
-  let mn=Math.min(...all), mx=Math.max(...all);
-  if(m.tgt!=null){ mn=Math.min(mn,m.tgt); mx=Math.max(mx,m.tgt); }
-  if(m.fmt==='pct'||m.fmt==='nps'||m.dir==='up'){ mn=Math.min(mn, mn*0.9); } else { mn=Math.max(0,mn*0.9); }
-  const rngv=(mx-mn)||1; mx+=rngv*0.08; const R2=(mx-mn)||1;
-  const n=m.cur.length, bw=(W-padL-padR)/n*0.62;
-  const cx=i=> padL + (i+0.5)*(W-padL-padR)/n;
-  const y=v=> H-padB - (v-mn)/R2*(H-padT-padB);
-  let bars='',line='',tgt='',ticks='';
-  // y ticks
-  for(let t=0;t<=2;t++){ const val=mn+R2*t/2, yy=y(val);
-    ticks+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>
-      <text x="${padL-5}" y="${yy+3}" text-anchor="end" font-size="8.5" fill="var(--muted)">${fmtTick(m,val)}</text>`; }
-  m.cur.forEach((v,i)=>{ const h=Math.max(0,H-padB-y(v)); const xx=cx(i)-bw/2;
-    const hl=i===n-1;
-    bars+=`<rect x="${xx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hl?'var(--tealHi)':'var(--teal)'}"/>`; });
-  const lpts=m.prior.map((v,i)=>`${cx(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  line=`<polyline points="${lpts}" fill="none" stroke="var(--prior)" stroke-width="1.8" stroke-linejoin="round"/>`
-      + m.prior.map((v,i)=>`<circle cx="${cx(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.3" fill="var(--prior)"/>`).join('');
-  if(m.tgt!=null){ const yy=y(m.tgt);
-    tgt=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="var(--below)" stroke-width="1.2" stroke-dasharray="4 3"/>`; }
-  // x labels (every other)
-  let xl=''; MONTHS.forEach((mo,i)=>{ if(i%2===0) xl+=`<text x="${cx(i).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="8" fill="var(--muted)">${mo}</text>`; });
-  return `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img">${ticks}${tgt}${bars}${line}${xl}</svg>`;
-}
-function fmtTick(m,v){ if(m.fmt==='int') return Math.round(v)>=1000?(Math.round(v/100)/10)+'k':Math.round(v);
-  if(m.fmt==='pct') return Math.round(v)+'%'; if(m.fmt==='hms') return Math.round(v/60)+'m';
-  if(m.fmt==='nps') return Math.round(v); return (Math.round(v*10)/10); }
+/* ============ interactions ============ */
+document.getElementById('board').addEventListener('click',e=>{
+  const tb=e.target.closest('.ctype button');
+  if(tb){const tile=e.target.closest('.tile');M[+tile.dataset.idx].type=tb.dataset.t;rerenderTile(tile);return;}
+  const png=e.target.closest('.pngbtn');
+  if(png){const tile=e.target.closest('.tile');exportTilePNG(M[+tile.dataset.idx]);}
+});
+document.getElementById('gtype').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#gtype button').forEach(x=>x.classList.toggle('on',x===b));
+  const t=b.dataset.t;M.forEach(m=>m.type=t);renderBoard();
+});
+/* tooltip */
+const tt=document.getElementById('tt');
+document.addEventListener('mousemove',e=>{
+  const h=e.target.closest('.hit');
+  if(h){tt.innerHTML=`${h.dataset.l} · <b>${h.dataset.v}</b>`;tt.style.left=e.clientX+'px';tt.style.top=e.clientY+'px';tt.style.opacity='1';}
+  else tt.style.opacity='0';
+});
 
-const PLATFORMS=['WHMCS - Retail','SCM Pro','WHMCS - Partner','Xolphin','CaaS','SPP Partner','Codeguard'];
-function breakdown(m, seed){
-  const r=rng(seed); const weights=PLATFORMS.map(()=>0.3+r()); const sum=weights.reduce((a,b)=>a+b,0);
-  const rows=PLATFORMS.map((p,i)=>({p, val:m.last*weights[i]/sum})).sort((a,b)=>b.val-a.val);
-  const mx=rows[0].val;
-  return `<div class="ch-sub" style="margin:10px 0 2px">By platform type · this period</div><div class="breakdown">`+
-    rows.slice(0,7).map(row=>`<div class="bd-row"><span class="bn">${row.p}</span>
-      <span class="bd-track"><span class="bd-fill" style="width:${(row.val/mx*100).toFixed(0)}%"></span></span>
-      <span class="bv">${fmtVal(m,row.val)}</span></div>`).join('')+`</div>`;
+/* ============ PNG export (self-contained: build standalone SVG → canvas → download) ============ */
+function exportSVGString(m){
+  const W=560,H=380,pad=28;
+  const d=delta(m), st=m.sub?status(m.sub.tgt,m.sub.dir,m.sub.last):status(m.tgt,m.dir,m.last);
+  const chart = m.type==='donut'? donutMarks(m,{W:W-2*pad,H:210}) : trendMarks(m,m.type,{W:W-2*pad,H:210,pL:40,pR:10,pT:10,pB:24});
+  const stColor={good:'#0E6E68',watch:'#B9852B',below:'#C0544B',none:'#6E8683'}[st.cls];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+    <rect width="${W}" height="${H}" fill="${C.slide}"/>
+    <text x="${pad}" y="${pad+8}" font-size="19" font-weight="700" fill="${C.ink}">${esc(m.n)}</text>
+    <text x="${pad}" y="${pad+28}" font-size="11.5" fill="${C.muted}">${esc(m.def)}</text>
+    <text x="${W-pad}" y="${pad+10}" text-anchor="end" font-size="30" font-weight="750" fill="${C.ink}">${esc(fmtVal(m,m.last))}</text>
+    <text x="${W-pad}" y="${pad+30}" text-anchor="end" font-size="12" font-weight="700" fill="${d.cls==='bad'?C.below:d.cls==='good'?C.teal:C.muted}">${esc(d.txt)}</text>
+    <g transform="translate(${pad},${pad+50})">${chart}</g>
+    <rect x="${pad}" y="${H-40}" width="11" height="11" rx="3" fill="${stColor}"/>
+    <text x="${pad+18}" y="${H-31}" font-size="12" font-weight="700" fill="${stColor}">${st.txt}</text>
+    <text x="${W-pad}" y="${H-31}" text-anchor="end" font-size="10.5" fill="${C.muted}">Sectigo · ${esc(m.src)} · Jul '25 – Jun '26 · mockup</text>
+  </svg>`;
 }
-function renderDeepdive(chan){
-  const grid=document.getElementById('dd-grid'); grid.innerHTML='';
-  const items=M.filter(m=>m.g===chan);
-  items.forEach((m,idx)=>{
-    const st=status(m), d=delta(m);
-    const card=document.createElement('div'); card.className='card';
-    const showBreak = idx<2; // show a breakdown on the first couple as an example
-    card.innerHTML=`<div class="ch-top">
-        <div><div class="ch-title">${m.n}</div><div class="ch-sub">${m.def}</div></div>
-        <div class="ch-val">${fmtVal(m,m.last)}<small class="${d.cls==='bad'?'':''}">${d.txt} vs prior</small></div>
-      </div>
-      ${yoyChart(m)}
-      <div class="legend">
-        <span class="k"><span class="bar" style="background:var(--teal)"></span>This year</span>
-        <span class="k"><i style="border-color:var(--prior)"></i>Prior year</span>
-        ${m.tgt!=null?`<span class="k"><i style="border-color:var(--below);border-top-style:dashed"></i>Target ${fmtVal(m,m.tgt)}</span>`:''}
-        <span class="status ${st.cls}" style="margin-left:auto"><span class="sd"></span>${st.txt}</span>
-      </div>
-      ${showBreak? breakdown(m, 500+idx*13):''}`;
-    grid.appendChild(card);
-  });
+function exportTilePNG(m){
+  const svg=exportSVGString(m), scale=2;
+  const img=new Image();
+  img.onload=()=>{const cv=document.createElement('canvas');cv.width=560*scale;cv.height=380*scale;
+    const ctx=cv.getContext('2d');ctx.scale(scale,scale);ctx.drawImage(img,0,0,560,380);
+    cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
+      a.download=m.n.replace(/[^a-z0-9]+/gi,'_').toLowerCase()+'.png';a.click();URL.revokeObjectURL(a.href);});};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
+document.getElementById('ex-board').onclick=()=>alert('Mockup: in the real app this exports the whole board as a 4K PNG (and Copy-to-clipboard), using the same renderer.\n\nTip: the per-metric PNG button already works — try it on any tile.');
+document.getElementById('ex-pptx').onclick=()=>alert('Mockup: in the real app this exports native, editable PowerPoint charts (one slide, or one per channel) — the existing engine already does this.');
 
-/* ---------- catalog ---------- */
+/* ============ catalog ============ */
 function renderCatalog(){
-  const body=document.getElementById('cat-body'); body.innerHTML='';
-  document.getElementById('cat-count').textContent=`${M.length} metrics`;
+  const body=document.getElementById('cat-body');document.getElementById('cat-count').textContent=M.length+' metrics';
   const gl={calls:'Calls',chats:'Chats',cases:'Cases',voc:'Voice of Customer'};
-  M.forEach(m=>{
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td><b>${m.n}</b></td>
-      <td><span class="chip ${m.g}">${gl[m.g]}</span></td>
-      <td class="def">${m.def}</td>
-      <td class="unit">${m.src}</td>
-      <td class="unit">D/W/M/Q/Y</td>
-      <td class="unit">${m.output || ({int:'Number',pct:'Percentage',hms:'Time (hh:mm:ss)',hours:'Hours',days:'Days',decimal:'Count',nps:'Score'})[m.fmt]}</td>`;
-    body.appendChild(tr);
-  });
+  body.innerHTML=M.map(m=>`<tr><td><b>${m.n}</b></td><td><span class="chip ${m.g}">${gl[m.g]}</span></td>
+    <td class="def">${m.def}</td><td class="unit">${m.src}</td><td class="unit">D/W/M/Q/Y</td>
+    <td class="unit">${m.output||({int:'Number',pct:'Percentage',hms:'Time (hh:mm:ss)',hours:'Hours',days:'Days',decimal:'Count',nps:'Score'})[m.fmt]}</td></tr>`).join('');
 }
-
-/* ---------- view switching ---------- */
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
-  const v=t.dataset.view;
-  ['scorecard','deepdive','catalog'].forEach(name=>{ document.getElementById('view-'+name).hidden = (name!==v); });
-});
-document.querySelectorAll('#chanpick button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#chanpick button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-  renderDeepdive(b.dataset.chan);
-});
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  ['board','catalog'].forEach(v=>document.getElementById('view-'+v).hidden=(v!==t.dataset.view));});
 
-renderScorecard(); renderDeepdive('calls'); renderCatalog();
+renderBoard();renderCatalog();
 </script>
 </body>
 </html>
