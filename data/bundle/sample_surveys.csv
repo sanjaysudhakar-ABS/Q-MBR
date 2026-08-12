@@ -1,0 +1,1501 @@
+Survey ID,Date,Responded,CES Positive,CSAT Positive,NPS,Platform Type,Issue Type,Issue Sub-Type
+SURV-0,2025-01-17 03:22,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-6,2025-02-13 02:41,Yes,Yes,Yes,10,SCM Pro,Renewal,Expired Cert
+SURV-12,2025-02-14 04:21,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-18,2025-03-16 21:06,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-24,2025-12-14 19:51,Yes,Yes,Yes,10,CaaS,Domain Validation,DNS Validation
+SURV-30,2024-07-16 03:36,Yes,Yes,Yes,8,Xolphin,Domain Validation,DNS Validation
+SURV-36,2025-11-19 09:02,No,,,,CaaS,Domain Validation,File Validation
+SURV-42,2024-07-11 04:05,Yes,Yes,Yes,8,Codeguard,Installation,Nginx
+SURV-48,2025-09-06 19:05,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-54,2026-03-26 13:46,Yes,No,Yes,10,CaaS,Installation,IIS
+SURV-60,2025-02-23 03:55,No,,,,SCM Pro,API Integration,REST API
+SURV-66,2025-01-22 12:20,No,,,,SCM Pro,Installation,Nginx
+SURV-72,2026-05-29 01:49,Yes,Yes,No,2,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-78,2025-07-02 01:30,No,,,,SPP Partner Platform,Installation,Load Balancer
+SURV-84,2025-03-23 01:19,No,,,,SPP Partner Platform,Installation,IIS
+SURV-90,2024-10-25 09:14,No,,,,CaaS,Certificate Issuance,OV Certificate
+SURV-96,2025-08-10 18:58,No,,,,WHMCS - Retail,Portal Access,MFA
+SURV-102,2025-01-31 12:24,No,,,,SPP Partner Platform,Portal Access,Permissions
+SURV-108,2025-06-26 12:20,No,,,,CaaS,API Integration,REST API
+SURV-114,2025-05-23 20:15,Yes,Yes,No,6,WHMCS - Partner,API Integration,SCEP
+SURV-120,2025-08-25 07:14,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-126,2025-03-30 23:57,No,,,,CaaS,Renewal,Expired Cert
+SURV-132,2025-12-21 13:21,Yes,Yes,Yes,9,SPP Partner Platform,Revocation,Key Compromise
+SURV-138,2025-09-13 10:00,Yes,Yes,Yes,9,Xolphin,API Integration,ACME
+SURV-144,2026-05-08 05:56,No,,,,SPP Partner Platform,Renewal,Expired Cert
+SURV-150,2025-08-09 10:21,No,,,,SPP Partner Platform,Billing,Invoice
+SURV-156,2024-10-31 16:19,No,,,,SPP Partner Platform,Installation,Apache
+SURV-162,2026-06-23 09:30,Yes,Yes,Yes,10,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-168,2025-04-08 12:05,Yes,No,No,10,SCM Pro,Certificate Issuance,DV Certificate
+SURV-174,2024-12-03 04:03,No,,,,SPP Partner Platform,Domain Validation,Email Validation
+SURV-180,2026-06-11 02:06,Yes,Yes,Yes,10,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-186,2026-04-27 11:10,No,,,,SCM Pro,Billing,Refund
+SURV-192,2025-02-16 04:35,Yes,No,Yes,7,SCM Pro,Billing,Invoice
+SURV-198,2025-04-30 02:12,Yes,Yes,No,8,WHMCS - Retail,Domain Validation,Email Validation
+SURV-204,2025-07-30 01:39,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-210,2024-12-26 17:32,Yes,Yes,Yes,10,SPP Partner Platform,Revocation,Superseded
+SURV-216,2025-01-12 11:58,No,,,,SPP Partner Platform,Billing,Refund
+SURV-222,2025-05-28 12:33,Yes,Yes,Yes,9,SCM Pro,Portal Access,Login
+SURV-228,2026-05-05 10:26,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-234,2024-11-16 21:28,No,,,,SPP Partner Platform,Revocation,Cessation
+SURV-240,2024-09-28 03:41,Yes,Yes,Yes,5,CaaS,Installation,Load Balancer
+SURV-246,2024-12-12 03:59,No,,,,Xolphin,Domain Validation,Email Validation
+SURV-252,2025-11-08 07:52,No,,,,WHMCS - Partner,Revocation,Superseded
+SURV-258,2024-07-11 22:58,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-264,2024-07-29 03:38,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-270,2025-06-04 04:43,No,,,,SCM Pro,API Integration,SCEP
+SURV-276,2024-10-31 01:57,Yes,No,Yes,10,WHMCS - Partner,API Integration,SCEP
+SURV-282,2024-11-20 01:55,Yes,Yes,Yes,7,SCM Pro,Portal Access,MFA
+SURV-288,2024-07-05 04:09,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-294,2025-09-16 02:57,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-300,2026-03-29 03:03,No,,,,Xolphin,API Integration,SCEP
+SURV-306,2025-05-01 09:02,No,,,,Codeguard,Installation,Load Balancer
+SURV-312,2025-12-14 14:33,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-318,2026-02-06 06:06,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-324,2026-02-20 21:21,No,,,,SPP Partner Platform,Domain Validation,Email Validation
+SURV-330,2025-03-26 17:58,No,,,,CaaS,Installation,IIS
+SURV-336,2025-10-10 15:03,No,,,,Xolphin,API Integration,REST API
+SURV-342,2025-12-22 12:30,No,,,,SPP Partner Platform,Revocation,Key Compromise
+SURV-348,2024-12-03 12:29,No,,,,WHMCS - Retail,API Integration,REST API
+SURV-354,2025-03-27 09:59,Yes,Yes,Yes,10,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-360,2025-10-05 21:42,Yes,Yes,Yes,9,SPP Partner Platform,API Integration,REST API
+SURV-366,2026-04-20 00:34,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-372,2026-06-16 01:20,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-378,2025-03-16 23:07,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-384,2025-11-13 06:28,Yes,Yes,No,9,SCM Pro,Renewal,Auto-Renewal
+SURV-390,2024-08-05 03:20,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-396,2025-03-14 07:01,Yes,Yes,Yes,7,WHMCS - Partner,Portal Access,Login
+SURV-402,2026-02-08 03:38,No,,,,Xolphin,Domain Validation,File Validation
+SURV-408,2025-10-14 01:45,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-414,2025-05-13 06:39,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-420,2025-07-08 03:10,Yes,Yes,Yes,10,WHMCS - Retail,Revocation,Key Compromise
+SURV-426,2025-01-03 01:44,Yes,Yes,Yes,10,WHMCS - Retail,Domain Validation,File Validation
+SURV-432,2024-07-03 16:04,No,,,,Codeguard,Installation,Nginx
+SURV-438,2024-12-30 17:01,Yes,Yes,Yes,10,CaaS,Billing,Plan Change
+SURV-444,2025-11-10 16:47,Yes,Yes,Yes,9,Codeguard,API Integration,REST API
+SURV-450,2025-10-20 10:00,No,,,,CaaS,Revocation,Key Compromise
+SURV-456,2025-03-18 01:50,No,,,,CaaS,API Integration,SCEP
+SURV-462,2026-03-03 18:40,Yes,Yes,Yes,10,SCM Pro,API Integration,REST API
+SURV-468,2026-04-09 22:22,No,,,,Xolphin,Domain Validation,Email Validation
+SURV-474,2026-06-03 02:41,Yes,Yes,Yes,10,WHMCS - Partner,Renewal,Expired Cert
+SURV-480,2026-02-09 14:40,Yes,Yes,No,10,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-486,2025-01-04 01:31,Yes,Yes,Yes,9,CaaS,Installation,IIS
+SURV-492,2026-03-10 00:14,Yes,Yes,Yes,9,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-498,2026-02-17 08:37,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-504,2026-01-19 05:48,No,,,,SPP Partner Platform,Revocation,Superseded
+SURV-510,2025-10-22 15:49,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-516,2026-04-07 05:31,Yes,Yes,Yes,7,Codeguard,Certificate Issuance,DV Certificate
+SURV-522,2026-06-02 15:08,No,,,,Xolphin,Renewal,Manual Renewal
+SURV-528,2025-03-15 10:07,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-534,2025-07-16 00:37,No,,,,Xolphin,Billing,Refund
+SURV-540,2026-02-01 12:27,No,,,,CaaS,Renewal,Expired Cert
+SURV-546,2024-09-24 21:03,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-552,2024-08-30 22:57,Yes,Yes,Yes,10,Codeguard,Renewal,Expired Cert
+SURV-558,2025-11-23 14:04,No,,,,WHMCS - Retail,Portal Access,Login
+SURV-564,2025-12-30 18:52,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-570,2025-05-17 05:53,Yes,Yes,No,10,SPP Partner Platform,Billing,Refund
+SURV-576,2026-01-09 05:33,No,,,,SCM Pro,Renewal,Expired Cert
+SURV-582,2025-03-04 03:43,Yes,Yes,Yes,10,SCM Pro,Installation,IIS
+SURV-588,2025-02-01 10:31,No,,,,Codeguard,Revocation,Cessation
+SURV-594,2025-12-03 07:19,No,,,,CaaS,API Integration,SCEP
+SURV-600,2025-12-18 05:29,Yes,Yes,Yes,7,CaaS,Portal Access,Permissions
+SURV-606,2025-12-06 01:25,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-612,2025-08-28 21:30,No,,,,Codeguard,Installation,Nginx
+SURV-618,2025-05-18 21:00,No,,,,CaaS,API Integration,SCEP
+SURV-624,2025-11-03 15:23,Yes,No,Yes,10,CaaS,Certificate Issuance,OV Certificate
+SURV-630,2025-09-03 10:50,Yes,Yes,No,1,SCM Pro,Renewal,Expired Cert
+SURV-636,2026-06-24 22:04,No,,,,SPP Partner Platform,Billing,Invoice
+SURV-642,2026-01-06 14:21,Yes,Yes,Yes,0,WHMCS - Partner,Domain Validation,File Validation
+SURV-648,2026-02-03 14:11,Yes,Yes,Yes,10,WHMCS - Retail,Domain Validation,File Validation
+SURV-654,2025-04-21 06:57,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-660,2026-01-02 08:40,No,,,,WHMCS - Partner,Billing,Refund
+SURV-666,2026-06-14 12:56,Yes,No,Yes,10,CaaS,Installation,IIS
+SURV-672,2025-11-05 12:46,Yes,No,Yes,10,WHMCS - Retail,Portal Access,MFA
+SURV-678,2025-11-11 21:43,Yes,Yes,Yes,8,SCM Pro,Installation,Apache
+SURV-684,2026-02-26 06:05,Yes,Yes,Yes,10,SCM Pro,Installation,IIS
+SURV-690,2024-08-27 15:42,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-696,2025-10-20 13:11,Yes,No,Yes,10,SCM Pro,Billing,Refund
+SURV-702,2026-01-07 05:24,Yes,No,Yes,9,WHMCS - Retail,Installation,Load Balancer
+SURV-708,2025-11-16 00:58,Yes,Yes,Yes,3,CaaS,API Integration,ACME
+SURV-714,2024-09-23 09:53,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-720,2026-05-02 03:24,Yes,Yes,Yes,9,Xolphin,Renewal,Auto-Renewal
+SURV-726,2025-11-29 07:54,No,,,,CaaS,Billing,Refund
+SURV-732,2024-10-24 08:00,Yes,No,No,6,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-738,2026-01-29 10:57,No,,,,CaaS,Certificate Issuance,OV Certificate
+SURV-744,2026-02-09 01:24,Yes,Yes,Yes,9,SPP Partner Platform,Portal Access,MFA
+SURV-750,2025-09-30 15:17,Yes,Yes,Yes,1,Codeguard,Billing,Plan Change
+SURV-756,2025-04-08 02:33,Yes,No,No,7,WHMCS - Partner,Installation,Load Balancer
+SURV-762,2026-02-19 20:57,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-768,2025-11-10 06:16,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-774,2025-10-31 19:15,Yes,No,Yes,6,SCM Pro,Revocation,Cessation
+SURV-780,2025-05-16 19:43,No,,,,SPP Partner Platform,Installation,Apache
+SURV-786,2025-09-01 12:23,Yes,Yes,Yes,10,SCM Pro,API Integration,SCEP
+SURV-792,2025-06-23 11:59,Yes,Yes,Yes,9,WHMCS - Retail,Billing,Refund
+SURV-798,2024-12-18 10:16,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-804,2025-05-03 18:54,No,,,,WHMCS - Retail,Revocation,Cessation
+SURV-810,2026-04-04 04:26,Yes,Yes,Yes,9,Codeguard,Certificate Issuance,DV Certificate
+SURV-816,2025-09-28 13:47,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-822,2024-11-07 03:30,No,,,,CaaS,Domain Validation,DNS Validation
+SURV-828,2024-11-04 19:55,No,,,,Xolphin,Renewal,Expired Cert
+SURV-834,2026-05-06 23:05,No,,,,CaaS,Certificate Issuance,OV Certificate
+SURV-840,2026-04-21 10:45,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-846,2024-08-28 09:09,Yes,Yes,Yes,9,SCM Pro,Domain Validation,Email Validation
+SURV-852,2024-10-23 18:54,No,,,,WHMCS - Retail,Billing,Plan Change
+SURV-858,2026-06-10 09:42,Yes,Yes,Yes,7,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-864,2026-06-12 09:09,No,,,,Xolphin,API Integration,SCEP
+SURV-870,2024-08-10 03:07,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-876,2025-09-14 04:31,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-882,2025-07-05 19:29,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-888,2024-08-11 12:43,Yes,Yes,Yes,1,SPP Partner Platform,Billing,Plan Change
+SURV-894,2024-10-31 18:39,Yes,Yes,Yes,7,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-900,2024-10-21 23:25,No,,,,Codeguard,Certificate Issuance,DV Certificate
+SURV-906,2025-07-23 15:10,No,,,,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-912,2025-03-04 12:53,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-918,2024-12-12 07:23,Yes,Yes,Yes,9,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-924,2025-04-22 07:20,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-930,2025-07-06 22:11,Yes,Yes,Yes,9,CaaS,Domain Validation,Email Validation
+SURV-936,2025-05-28 12:42,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-942,2025-06-29 08:45,No,,,,WHMCS - Partner,Renewal,Manual Renewal
+SURV-948,2025-03-03 13:42,No,,,,CaaS,Portal Access,Login
+SURV-954,2025-07-01 06:49,No,,,,WHMCS - Partner,Domain Validation,Email Validation
+SURV-960,2026-04-06 07:31,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-966,2025-09-17 01:54,No,,,,Codeguard,Domain Validation,Email Validation
+SURV-972,2025-09-02 19:23,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-978,2025-02-09 15:18,Yes,Yes,Yes,9,CaaS,Renewal,Manual Renewal
+SURV-984,2025-01-29 22:43,No,,,,CaaS,Portal Access,MFA
+SURV-990,2026-06-14 19:39,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-996,2025-05-23 23:14,No,,,,SPP Partner Platform,Installation,Apache
+SURV-1002,2025-02-06 18:51,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-1008,2024-11-17 20:40,No,,,,WHMCS - Partner,Billing,Invoice
+SURV-1014,2025-03-13 22:13,No,,,,WHMCS - Retail,Installation,IIS
+SURV-1020,2024-11-27 09:07,Yes,Yes,No,7,SPP Partner Platform,Domain Validation,Email Validation
+SURV-1026,2024-12-04 04:09,No,,,,Xolphin,Domain Validation,File Validation
+SURV-1032,2026-06-19 06:20,No,,,,Codeguard,Installation,Load Balancer
+SURV-1038,2026-04-22 22:58,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-1044,2025-08-18 22:06,Yes,Yes,Yes,9,WHMCS - Retail,Domain Validation,Email Validation
+SURV-1050,2026-01-22 04:32,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-1056,2025-08-24 05:13,No,,,,Xolphin,Portal Access,Permissions
+SURV-1062,2026-03-28 09:20,Yes,Yes,No,10,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-1068,2024-10-18 19:34,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-1074,2026-03-26 13:31,No,,,,WHMCS - Partner,Installation,IIS
+SURV-1080,2025-09-29 10:45,Yes,Yes,No,10,WHMCS - Retail,Domain Validation,Email Validation
+SURV-1086,2024-07-15 09:43,No,,,,SPP Partner Platform,Installation,Nginx
+SURV-1092,2024-09-19 05:07,Yes,Yes,No,7,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-1098,2026-01-20 02:02,No,,,,WHMCS - Retail,Revocation,Superseded
+SURV-1104,2025-03-03 06:14,No,,,,SCM Pro,Revocation,Cessation
+SURV-1110,2025-04-17 02:34,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-1116,2025-10-26 13:32,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-1122,2025-12-30 01:59,Yes,No,Yes,5,Xolphin,Installation,Load Balancer
+SURV-1128,2025-02-02 07:05,No,,,,CaaS,API Integration,ACME
+SURV-1134,2026-03-20 07:51,No,,,,CaaS,Billing,Invoice
+SURV-1140,2024-11-06 11:59,Yes,Yes,Yes,7,SPP Partner Platform,Domain Validation,Email Validation
+SURV-1146,2025-10-04 08:03,No,,,,WHMCS - Retail,Installation,Apache
+SURV-1152,2025-08-02 01:22,Yes,Yes,No,8,WHMCS - Retail,Installation,Apache
+SURV-1158,2026-02-16 16:12,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-1164,2026-06-05 18:19,Yes,No,Yes,0,CaaS,Renewal,Expired Cert
+SURV-1170,2025-07-28 13:45,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-1176,2025-01-11 12:03,Yes,No,No,0,WHMCS - Retail,Installation,Load Balancer
+SURV-1182,2024-11-14 19:36,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-1188,2026-04-08 14:03,Yes,Yes,Yes,8,SPP Partner Platform,Installation,Load Balancer
+SURV-1194,2025-10-03 08:00,Yes,No,No,8,WHMCS - Retail,Portal Access,Login
+SURV-1200,2026-05-21 04:55,Yes,Yes,Yes,7,WHMCS - Retail,Portal Access,Login
+SURV-1206,2024-10-04 02:35,Yes,Yes,Yes,10,Codeguard,Portal Access,MFA
+SURV-1212,2025-05-31 02:33,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-1218,2024-11-29 12:37,Yes,No,Yes,10,WHMCS - Retail,Installation,Nginx
+SURV-1224,2025-10-08 13:29,Yes,Yes,Yes,9,WHMCS - Retail,Billing,Refund
+SURV-1230,2024-12-07 12:50,Yes,No,Yes,7,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-1236,2024-10-21 03:22,No,,,,SPP Partner Platform,Revocation,Key Compromise
+SURV-1242,2025-11-20 03:50,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-1248,2025-03-28 05:45,Yes,No,Yes,9,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-1254,2025-04-13 05:47,No,,,,Xolphin,Certificate Issuance,DV Certificate
+SURV-1260,2025-04-05 03:20,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-1266,2024-10-31 19:12,No,,,,SCM Pro,Revocation,Key Compromise
+SURV-1272,2025-09-22 21:31,No,,,,WHMCS - Retail,Installation,IIS
+SURV-1278,2025-09-14 09:23,No,,,,WHMCS - Partner,Renewal,Manual Renewal
+SURV-1284,2026-02-08 11:43,No,,,,WHMCS - Partner,Installation,IIS
+SURV-1290,2025-02-16 15:42,No,,,,SCM Pro,Installation,Nginx
+SURV-1296,2025-07-09 03:38,Yes,Yes,Yes,9,Xolphin,Renewal,Manual Renewal
+SURV-1302,2026-03-31 11:43,No,,,,SPP Partner Platform,Domain Validation,DNS Validation
+SURV-1308,2024-12-10 16:05,No,,,,CaaS,Domain Validation,DNS Validation
+SURV-1314,2026-02-20 09:46,Yes,Yes,Yes,10,WHMCS - Retail,Portal Access,MFA
+SURV-1320,2025-12-13 21:37,No,,,,SPP Partner Platform,Renewal,Manual Renewal
+SURV-1326,2024-10-11 02:45,No,,,,SCM Pro,Portal Access,Permissions
+SURV-1332,2025-05-03 14:08,Yes,Yes,Yes,8,Codeguard,Certificate Issuance,EV Certificate
+SURV-1338,2025-01-22 09:57,Yes,Yes,Yes,7,WHMCS - Retail,API Integration,ACME
+SURV-1344,2024-08-04 15:10,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-1350,2025-12-15 20:40,No,,,,Xolphin,Installation,Load Balancer
+SURV-1356,2025-06-29 08:14,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-1362,2025-09-15 15:58,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-1368,2026-01-30 13:13,Yes,Yes,Yes,10,SPP Partner Platform,Domain Validation,Email Validation
+SURV-1374,2025-03-12 15:27,Yes,Yes,Yes,10,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-1380,2025-04-01 10:38,Yes,Yes,Yes,9,SCM Pro,Portal Access,MFA
+SURV-1386,2025-12-17 12:15,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-1392,2025-05-02 08:06,No,,,,Xolphin,Installation,Apache
+SURV-1398,2025-07-29 06:14,No,,,,Codeguard,Portal Access,Permissions
+SURV-1404,2026-01-06 01:24,Yes,Yes,Yes,10,CaaS,Renewal,Manual Renewal
+SURV-1410,2025-04-09 10:14,Yes,Yes,Yes,4,WHMCS - Retail,Billing,Refund
+SURV-1416,2026-01-07 12:31,Yes,Yes,Yes,9,WHMCS - Partner,Billing,Plan Change
+SURV-1422,2026-06-06 22:08,Yes,No,Yes,9,SCM Pro,Domain Validation,File Validation
+SURV-1428,2026-06-21 04:55,No,,,,Codeguard,Installation,IIS
+SURV-1434,2025-05-19 00:32,Yes,Yes,Yes,10,WHMCS - Partner,Renewal,Expired Cert
+SURV-1440,2026-03-07 15:39,No,,,,Xolphin,Billing,Invoice
+SURV-1446,2024-07-14 03:06,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-1452,2024-08-19 14:29,Yes,No,Yes,9,Codeguard,Certificate Issuance,OV Certificate
+SURV-1458,2025-01-18 04:58,No,,,,CaaS,Installation,Apache
+SURV-1464,2025-08-15 23:59,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-1470,2025-07-09 22:13,No,,,,CaaS,Portal Access,Login
+SURV-1476,2026-05-04 03:25,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-1482,2025-10-08 02:03,Yes,No,Yes,8,CaaS,Renewal,Manual Renewal
+SURV-1488,2026-02-09 08:02,No,,,,SPP Partner Platform,Portal Access,Permissions
+SURV-1494,2024-11-29 23:56,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-1500,2024-12-17 07:47,No,,,,CaaS,Certificate Issuance,DV Certificate
+SURV-1506,2025-02-05 11:46,Yes,Yes,No,2,WHMCS - Retail,API Integration,SCEP
+SURV-1512,2024-08-11 17:07,No,,,,CaaS,API Integration,ACME
+SURV-1518,2025-10-30 15:32,Yes,Yes,No,9,SPP Partner Platform,Installation,Nginx
+SURV-1524,2025-11-22 02:28,No,,,,Codeguard,API Integration,REST API
+SURV-1530,2026-05-12 09:04,Yes,Yes,No,9,WHMCS - Partner,Billing,Refund
+SURV-1536,2025-09-17 13:41,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-1542,2024-07-11 14:29,Yes,No,Yes,10,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-1548,2026-06-02 11:33,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-1554,2025-12-23 01:29,Yes,Yes,Yes,9,SPP Partner Platform,Billing,Refund
+SURV-1560,2025-05-15 22:24,Yes,No,Yes,10,SCM Pro,API Integration,REST API
+SURV-1566,2025-05-12 20:07,Yes,Yes,Yes,9,CaaS,Revocation,Superseded
+SURV-1572,2026-04-02 09:23,Yes,Yes,No,8,SPP Partner Platform,Domain Validation,Email Validation
+SURV-1578,2024-08-29 08:34,No,,,,CaaS,Renewal,Manual Renewal
+SURV-1584,2025-02-21 05:49,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-1590,2025-07-31 09:14,Yes,Yes,Yes,10,WHMCS - Partner,Renewal,Manual Renewal
+SURV-1596,2024-12-02 22:24,No,,,,SPP Partner Platform,Installation,Nginx
+SURV-1602,2025-03-31 13:59,No,,,,SCM Pro,Portal Access,Login
+SURV-1608,2024-07-13 20:03,Yes,No,No,6,WHMCS - Retail,Portal Access,MFA
+SURV-1614,2025-06-03 06:22,No,,,,SPP Partner Platform,Domain Validation,Email Validation
+SURV-1620,2026-06-08 20:34,Yes,Yes,Yes,10,SCM Pro,Revocation,Superseded
+SURV-1626,2025-09-20 18:53,Yes,Yes,No,10,Codeguard,API Integration,ACME
+SURV-1632,2026-04-20 22:39,No,,,,CaaS,Portal Access,Login
+SURV-1638,2025-09-01 08:06,No,,,,WHMCS - Partner,Revocation,Cessation
+SURV-1644,2026-06-05 23:57,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-1650,2025-09-11 08:02,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-1656,2025-06-13 02:37,Yes,Yes,Yes,10,Xolphin,Domain Validation,DNS Validation
+SURV-1662,2026-06-14 15:10,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-1668,2026-01-22 02:39,No,,,,CaaS,API Integration,REST API
+SURV-1674,2025-09-04 01:12,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-1680,2025-10-25 04:06,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-1686,2025-10-05 21:25,Yes,Yes,Yes,8,Xolphin,Portal Access,MFA
+SURV-1692,2026-01-24 17:31,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-1698,2025-07-02 13:29,No,,,,Xolphin,Portal Access,Login
+SURV-1704,2026-02-16 04:59,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-1710,2025-04-06 18:30,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-1716,2025-09-16 23:32,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-1722,2026-05-09 19:39,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-1728,2025-01-12 02:46,No,,,,WHMCS - Retail,Portal Access,Login
+SURV-1734,2025-08-13 19:45,Yes,No,Yes,8,WHMCS - Partner,Portal Access,Permissions
+SURV-1740,2026-03-18 14:10,No,,,,CaaS,API Integration,REST API
+SURV-1746,2025-06-02 22:17,No,,,,WHMCS - Partner,Billing,Refund
+SURV-1752,2024-09-25 22:32,No,,,,Codeguard,Certificate Issuance,EV Certificate
+SURV-1758,2024-12-14 02:09,No,,,,Xolphin,API Integration,ACME
+SURV-1764,2026-03-02 04:26,No,,,,SCM Pro,Revocation,Superseded
+SURV-1770,2025-06-22 10:12,No,,,,WHMCS - Partner,Billing,Invoice
+SURV-1776,2026-05-20 08:33,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-1782,2026-03-14 01:12,No,,,,CaaS,Renewal,Manual Renewal
+SURV-1788,2026-03-23 21:10,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-1794,2026-04-17 07:24,No,,,,SCM Pro,API Integration,SCEP
+SURV-1800,2025-11-21 03:06,Yes,No,Yes,9,SPP Partner Platform,Revocation,Key Compromise
+SURV-1806,2026-03-21 04:12,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-1812,2025-07-18 15:44,No,,,,WHMCS - Partner,Installation,Apache
+SURV-1818,2026-05-08 09:30,Yes,Yes,Yes,8,SPP Partner Platform,Installation,Load Balancer
+SURV-1824,2025-07-27 11:26,No,,,,SCM Pro,Portal Access,MFA
+SURV-1830,2025-08-13 13:12,No,,,,Xolphin,Domain Validation,File Validation
+SURV-1836,2025-02-06 08:17,No,,,,CaaS,Portal Access,MFA
+SURV-1842,2026-01-02 07:08,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-1848,2025-06-14 20:33,Yes,Yes,Yes,8,WHMCS - Retail,Billing,Plan Change
+SURV-1854,2025-08-31 05:33,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-1860,2025-09-23 00:52,No,,,,SCM Pro,Installation,Nginx
+SURV-1866,2024-09-09 23:15,Yes,Yes,Yes,9,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-1872,2025-08-19 15:05,No,,,,SCM Pro,Installation,Load Balancer
+SURV-1878,2025-11-07 23:41,No,,,,Codeguard,Certificate Issuance,OV Certificate
+SURV-1884,2024-11-01 00:55,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-1890,2025-06-16 06:20,Yes,Yes,Yes,6,SCM Pro,Renewal,Auto-Renewal
+SURV-1896,2025-10-14 23:56,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-1902,2026-04-20 21:13,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-1908,2025-07-29 05:54,Yes,Yes,Yes,10,SCM Pro,Installation,Apache
+SURV-1914,2025-12-14 05:20,Yes,Yes,Yes,8,Xolphin,Certificate Issuance,DV Certificate
+SURV-1920,2025-02-16 02:46,No,,,,CaaS,Certificate Issuance,DV Certificate
+SURV-1926,2025-01-16 09:21,No,,,,WHMCS - Retail,Billing,Plan Change
+SURV-1932,2025-09-01 10:56,Yes,Yes,Yes,7,SCM Pro,API Integration,SCEP
+SURV-1938,2024-11-02 06:08,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-1944,2026-06-18 04:12,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-1950,2025-11-23 14:24,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-1956,2025-07-12 20:03,No,,,,WHMCS - Partner,Installation,Apache
+SURV-1962,2026-04-26 19:25,Yes,Yes,Yes,9,SPP Partner Platform,Revocation,Superseded
+SURV-1968,2026-06-22 23:12,Yes,Yes,Yes,9,SCM Pro,Domain Validation,DNS Validation
+SURV-1974,2025-09-11 12:24,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-1980,2026-03-18 11:51,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-1986,2026-01-23 10:01,Yes,Yes,No,1,WHMCS - Retail,Billing,Invoice
+SURV-1992,2024-09-10 18:29,Yes,No,Yes,10,WHMCS - Partner,Portal Access,MFA
+SURV-1998,2026-03-28 07:54,No,,,,CaaS,Certificate Issuance,DV Certificate
+SURV-2004,2025-04-08 09:55,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-2010,2025-06-06 11:24,No,,,,SCM Pro,Billing,Plan Change
+SURV-2016,2026-04-08 14:02,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-2022,2024-11-24 12:47,Yes,No,Yes,5,WHMCS - Retail,Billing,Refund
+SURV-2028,2026-05-19 17:57,Yes,Yes,No,10,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-2034,2025-09-28 07:57,No,,,,SPP Partner Platform,Portal Access,Permissions
+SURV-2040,2024-09-15 04:05,No,,,,Codeguard,Portal Access,MFA
+SURV-2046,2025-05-10 07:52,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-2052,2026-04-02 04:39,Yes,Yes,Yes,9,WHMCS - Retail,Installation,Load Balancer
+SURV-2058,2026-04-08 01:04,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-2064,2025-03-19 17:39,No,,,,Xolphin,API Integration,ACME
+SURV-2070,2025-11-04 01:11,Yes,Yes,Yes,9,WHMCS - Partner,Portal Access,Permissions
+SURV-2076,2025-06-26 18:46,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-2082,2025-10-21 04:47,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-2088,2026-04-13 05:23,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-2094,2025-02-11 12:58,No,,,,WHMCS - Partner,Installation,IIS
+SURV-2100,2025-04-28 12:00,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-2106,2026-01-24 01:19,No,,,,Xolphin,Domain Validation,DNS Validation
+SURV-2112,2024-12-12 14:00,No,,,,SCM Pro,Installation,Apache
+SURV-2118,2025-11-01 01:54,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-2124,2025-02-11 17:43,Yes,No,Yes,10,SCM Pro,Installation,Nginx
+SURV-2130,2024-09-06 00:32,No,,,,Xolphin,Certificate Issuance,EV Certificate
+SURV-2136,2025-09-06 21:48,No,,,,CaaS,Certificate Issuance,OV Certificate
+SURV-2142,2025-01-07 07:54,No,,,,Codeguard,Portal Access,MFA
+SURV-2148,2024-08-11 23:28,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-2154,2024-08-06 03:33,Yes,No,Yes,10,Codeguard,Portal Access,Login
+SURV-2160,2026-06-30 13:54,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-2166,2026-03-09 19:57,No,,,,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-2172,2025-12-14 10:21,No,,,,Codeguard,Installation,Nginx
+SURV-2178,2025-12-29 09:10,No,,,,CaaS,Domain Validation,DNS Validation
+SURV-2184,2026-01-05 07:30,No,,,,SPP Partner Platform,Renewal,Expired Cert
+SURV-2190,2024-12-17 02:00,Yes,No,Yes,9,SPP Partner Platform,Portal Access,MFA
+SURV-2196,2026-04-11 21:09,No,,,,Xolphin,Portal Access,MFA
+SURV-2202,2024-12-10 12:44,Yes,Yes,Yes,8,SCM Pro,Billing,Invoice
+SURV-2208,2026-05-16 23:59,No,,,,WHMCS - Partner,Billing,Refund
+SURV-2214,2025-10-30 23:24,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-2220,2025-11-06 07:55,Yes,Yes,Yes,10,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-2226,2026-03-08 12:41,No,,,,WHMCS - Partner,Billing,Invoice
+SURV-2232,2025-07-12 02:00,No,,,,CaaS,Installation,IIS
+SURV-2238,2025-07-22 02:17,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-2244,2026-06-28 16:01,No,,,,Xolphin,Installation,Nginx
+SURV-2250,2026-03-15 22:32,Yes,Yes,Yes,10,SPP Partner Platform,Installation,Load Balancer
+SURV-2256,2026-04-18 11:03,No,,,,Xolphin,Billing,Refund
+SURV-2262,2026-03-28 10:19,No,,,,Codeguard,API Integration,SCEP
+SURV-2268,2025-01-28 17:53,Yes,Yes,No,9,SCM Pro,Installation,Apache
+SURV-2274,2026-05-29 20:27,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-2280,2025-10-19 10:20,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-2286,2026-03-24 19:04,Yes,Yes,Yes,0,CaaS,API Integration,SCEP
+SURV-2292,2024-09-01 14:23,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-2298,2025-12-13 08:44,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-2304,2026-01-09 00:00,Yes,No,Yes,0,SCM Pro,API Integration,SCEP
+SURV-2310,2024-10-07 06:40,No,,,,Codeguard,Domain Validation,DNS Validation
+SURV-2316,2025-05-28 20:10,Yes,Yes,No,10,WHMCS - Partner,API Integration,ACME
+SURV-2322,2025-12-16 16:48,Yes,No,Yes,10,Xolphin,Billing,Refund
+SURV-2328,2025-10-30 16:31,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-2334,2024-11-19 00:45,Yes,Yes,Yes,8,CaaS,API Integration,SCEP
+SURV-2340,2025-06-08 11:35,No,,,,Codeguard,Domain Validation,DNS Validation
+SURV-2346,2024-08-31 12:08,Yes,No,Yes,8,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-2352,2024-09-06 01:47,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-2358,2025-04-23 02:38,Yes,Yes,No,2,Codeguard,API Integration,REST API
+SURV-2364,2025-06-20 08:06,No,,,,WHMCS - Retail,Billing,Plan Change
+SURV-2370,2025-06-04 19:03,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-2376,2025-11-17 19:46,No,,,,SCM Pro,Billing,Refund
+SURV-2382,2024-12-15 21:57,No,,,,SCM Pro,API Integration,REST API
+SURV-2388,2026-04-13 22:32,Yes,Yes,Yes,9,CaaS,Installation,IIS
+SURV-2394,2024-10-23 22:52,No,,,,SCM Pro,Portal Access,Permissions
+SURV-2400,2025-04-01 08:15,No,,,,SCM Pro,Installation,Nginx
+SURV-2406,2024-08-27 00:20,Yes,No,Yes,9,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-2412,2025-08-19 17:42,Yes,Yes,Yes,7,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-2418,2025-06-01 15:04,Yes,Yes,Yes,8,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-2424,2025-08-05 11:55,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-2430,2025-08-16 11:43,Yes,Yes,Yes,9,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-2436,2025-01-11 18:05,No,,,,SCM Pro,Portal Access,Permissions
+SURV-2442,2025-10-25 11:25,No,,,,Codeguard,Portal Access,Permissions
+SURV-2448,2026-04-27 09:14,No,,,,SCM Pro,API Integration,REST API
+SURV-2454,2024-11-21 06:05,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-2460,2024-07-07 17:00,Yes,Yes,Yes,6,WHMCS - Retail,Renewal,Expired Cert
+SURV-2466,2026-01-12 15:23,No,,,,SCM Pro,Installation,Nginx
+SURV-2472,2025-04-06 16:03,Yes,Yes,Yes,9,Codeguard,API Integration,ACME
+SURV-2478,2026-03-02 19:53,No,,,,WHMCS - Retail,Installation,Apache
+SURV-2484,2026-03-09 13:16,Yes,Yes,Yes,9,WHMCS - Retail,Installation,Load Balancer
+SURV-2490,2026-03-18 09:13,No,,,,SCM Pro,Portal Access,Login
+SURV-2496,2024-08-14 21:41,No,,,,SPP Partner Platform,API Integration,ACME
+SURV-2502,2025-09-15 06:06,No,,,,CaaS,API Integration,REST API
+SURV-2508,2026-03-20 21:45,No,,,,SCM Pro,Portal Access,MFA
+SURV-2514,2024-10-31 00:10,Yes,Yes,Yes,2,Codeguard,Revocation,Cessation
+SURV-2520,2025-07-20 08:46,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-2526,2025-08-27 20:19,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-2532,2025-09-09 21:56,No,,,,Codeguard,Portal Access,Permissions
+SURV-2538,2024-11-06 12:35,No,,,,WHMCS - Retail,Revocation,Superseded
+SURV-2544,2026-03-14 02:39,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-2550,2024-07-16 02:37,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-2556,2026-01-04 08:15,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-2562,2026-03-15 05:24,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-2568,2025-01-03 06:43,Yes,Yes,Yes,8,WHMCS - Retail,Renewal,Expired Cert
+SURV-2574,2024-12-22 04:32,No,,,,Xolphin,Renewal,Expired Cert
+SURV-2580,2025-07-26 17:25,No,,,,Codeguard,API Integration,ACME
+SURV-2586,2025-10-14 11:34,No,,,,CaaS,API Integration,REST API
+SURV-2592,2024-12-20 09:41,No,,,,SCM Pro,Portal Access,MFA
+SURV-2598,2025-12-24 01:02,Yes,Yes,Yes,10,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-2604,2026-04-30 04:55,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-2610,2025-08-22 02:41,No,,,,WHMCS - Partner,API Integration,SCEP
+SURV-2616,2025-07-21 21:48,Yes,No,Yes,9,Codeguard,Revocation,Key Compromise
+SURV-2622,2026-06-23 04:48,Yes,Yes,Yes,9,CaaS,Domain Validation,Email Validation
+SURV-2628,2024-11-16 08:51,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-2634,2025-02-19 04:45,Yes,Yes,Yes,0,CaaS,Certificate Issuance,DV Certificate
+SURV-2640,2026-04-26 05:26,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-2646,2025-04-26 17:18,No,,,,SCM Pro,Portal Access,MFA
+SURV-2652,2025-02-11 00:37,No,,,,WHMCS - Partner,Revocation,Key Compromise
+SURV-2658,2025-07-18 09:48,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-2664,2024-08-07 12:24,No,,,,SPP Partner Platform,API Integration,REST API
+SURV-2670,2024-11-19 18:10,No,,,,SPP Partner Platform,API Integration,ACME
+SURV-2676,2025-11-12 04:07,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-2682,2026-06-22 11:20,Yes,Yes,Yes,10,SCM Pro,Installation,Load Balancer
+SURV-2688,2025-11-08 19:09,Yes,No,Yes,10,SCM Pro,Billing,Invoice
+SURV-2694,2025-12-19 07:42,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-2700,2024-10-02 09:51,No,,,,SCM Pro,Revocation,Key Compromise
+SURV-2706,2025-02-15 08:43,Yes,Yes,Yes,10,SCM Pro,Certificate Issuance,EV Certificate
+SURV-2712,2025-06-29 02:35,No,,,,SCM Pro,Portal Access,Permissions
+SURV-2718,2025-10-29 07:32,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-2724,2025-12-09 13:34,No,,,,SPP Partner Platform,Renewal,Expired Cert
+SURV-2730,2025-04-29 15:49,Yes,No,Yes,9,WHMCS - Partner,Renewal,Manual Renewal
+SURV-2736,2024-12-03 17:12,Yes,Yes,Yes,7,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-2742,2026-05-25 04:05,Yes,Yes,Yes,7,SCM Pro,Portal Access,Login
+SURV-2748,2024-12-12 03:49,No,,,,Codeguard,Certificate Issuance,OV Certificate
+SURV-2754,2024-07-07 09:05,No,,,,SCM Pro,Billing,Plan Change
+SURV-2760,2025-11-14 08:08,Yes,Yes,No,6,WHMCS - Partner,Renewal,Expired Cert
+SURV-2766,2024-08-02 04:52,Yes,Yes,Yes,8,SCM Pro,Installation,Nginx
+SURV-2772,2024-12-15 00:19,Yes,Yes,Yes,8,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-2778,2025-10-27 18:36,Yes,Yes,Yes,9,SCM Pro,Portal Access,MFA
+SURV-2784,2026-06-08 11:53,Yes,Yes,Yes,9,WHMCS - Retail,Portal Access,Login
+SURV-2790,2025-09-21 15:39,Yes,Yes,Yes,10,WHMCS - Retail,Revocation,Superseded
+SURV-2796,2025-10-01 00:29,Yes,Yes,Yes,3,WHMCS - Retail,Domain Validation,File Validation
+SURV-2802,2025-08-21 18:29,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-2808,2025-09-13 13:44,No,,,,Codeguard,Portal Access,MFA
+SURV-2814,2026-02-05 16:02,Yes,Yes,Yes,10,SCM Pro,API Integration,SCEP
+SURV-2820,2024-11-19 20:22,Yes,No,Yes,9,WHMCS - Retail,Domain Validation,File Validation
+SURV-2826,2024-12-15 12:24,Yes,No,Yes,10,Xolphin,API Integration,SCEP
+SURV-2832,2025-06-26 00:48,Yes,No,Yes,10,WHMCS - Retail,Domain Validation,Email Validation
+SURV-2838,2025-12-28 01:16,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-2844,2026-03-25 20:28,Yes,Yes,Yes,8,WHMCS - Partner,Revocation,Superseded
+SURV-2850,2026-06-18 10:27,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-2856,2025-10-17 14:28,Yes,No,Yes,10,WHMCS - Partner,API Integration,SCEP
+SURV-2862,2025-05-21 02:46,Yes,Yes,Yes,9,WHMCS - Retail,Installation,IIS
+SURV-2868,2025-01-29 06:58,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-2874,2026-03-12 00:16,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-2880,2024-08-14 04:13,No,,,,SCM Pro,Renewal,Expired Cert
+SURV-2886,2025-07-05 12:45,No,,,,Xolphin,Portal Access,MFA
+SURV-2892,2026-05-07 20:21,No,,,,SPP Partner Platform,Billing,Plan Change
+SURV-2898,2025-07-23 21:42,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-2904,2025-01-03 00:35,Yes,No,Yes,7,WHMCS - Partner,Domain Validation,Email Validation
+SURV-2910,2025-01-25 20:52,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-2916,2024-12-01 15:56,Yes,No,Yes,9,SPP Partner Platform,Installation,Apache
+SURV-2922,2024-08-10 16:34,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-2928,2025-08-22 23:12,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-2934,2025-09-25 15:04,No,,,,CaaS,Certificate Issuance,DV Certificate
+SURV-2940,2026-03-17 21:51,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-2946,2025-10-18 22:56,Yes,Yes,Yes,2,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-2952,2026-03-01 10:20,Yes,Yes,Yes,9,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-2958,2026-05-02 12:57,Yes,Yes,No,9,Xolphin,Certificate Issuance,DV Certificate
+SURV-2964,2025-09-24 20:15,Yes,Yes,Yes,10,WHMCS - Retail,Billing,Invoice
+SURV-2970,2024-09-07 22:29,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-2976,2025-09-12 02:15,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-2982,2026-02-19 12:46,No,,,,Codeguard,API Integration,ACME
+SURV-2988,2026-03-20 09:06,Yes,No,No,9,SPP Partner Platform,Installation,IIS
+SURV-2994,2026-04-25 21:47,Yes,Yes,Yes,10,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-3000,2026-07-01 06:28,Yes,Yes,Yes,10,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-3006,2024-12-01 15:36,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-3012,2025-04-18 18:51,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-3018,2026-01-15 23:07,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-3024,2024-09-22 08:20,No,,,,SPP Partner Platform,Domain Validation,Email Validation
+SURV-3030,2025-12-20 22:32,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-3036,2025-03-27 13:14,Yes,Yes,Yes,1,WHMCS - Retail,API Integration,ACME
+SURV-3042,2025-10-23 08:40,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-3048,2024-09-14 01:34,Yes,Yes,Yes,7,WHMCS - Retail,Portal Access,Permissions
+SURV-3054,2026-05-18 12:37,No,,,,WHMCS - Partner,Billing,Plan Change
+SURV-3060,2025-05-25 18:03,No,,,,CaaS,API Integration,SCEP
+SURV-3066,2025-05-13 04:27,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-3072,2026-02-15 11:27,Yes,Yes,Yes,10,WHMCS - Partner,Renewal,Manual Renewal
+SURV-3078,2024-07-08 16:17,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-3084,2025-06-29 13:16,No,,,,WHMCS - Retail,Installation,Apache
+SURV-3090,2025-04-02 00:32,No,,,,WHMCS - Partner,API Integration,SCEP
+SURV-3096,2025-09-18 02:32,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-3102,2025-12-06 17:27,Yes,Yes,Yes,10,WHMCS - Retail,Installation,Apache
+SURV-3108,2026-04-13 06:35,Yes,Yes,Yes,1,Xolphin,Certificate Issuance,EV Certificate
+SURV-3114,2026-01-06 09:26,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-3120,2025-08-22 10:27,No,,,,CaaS,Billing,Invoice
+SURV-3126,2025-07-17 14:27,No,,,,CaaS,Renewal,Expired Cert
+SURV-3132,2026-04-17 08:48,No,,,,WHMCS - Retail,Portal Access,MFA
+SURV-3138,2025-09-15 03:04,No,,,,Xolphin,Certificate Issuance,EV Certificate
+SURV-3144,2025-09-11 17:33,Yes,Yes,Yes,10,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-3150,2025-05-03 14:06,No,,,,WHMCS - Partner,Revocation,Key Compromise
+SURV-3156,2024-07-12 11:43,No,,,,SCM Pro,Portal Access,MFA
+SURV-3162,2025-09-28 13:00,No,,,,Codeguard,Installation,IIS
+SURV-3168,2025-03-22 23:59,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-3174,2024-08-18 17:14,No,,,,SCM Pro,Installation,Apache
+SURV-3180,2025-05-15 08:03,Yes,Yes,Yes,10,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-3186,2025-03-27 08:42,Yes,No,Yes,2,WHMCS - Retail,API Integration,SCEP
+SURV-3192,2026-04-17 00:39,No,,,,CaaS,Certificate Issuance,OV Certificate
+SURV-3198,2026-02-08 01:13,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-3204,2025-03-15 08:48,No,,,,SPP Partner Platform,Portal Access,MFA
+SURV-3210,2026-05-05 19:50,No,,,,SPP Partner Platform,Portal Access,MFA
+SURV-3216,2024-10-15 16:05,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-3222,2025-05-18 21:19,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-3228,2026-01-20 03:11,Yes,Yes,Yes,10,WHMCS - Retail,Installation,Load Balancer
+SURV-3234,2025-06-14 13:13,Yes,Yes,No,2,Xolphin,Revocation,Key Compromise
+SURV-3240,2025-09-14 03:21,No,,,,SCM Pro,API Integration,SCEP
+SURV-3246,2025-08-16 10:11,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-3252,2024-12-04 04:45,Yes,Yes,Yes,9,WHMCS - Partner,Installation,Nginx
+SURV-3258,2026-04-21 03:37,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-3264,2025-06-16 20:11,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-3270,2025-12-22 02:29,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-3276,2025-05-10 00:42,No,,,,SPP Partner Platform,API Integration,REST API
+SURV-3282,2025-08-24 02:17,Yes,Yes,Yes,4,SCM Pro,API Integration,REST API
+SURV-3288,2025-03-04 09:32,Yes,Yes,Yes,2,SPP Partner Platform,Domain Validation,Email Validation
+SURV-3294,2024-10-25 02:34,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-3300,2025-01-03 02:41,Yes,Yes,Yes,8,SCM Pro,Renewal,Expired Cert
+SURV-3306,2026-01-21 05:37,No,,,,SCM Pro,Domain Validation,DNS Validation
+SURV-3312,2024-07-16 00:50,No,,,,WHMCS - Partner,Installation,Apache
+SURV-3318,2025-02-18 22:26,No,,,,SCM Pro,Renewal,Expired Cert
+SURV-3324,2026-06-30 12:44,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-3330,2026-02-25 09:59,No,,,,Xolphin,Certificate Issuance,EV Certificate
+SURV-3336,2026-04-26 11:12,Yes,Yes,Yes,9,CaaS,Renewal,Auto-Renewal
+SURV-3342,2025-03-24 02:18,No,,,,Xolphin,Installation,Load Balancer
+SURV-3348,2025-05-09 12:22,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-3354,2024-12-16 23:30,Yes,Yes,Yes,9,WHMCS - Retail,Renewal,Expired Cert
+SURV-3360,2025-02-09 16:55,No,,,,WHMCS - Retail,Portal Access,Login
+SURV-3366,2025-06-14 09:28,Yes,Yes,Yes,9,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-3372,2025-03-24 15:28,Yes,Yes,Yes,7,WHMCS - Retail,Portal Access,Login
+SURV-3378,2025-07-14 11:42,No,,,,SPP Partner Platform,Renewal,Expired Cert
+SURV-3384,2026-04-06 18:17,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-3390,2026-05-12 00:29,No,,,,Xolphin,Renewal,Manual Renewal
+SURV-3396,2026-05-15 17:27,No,,,,SPP Partner Platform,Installation,IIS
+SURV-3402,2026-06-02 15:09,Yes,Yes,Yes,9,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-3408,2024-12-03 08:11,Yes,Yes,Yes,10,WHMCS - Partner,API Integration,ACME
+SURV-3414,2025-05-20 13:24,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-3420,2024-12-13 06:30,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-3426,2024-11-28 15:07,No,,,,WHMCS - Partner,Billing,Plan Change
+SURV-3432,2026-06-25 08:27,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-3438,2026-03-14 09:02,Yes,Yes,Yes,8,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-3444,2025-05-31 21:26,No,,,,Codeguard,Domain Validation,DNS Validation
+SURV-3450,2024-11-20 15:58,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-3456,2025-06-03 13:23,Yes,Yes,Yes,10,WHMCS - Retail,Portal Access,Permissions
+SURV-3462,2025-09-30 17:03,No,,,,WHMCS - Retail,Billing,Refund
+SURV-3468,2024-07-11 18:14,No,,,,SPP Partner Platform,Portal Access,MFA
+SURV-3474,2025-07-10 18:23,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-3480,2026-02-07 17:56,No,,,,CaaS,Billing,Invoice
+SURV-3486,2026-06-22 05:57,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-3492,2025-11-24 13:39,No,,,,WHMCS - Partner,API Integration,ACME
+SURV-3498,2026-05-30 06:11,No,,,,SPP Partner Platform,Revocation,Superseded
+SURV-3504,2024-11-10 16:50,No,,,,WHMCS - Partner,Portal Access,Login
+SURV-3510,2025-07-26 03:09,Yes,Yes,Yes,8,WHMCS - Partner,API Integration,REST API
+SURV-3516,2025-03-21 19:43,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-3522,2025-12-16 11:04,No,,,,WHMCS - Partner,API Integration,ACME
+SURV-3528,2025-12-22 02:51,No,,,,WHMCS - Retail,Installation,IIS
+SURV-3534,2024-07-14 16:03,No,,,,Xolphin,Revocation,Cessation
+SURV-3540,2025-03-06 02:45,No,,,,SCM Pro,Portal Access,MFA
+SURV-3546,2025-02-24 03:28,No,,,,WHMCS - Retail,Revocation,Superseded
+SURV-3552,2026-01-10 03:00,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-3558,2026-03-09 05:17,No,,,,Xolphin,Domain Validation,File Validation
+SURV-3564,2026-02-22 07:23,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-3570,2024-10-18 03:30,No,,,,SCM Pro,Installation,Apache
+SURV-3576,2025-09-09 02:12,Yes,Yes,Yes,9,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-3582,2026-02-05 22:58,No,,,,CaaS,Domain Validation,DNS Validation
+SURV-3588,2025-09-06 02:26,No,,,,CaaS,Billing,Refund
+SURV-3594,2025-10-26 01:49,Yes,Yes,No,10,Codeguard,Renewal,Manual Renewal
+SURV-3600,2025-10-16 23:35,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-3606,2025-07-09 02:16,No,,,,WHMCS - Retail,Installation,IIS
+SURV-3612,2025-01-02 19:20,Yes,Yes,Yes,10,WHMCS - Retail,Installation,Apache
+SURV-3618,2026-06-01 17:41,No,,,,WHMCS - Partner,Installation,Nginx
+SURV-3624,2025-06-10 22:16,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-3630,2025-03-22 05:48,No,,,,SCM Pro,Billing,Refund
+SURV-3636,2025-09-26 22:23,No,,,,SCM Pro,Installation,IIS
+SURV-3642,2026-05-15 08:12,No,,,,Xolphin,Certificate Issuance,EV Certificate
+SURV-3648,2026-04-12 01:06,Yes,No,Yes,10,Codeguard,Installation,Nginx
+SURV-3654,2024-09-17 18:45,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-3660,2025-05-18 21:43,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-3666,2026-05-25 12:39,No,,,,SCM Pro,API Integration,SCEP
+SURV-3672,2025-05-08 08:40,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-3678,2025-05-13 09:10,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-3684,2026-03-01 18:44,Yes,Yes,No,9,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-3690,2025-07-29 14:05,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-3696,2026-02-25 09:43,No,,,,WHMCS - Partner,Revocation,Key Compromise
+SURV-3702,2025-03-25 10:35,No,,,,WHMCS - Partner,Revocation,Key Compromise
+SURV-3708,2026-05-03 01:17,Yes,Yes,Yes,9,SCM Pro,Installation,IIS
+SURV-3714,2025-05-06 19:18,No,,,,Xolphin,Renewal,Auto-Renewal
+SURV-3720,2026-01-16 14:40,No,,,,SPP Partner Platform,Installation,IIS
+SURV-3726,2024-11-07 16:32,No,,,,SCM Pro,Portal Access,Login
+SURV-3732,2026-02-14 02:42,Yes,Yes,Yes,7,SPP Partner Platform,API Integration,ACME
+SURV-3738,2025-04-25 05:23,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-3744,2026-05-04 03:16,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-3750,2026-04-18 16:49,Yes,Yes,Yes,9,WHMCS - Partner,Portal Access,Permissions
+SURV-3756,2026-03-02 09:37,No,,,,CaaS,Installation,Apache
+SURV-3762,2025-11-12 11:07,Yes,No,No,9,SPP Partner Platform,Billing,Invoice
+SURV-3768,2025-04-27 23:51,No,,,,Codeguard,Certificate Issuance,EV Certificate
+SURV-3774,2025-04-07 04:39,Yes,No,Yes,9,Codeguard,Portal Access,MFA
+SURV-3780,2025-04-02 16:52,Yes,No,No,9,CaaS,Portal Access,Login
+SURV-3786,2026-06-10 18:18,No,,,,WHMCS - Retail,Installation,IIS
+SURV-3792,2025-04-10 13:19,No,,,,Codeguard,Renewal,Manual Renewal
+SURV-3798,2025-10-02 08:46,No,,,,Xolphin,Renewal,Manual Renewal
+SURV-3804,2026-05-18 14:20,Yes,Yes,No,9,WHMCS - Partner,Renewal,Manual Renewal
+SURV-3810,2025-05-30 16:58,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-3816,2025-06-28 22:36,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-3822,2026-01-20 05:27,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-3828,2026-04-12 06:25,No,,,,CaaS,Domain Validation,File Validation
+SURV-3834,2025-06-07 21:51,Yes,No,No,7,SPP Partner Platform,API Integration,SCEP
+SURV-3840,2025-12-25 16:59,No,,,,WHMCS - Partner,API Integration,SCEP
+SURV-3846,2024-08-27 05:38,No,,,,WHMCS - Partner,Installation,Apache
+SURV-3852,2025-04-19 09:39,No,,,,Xolphin,Installation,Nginx
+SURV-3858,2026-01-18 10:10,Yes,Yes,Yes,9,SCM Pro,API Integration,ACME
+SURV-3864,2024-09-13 01:26,No,,,,SCM Pro,API Integration,REST API
+SURV-3870,2024-10-17 05:06,Yes,No,Yes,7,SCM Pro,Certificate Issuance,DV Certificate
+SURV-3876,2025-06-14 22:02,Yes,Yes,Yes,8,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-3882,2024-10-24 09:12,Yes,Yes,Yes,9,SCM Pro,Portal Access,MFA
+SURV-3888,2026-03-05 21:51,Yes,Yes,Yes,9,WHMCS - Retail,Installation,IIS
+SURV-3894,2025-11-09 05:22,No,,,,SCM Pro,API Integration,REST API
+SURV-3900,2025-08-11 15:49,Yes,Yes,Yes,10,SCM Pro,Installation,Nginx
+SURV-3906,2025-09-20 22:01,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-3912,2025-02-01 13:15,No,,,,CaaS,Installation,IIS
+SURV-3918,2025-09-07 02:32,Yes,Yes,Yes,4,SCM Pro,Billing,Refund
+SURV-3924,2026-02-16 12:39,No,,,,WHMCS - Partner,Installation,IIS
+SURV-3930,2025-12-12 03:29,Yes,Yes,Yes,9,SCM Pro,Portal Access,Permissions
+SURV-3936,2024-09-25 14:13,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-3942,2025-07-12 05:55,Yes,Yes,Yes,8,SCM Pro,Certificate Issuance,OV Certificate
+SURV-3948,2025-10-22 15:58,No,,,,SPP Partner Platform,API Integration,ACME
+SURV-3954,2025-11-02 09:58,No,,,,SCM Pro,Installation,Nginx
+SURV-3960,2024-07-27 00:04,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-3966,2025-07-28 07:02,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-3972,2025-08-09 07:02,No,,,,CaaS,Installation,Nginx
+SURV-3978,2025-03-14 17:07,Yes,Yes,Yes,10,CaaS,Revocation,Cessation
+SURV-3984,2024-12-11 12:58,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-3990,2025-03-01 15:21,No,,,,Xolphin,Installation,IIS
+SURV-3996,2025-05-29 23:40,No,,,,WHMCS - Partner,Billing,Invoice
+SURV-4002,2025-12-27 23:40,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-4008,2026-06-03 05:31,No,,,,Codeguard,Certificate Issuance,DV Certificate
+SURV-4014,2025-05-08 22:26,Yes,Yes,No,7,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-4020,2026-06-04 03:14,No,,,,SCM Pro,Installation,Apache
+SURV-4026,2025-12-09 02:39,No,,,,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-4032,2025-10-01 05:29,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-4038,2026-03-04 07:08,Yes,Yes,Yes,7,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-4044,2026-02-06 03:39,Yes,Yes,Yes,3,WHMCS - Retail,Installation,IIS
+SURV-4050,2025-08-15 07:09,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-4056,2024-11-19 04:02,Yes,No,No,8,WHMCS - Partner,Revocation,Key Compromise
+SURV-4062,2025-10-04 19:40,Yes,Yes,No,8,Codeguard,Domain Validation,Email Validation
+SURV-4068,2025-03-21 00:39,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-4074,2025-07-21 04:15,Yes,Yes,No,10,WHMCS - Retail,Installation,Load Balancer
+SURV-4080,2026-04-28 07:53,Yes,Yes,Yes,9,CaaS,Certificate Issuance,OV Certificate
+SURV-4086,2024-11-19 14:50,No,,,,WHMCS - Partner,Installation,Apache
+SURV-4092,2025-03-23 06:22,No,,,,WHMCS - Partner,Revocation,Cessation
+SURV-4098,2026-05-13 09:28,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-4104,2024-10-18 23:39,Yes,Yes,Yes,9,WHMCS - Retail,Billing,Plan Change
+SURV-4110,2025-07-14 13:21,No,,,,CaaS,Renewal,Auto-Renewal
+SURV-4116,2025-07-22 01:52,Yes,Yes,Yes,10,WHMCS - Retail,API Integration,REST API
+SURV-4122,2024-12-22 12:24,Yes,Yes,Yes,7,Xolphin,Certificate Issuance,OV Certificate
+SURV-4128,2025-06-26 20:07,No,,,,SPP Partner Platform,Billing,Refund
+SURV-4134,2026-03-28 18:39,No,,,,Codeguard,Domain Validation,Email Validation
+SURV-4140,2025-07-29 22:00,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-4146,2025-05-31 19:31,No,,,,Xolphin,Revocation,Key Compromise
+SURV-4152,2025-04-02 03:23,No,,,,Xolphin,Portal Access,Permissions
+SURV-4158,2024-11-16 16:06,Yes,Yes,Yes,9,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-4164,2025-11-12 14:20,No,,,,SCM Pro,Portal Access,MFA
+SURV-4170,2026-06-11 03:55,No,,,,Xolphin,Portal Access,Login
+SURV-4176,2024-09-02 16:42,No,,,,CaaS,Installation,Nginx
+SURV-4182,2026-05-11 12:46,Yes,Yes,Yes,9,WHMCS - Partner,Domain Validation,File Validation
+SURV-4188,2025-10-12 18:40,No,,,,CaaS,Portal Access,MFA
+SURV-4194,2026-04-30 06:12,Yes,Yes,Yes,9,WHMCS - Retail,API Integration,ACME
+SURV-4200,2025-08-31 23:03,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-4206,2025-03-05 08:59,Yes,Yes,Yes,10,SCM Pro,Domain Validation,Email Validation
+SURV-4212,2025-08-13 03:06,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-4218,2024-07-21 19:52,No,,,,Codeguard,Installation,IIS
+SURV-4224,2024-10-04 11:06,No,,,,CaaS,Revocation,Superseded
+SURV-4230,2024-10-31 10:46,No,,,,SPP Partner Platform,Renewal,Manual Renewal
+SURV-4236,2025-09-06 15:55,No,,,,SCM Pro,Installation,Nginx
+SURV-4242,2025-11-22 19:59,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-4248,2025-09-25 07:50,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-4254,2025-05-10 08:56,No,,,,WHMCS - Partner,API Integration,ACME
+SURV-4260,2025-12-21 14:42,Yes,Yes,Yes,9,Codeguard,Installation,Load Balancer
+SURV-4266,2025-03-18 17:47,No,,,,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-4272,2026-05-18 23:33,No,,,,SCM Pro,API Integration,REST API
+SURV-4278,2024-10-16 19:23,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-4284,2024-11-09 17:18,No,,,,WHMCS - Retail,Portal Access,MFA
+SURV-4290,2026-05-26 05:04,No,,,,SCM Pro,Portal Access,Permissions
+SURV-4296,2024-12-30 11:09,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-4302,2026-04-09 19:35,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-4308,2026-01-02 21:52,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-4314,2025-12-29 06:44,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-4320,2025-05-27 23:12,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-4326,2025-02-19 23:24,Yes,Yes,Yes,9,CaaS,Revocation,Cessation
+SURV-4332,2026-06-22 14:51,Yes,Yes,No,10,WHMCS - Retail,Domain Validation,File Validation
+SURV-4338,2025-10-26 17:38,No,,,,CaaS,Certificate Issuance,DV Certificate
+SURV-4344,2025-07-21 09:09,No,,,,Xolphin,Renewal,Manual Renewal
+SURV-4350,2026-01-18 05:03,Yes,Yes,Yes,9,WHMCS - Partner,Portal Access,Login
+SURV-4356,2024-08-14 20:45,No,,,,CaaS,Domain Validation,Email Validation
+SURV-4362,2026-03-07 15:50,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-4368,2024-08-14 09:52,No,,,,SCM Pro,Portal Access,Login
+SURV-4374,2025-02-11 11:54,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-4380,2025-07-28 12:30,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-4386,2024-10-22 09:47,No,,,,Codeguard,Renewal,Expired Cert
+SURV-4392,2024-09-07 18:43,No,,,,Codeguard,API Integration,SCEP
+SURV-4398,2025-12-13 03:21,Yes,No,Yes,9,SPP Partner Platform,Domain Validation,Email Validation
+SURV-4404,2025-05-03 02:33,No,,,,SPP Partner Platform,Renewal,Expired Cert
+SURV-4410,2025-05-16 00:33,Yes,No,Yes,9,CaaS,Portal Access,Login
+SURV-4416,2025-08-05 11:14,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-4422,2025-05-12 00:35,No,,,,Codeguard,Installation,Apache
+SURV-4428,2026-06-14 05:56,No,,,,WHMCS - Partner,Installation,IIS
+SURV-4434,2024-08-17 20:36,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-4440,2026-05-20 02:55,No,,,,SPP Partner Platform,Renewal,Expired Cert
+SURV-4446,2025-09-04 06:22,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-4452,2025-10-21 10:49,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-4458,2025-07-28 16:31,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-4464,2025-03-27 07:24,No,,,,SCM Pro,Installation,IIS
+SURV-4470,2024-10-11 18:28,Yes,Yes,No,3,SCM Pro,Renewal,Expired Cert
+SURV-4476,2025-12-10 22:11,Yes,Yes,No,9,WHMCS - Retail,Domain Validation,File Validation
+SURV-4482,2025-01-10 19:38,No,,,,SCM Pro,Billing,Refund
+SURV-4488,2024-08-13 05:41,Yes,Yes,Yes,8,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-4494,2025-12-14 19:57,Yes,No,Yes,7,SPP Partner Platform,API Integration,REST API
+SURV-4500,2026-06-14 21:25,Yes,Yes,Yes,9,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-4506,2024-10-07 20:03,No,,,,CaaS,Installation,Load Balancer
+SURV-4512,2025-03-21 02:10,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-4518,2024-11-05 01:06,Yes,No,Yes,9,SPP Partner Platform,Domain Validation,File Validation
+SURV-4524,2026-03-05 23:29,No,,,,WHMCS - Partner,Installation,Apache
+SURV-4530,2025-06-24 20:25,Yes,Yes,Yes,9,SCM Pro,Certificate Issuance,OV Certificate
+SURV-4536,2026-01-01 18:35,Yes,Yes,Yes,7,SCM Pro,Billing,Refund
+SURV-4542,2025-04-26 03:06,No,,,,SPP Partner Platform,Installation,Load Balancer
+SURV-4548,2024-09-21 03:19,No,,,,Codeguard,Renewal,Expired Cert
+SURV-4554,2026-02-02 11:45,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-4560,2025-03-27 09:10,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-4566,2025-01-09 15:12,No,,,,CaaS,Installation,Nginx
+SURV-4572,2024-11-02 01:53,No,,,,SCM Pro,Installation,Apache
+SURV-4578,2026-05-10 07:50,Yes,Yes,Yes,1,Xolphin,Portal Access,Permissions
+SURV-4584,2025-03-09 19:26,Yes,No,Yes,8,WHMCS - Retail,Renewal,Manual Renewal
+SURV-4590,2026-02-17 23:26,No,,,,Codeguard,Installation,Apache
+SURV-4596,2026-04-01 01:40,Yes,Yes,Yes,10,WHMCS - Partner,Billing,Refund
+SURV-4602,2025-09-11 13:00,No,,,,CaaS,Billing,Invoice
+SURV-4608,2025-05-05 13:18,No,,,,WHMCS - Retail,Revocation,Cessation
+SURV-4614,2026-04-07 04:24,No,,,,WHMCS - Retail,Billing,Plan Change
+SURV-4620,2024-07-07 12:15,Yes,Yes,Yes,7,SCM Pro,Certificate Issuance,EV Certificate
+SURV-4626,2025-06-30 04:30,Yes,Yes,Yes,10,SCM Pro,Domain Validation,File Validation
+SURV-4632,2026-05-24 07:38,No,,,,SPP Partner Platform,API Integration,REST API
+SURV-4638,2026-02-15 18:57,Yes,No,Yes,7,WHMCS - Retail,Renewal,Manual Renewal
+SURV-4644,2025-01-02 06:04,No,,,,CaaS,Certificate Issuance,OV Certificate
+SURV-4650,2024-07-10 15:56,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-4656,2025-06-20 06:51,Yes,No,Yes,10,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-4662,2025-06-25 18:50,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-4668,2025-11-20 14:54,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-4674,2025-04-30 08:07,No,,,,WHMCS - Partner,Revocation,Superseded
+SURV-4680,2025-04-27 15:22,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-4686,2025-06-16 20:52,No,,,,SPP Partner Platform,Installation,Nginx
+SURV-4692,2026-02-28 12:27,No,,,,WHMCS - Partner,Installation,IIS
+SURV-4698,2026-02-06 18:57,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-4704,2025-11-20 22:18,Yes,No,No,10,WHMCS - Partner,Domain Validation,File Validation
+SURV-4710,2024-08-03 13:15,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-4716,2026-02-15 03:57,Yes,Yes,Yes,7,SPP Partner Platform,Renewal,Manual Renewal
+SURV-4722,2024-12-08 12:24,No,,,,CaaS,Domain Validation,File Validation
+SURV-4728,2025-08-01 10:40,No,,,,Codeguard,Certificate Issuance,EV Certificate
+SURV-4734,2025-02-28 02:17,No,,,,WHMCS - Retail,Portal Access,Login
+SURV-4740,2025-02-28 04:41,No,,,,WHMCS - Retail,Billing,Refund
+SURV-4746,2025-06-22 19:22,No,,,,SPP Partner Platform,Renewal,Expired Cert
+SURV-4752,2025-01-04 09:04,No,,,,SCM Pro,Portal Access,Login
+SURV-4758,2025-05-06 11:09,No,,,,WHMCS - Retail,Portal Access,MFA
+SURV-4764,2024-09-14 09:18,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-4770,2025-09-02 09:04,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-4776,2026-01-12 04:58,No,,,,Xolphin,Portal Access,MFA
+SURV-4782,2025-02-13 04:45,No,,,,SPP Partner Platform,Domain Validation,Email Validation
+SURV-4788,2025-11-26 15:10,Yes,Yes,Yes,7,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-4794,2025-08-04 13:35,No,,,,SCM Pro,Installation,IIS
+SURV-4800,2025-07-09 14:26,Yes,No,Yes,9,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-4806,2026-04-10 03:27,No,,,,WHMCS - Retail,Revocation,Key Compromise
+SURV-4812,2026-06-25 21:17,No,,,,CaaS,Installation,Apache
+SURV-4818,2026-06-24 14:16,No,,,,WHMCS - Partner,Billing,Refund
+SURV-4824,2024-12-20 16:36,No,,,,Codeguard,Installation,IIS
+SURV-4830,2025-07-04 17:17,No,,,,Xolphin,Installation,Nginx
+SURV-4836,2025-11-28 17:03,No,,,,Xolphin,Installation,Apache
+SURV-4842,2025-04-30 03:03,No,,,,WHMCS - Retail,Billing,Plan Change
+SURV-4848,2026-01-27 21:07,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-4854,2025-08-08 23:55,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-4860,2026-04-18 19:14,No,,,,Xolphin,Installation,IIS
+SURV-4866,2024-12-24 00:02,Yes,Yes,Yes,3,WHMCS - Partner,Billing,Plan Change
+SURV-4872,2026-03-28 20:25,Yes,Yes,Yes,10,Xolphin,Portal Access,MFA
+SURV-4878,2026-03-29 16:17,Yes,Yes,Yes,10,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-4884,2025-10-01 08:03,Yes,No,Yes,9,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-4890,2025-02-11 01:14,Yes,Yes,Yes,10,Xolphin,Certificate Issuance,DV Certificate
+SURV-4896,2025-07-28 01:00,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-4902,2025-04-16 18:34,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-4908,2025-05-07 20:22,Yes,Yes,Yes,10,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-4914,2025-11-04 23:23,No,,,,SPP Partner Platform,Installation,Nginx
+SURV-4920,2025-03-19 19:01,No,,,,WHMCS - Retail,Portal Access,Login
+SURV-4926,2026-05-07 14:48,Yes,Yes,Yes,3,SPP Partner Platform,Revocation,Key Compromise
+SURV-4932,2025-02-19 22:22,Yes,Yes,No,9,CaaS,Portal Access,MFA
+SURV-4938,2025-06-30 16:02,No,,,,SPP Partner Platform,Revocation,Superseded
+SURV-4944,2025-03-31 12:56,Yes,Yes,Yes,10,SPP Partner Platform,Revocation,Key Compromise
+SURV-4950,2025-11-28 14:41,Yes,No,Yes,9,Codeguard,Domain Validation,DNS Validation
+SURV-4956,2026-01-01 04:42,Yes,Yes,Yes,7,SCM Pro,Domain Validation,Email Validation
+SURV-4962,2025-11-06 16:35,No,,,,WHMCS - Retail,Installation,IIS
+SURV-4968,2024-11-02 06:21,Yes,Yes,Yes,0,Codeguard,Installation,IIS
+SURV-4974,2026-04-18 02:27,Yes,Yes,Yes,10,SPP Partner Platform,Installation,Nginx
+SURV-4980,2025-08-31 14:20,No,,,,WHMCS - Partner,Revocation,Cessation
+SURV-4986,2024-11-15 15:53,No,,,,SCM Pro,Portal Access,MFA
+SURV-4992,2025-08-05 13:11,No,,,,Codeguard,Renewal,Expired Cert
+SURV-4998,2026-06-27 12:09,No,,,,WHMCS - Retail,Installation,IIS
+SURV-5004,2025-09-12 20:49,No,,,,Xolphin,Portal Access,Permissions
+SURV-5010,2024-10-24 13:44,Yes,Yes,Yes,7,CaaS,API Integration,ACME
+SURV-5016,2025-07-11 14:26,No,,,,Xolphin,Portal Access,Permissions
+SURV-5022,2026-06-09 10:00,No,,,,SCM Pro,Portal Access,Permissions
+SURV-5028,2025-03-25 21:02,No,,,,CaaS,Certificate Issuance,DV Certificate
+SURV-5034,2024-12-11 16:53,No,,,,WHMCS - Retail,Revocation,Key Compromise
+SURV-5040,2026-05-21 11:36,No,,,,SCM Pro,Billing,Plan Change
+SURV-5046,2026-03-06 20:37,No,,,,Codeguard,Certificate Issuance,DV Certificate
+SURV-5052,2025-01-15 11:18,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-5058,2024-11-10 00:03,Yes,Yes,No,9,Xolphin,Certificate Issuance,EV Certificate
+SURV-5064,2026-01-11 12:23,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-5070,2025-12-18 03:58,No,,,,SPP Partner Platform,Installation,Apache
+SURV-5076,2026-03-14 15:33,No,,,,Xolphin,API Integration,REST API
+SURV-5082,2026-05-06 22:28,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-5088,2025-09-30 20:10,No,,,,SCM Pro,Installation,IIS
+SURV-5094,2025-08-22 17:00,No,,,,Xolphin,Revocation,Cessation
+SURV-5100,2025-02-13 19:44,No,,,,Xolphin,Certificate Issuance,EV Certificate
+SURV-5106,2025-06-26 17:52,No,,,,Xolphin,Installation,Apache
+SURV-5112,2025-06-21 04:31,No,,,,Codeguard,Certificate Issuance,EV Certificate
+SURV-5118,2026-04-19 15:33,No,,,,SPP Partner Platform,Portal Access,MFA
+SURV-5124,2025-03-30 08:21,No,,,,CaaS,Billing,Plan Change
+SURV-5130,2025-05-09 23:13,Yes,Yes,Yes,9,WHMCS - Retail,Installation,Nginx
+SURV-5136,2024-08-10 23:29,Yes,Yes,Yes,10,WHMCS - Partner,API Integration,REST API
+SURV-5142,2024-08-14 08:03,Yes,Yes,No,9,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-5148,2026-01-13 10:31,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-5154,2024-08-17 10:42,Yes,Yes,Yes,9,WHMCS - Retail,Portal Access,Login
+SURV-5160,2025-07-29 08:59,Yes,Yes,Yes,7,CaaS,Installation,IIS
+SURV-5166,2026-06-11 07:33,No,,,,CaaS,API Integration,ACME
+SURV-5172,2025-02-19 22:38,No,,,,SCM Pro,Installation,Nginx
+SURV-5178,2025-09-21 01:40,No,,,,WHMCS - Partner,Billing,Plan Change
+SURV-5184,2024-12-22 23:51,No,,,,CaaS,Renewal,Auto-Renewal
+SURV-5190,2024-08-30 09:23,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-5196,2025-01-02 06:15,Yes,Yes,Yes,0,WHMCS - Retail,Installation,IIS
+SURV-5202,2025-02-14 22:13,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-5208,2025-03-24 00:32,Yes,Yes,Yes,10,Xolphin,Certificate Issuance,OV Certificate
+SURV-5214,2026-03-29 09:09,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-5220,2025-05-21 00:20,Yes,Yes,Yes,9,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-5226,2024-10-30 17:17,No,,,,WHMCS - Partner,Installation,IIS
+SURV-5232,2026-05-05 11:14,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-5238,2026-01-05 11:29,No,,,,Codeguard,Domain Validation,Email Validation
+SURV-5244,2025-01-21 22:52,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-5250,2024-11-01 12:22,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-5256,2026-06-09 23:11,No,,,,WHMCS - Retail,Installation,Apache
+SURV-5262,2025-01-31 11:21,Yes,Yes,Yes,9,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-5268,2025-03-20 08:20,Yes,Yes,Yes,8,SPP Partner Platform,Renewal,Expired Cert
+SURV-5274,2024-09-04 10:34,No,,,,WHMCS - Partner,Domain Validation,Email Validation
+SURV-5280,2026-02-18 05:02,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-5286,2026-05-01 08:33,No,,,,Codeguard,Portal Access,MFA
+SURV-5292,2025-03-20 03:21,No,,,,SCM Pro,Installation,IIS
+SURV-5298,2026-01-04 10:10,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-5304,2026-01-12 08:15,No,,,,CaaS,Installation,Nginx
+SURV-5310,2024-12-02 07:17,Yes,Yes,Yes,10,WHMCS - Partner,API Integration,ACME
+SURV-5316,2025-07-28 01:11,No,,,,WHMCS - Partner,Revocation,Cessation
+SURV-5322,2025-04-24 16:26,No,,,,SPP Partner Platform,Portal Access,Login
+SURV-5328,2026-04-20 07:24,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-5334,2025-07-27 22:21,Yes,Yes,Yes,9,SCM Pro,Domain Validation,File Validation
+SURV-5340,2026-06-27 01:01,No,,,,WHMCS - Retail,API Integration,REST API
+SURV-5346,2025-05-31 00:12,Yes,Yes,Yes,10,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-5352,2025-04-10 23:55,No,,,,WHMCS - Partner,Installation,IIS
+SURV-5358,2025-08-03 08:20,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-5364,2026-01-25 01:02,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-5370,2025-01-14 03:13,Yes,Yes,Yes,8,SPP Partner Platform,Portal Access,MFA
+SURV-5376,2025-08-12 10:02,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-5382,2024-12-14 03:48,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-5388,2026-03-09 13:26,Yes,Yes,Yes,7,SPP Partner Platform,Portal Access,Login
+SURV-5394,2025-02-19 12:14,No,,,,Xolphin,Renewal,Expired Cert
+SURV-5400,2025-01-06 10:36,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-5406,2025-10-30 07:34,No,,,,WHMCS - Partner,Revocation,Cessation
+SURV-5412,2024-11-06 07:52,No,,,,SCM Pro,Installation,Load Balancer
+SURV-5418,2026-05-04 23:58,No,,,,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-5424,2026-01-01 14:34,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-5430,2026-03-29 05:54,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-5436,2026-06-06 06:48,No,,,,SPP Partner Platform,Installation,Nginx
+SURV-5442,2024-10-23 22:13,No,,,,WHMCS - Retail,Billing,Refund
+SURV-5448,2025-05-08 18:49,No,,,,SCM Pro,Billing,Plan Change
+SURV-5454,2025-04-08 10:13,No,,,,SPP Partner Platform,Portal Access,Permissions
+SURV-5460,2026-01-20 22:14,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-5466,2025-12-10 11:53,Yes,Yes,Yes,0,WHMCS - Retail,API Integration,ACME
+SURV-5472,2025-12-11 06:54,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-5478,2026-06-23 19:45,No,,,,Codeguard,API Integration,SCEP
+SURV-5484,2025-10-30 15:56,Yes,No,Yes,7,WHMCS - Retail,Installation,Nginx
+SURV-5490,2025-06-03 01:23,Yes,Yes,Yes,10,WHMCS - Partner,Revocation,Superseded
+SURV-5496,2026-04-07 11:23,Yes,Yes,No,9,CaaS,Renewal,Auto-Renewal
+SURV-5502,2024-07-25 04:33,No,,,,SPP Partner Platform,Renewal,Manual Renewal
+SURV-5508,2025-12-26 19:37,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-5514,2025-09-15 06:53,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-5520,2025-03-20 03:43,No,,,,Xolphin,Installation,Apache
+SURV-5526,2026-02-12 22:22,No,,,,WHMCS - Partner,Billing,Invoice
+SURV-5532,2024-08-06 05:03,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-5538,2026-06-09 19:25,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-5544,2024-09-28 23:25,No,,,,SCM Pro,Installation,Apache
+SURV-5550,2024-12-03 09:15,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-5556,2025-12-27 16:29,No,,,,WHMCS - Partner,Installation,Nginx
+SURV-5562,2025-12-09 11:54,Yes,No,No,2,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-5568,2024-08-13 11:44,Yes,No,Yes,9,WHMCS - Partner,Portal Access,MFA
+SURV-5574,2025-08-20 15:30,No,,,,WHMCS - Partner,API Integration,SCEP
+SURV-5580,2025-01-27 08:04,Yes,Yes,Yes,4,SCM Pro,Certificate Issuance,EV Certificate
+SURV-5586,2026-01-08 19:02,Yes,Yes,Yes,9,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-5592,2025-02-10 15:48,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-5598,2025-03-25 23:42,No,,,,SPP Partner Platform,Billing,Refund
+SURV-5604,2025-06-08 13:29,Yes,No,Yes,5,WHMCS - Partner,Installation,Load Balancer
+SURV-5610,2024-08-06 11:28,No,,,,SCM Pro,Revocation,Cessation
+SURV-5616,2025-04-13 19:37,No,,,,Xolphin,Installation,IIS
+SURV-5622,2025-08-08 18:41,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-5628,2025-04-14 21:16,No,,,,CaaS,API Integration,ACME
+SURV-5634,2025-11-05 11:59,No,,,,Codeguard,Portal Access,Login
+SURV-5640,2025-11-24 05:44,No,,,,Xolphin,API Integration,REST API
+SURV-5646,2026-03-05 04:30,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-5652,2025-09-26 10:04,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-5658,2025-02-07 22:06,No,,,,WHMCS - Retail,Revocation,Key Compromise
+SURV-5664,2024-12-19 16:29,No,,,,WHMCS - Retail,Installation,Apache
+SURV-5670,2025-04-20 05:16,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-5676,2025-07-16 04:57,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-5682,2026-01-23 00:12,No,,,,Xolphin,Installation,Apache
+SURV-5688,2025-07-30 09:54,Yes,Yes,Yes,9,SPP Partner Platform,Portal Access,Permissions
+SURV-5694,2025-06-07 20:54,Yes,Yes,Yes,10,SCM Pro,Certificate Issuance,OV Certificate
+SURV-5700,2026-06-25 11:54,No,,,,SCM Pro,Billing,Invoice
+SURV-5706,2024-08-16 01:10,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-5712,2025-10-02 04:32,Yes,Yes,Yes,10,SPP Partner Platform,Installation,Nginx
+SURV-5718,2025-12-21 17:52,Yes,Yes,Yes,10,WHMCS - Retail,Portal Access,MFA
+SURV-5724,2026-02-08 08:34,No,,,,SCM Pro,Revocation,Key Compromise
+SURV-5730,2025-04-27 04:13,No,,,,Xolphin,Certificate Issuance,DV Certificate
+SURV-5736,2025-01-15 12:03,No,,,,SCM Pro,Portal Access,Permissions
+SURV-5742,2026-05-08 14:07,No,,,,Codeguard,Domain Validation,File Validation
+SURV-5748,2025-01-24 18:22,Yes,Yes,Yes,6,Codeguard,Renewal,Auto-Renewal
+SURV-5754,2025-07-17 10:53,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-5760,2024-12-20 00:12,Yes,Yes,Yes,9,Xolphin,Certificate Issuance,OV Certificate
+SURV-5766,2024-10-19 20:35,Yes,Yes,Yes,6,WHMCS - Partner,Revocation,Cessation
+SURV-5772,2025-06-27 22:42,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-5778,2025-05-21 02:56,Yes,Yes,Yes,3,SPP Partner Platform,Renewal,Manual Renewal
+SURV-5784,2024-12-26 11:44,Yes,No,Yes,1,Codeguard,Certificate Issuance,DV Certificate
+SURV-5790,2024-09-20 19:19,Yes,No,Yes,9,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-5796,2024-07-25 08:38,No,,,,WHMCS - Retail,Portal Access,MFA
+SURV-5802,2025-04-05 23:57,No,,,,Codeguard,Billing,Plan Change
+SURV-5808,2026-03-14 02:22,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-5814,2025-01-04 11:36,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-5820,2026-03-04 01:29,Yes,Yes,Yes,10,WHMCS - Retail,Domain Validation,Email Validation
+SURV-5826,2025-12-22 07:31,No,,,,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-5832,2024-12-12 13:17,No,,,,WHMCS - Partner,Installation,Apache
+SURV-5838,2024-10-06 04:09,No,,,,Codeguard,Certificate Issuance,EV Certificate
+SURV-5844,2025-06-09 00:14,Yes,Yes,Yes,9,WHMCS - Partner,API Integration,SCEP
+SURV-5850,2025-11-05 13:38,Yes,Yes,Yes,10,WHMCS - Partner,Installation,Nginx
+SURV-5856,2025-06-26 02:05,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-5862,2026-01-14 10:57,No,,,,SPP Partner Platform,API Integration,ACME
+SURV-5868,2025-06-12 18:09,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-5874,2025-07-10 22:43,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-5880,2025-06-11 15:54,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-5886,2026-05-06 02:28,Yes,Yes,Yes,0,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-5892,2026-06-27 21:22,No,,,,WHMCS - Retail,Installation,IIS
+SURV-5898,2025-07-28 06:48,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-5904,2026-03-07 00:04,No,,,,CaaS,Installation,IIS
+SURV-5910,2026-02-18 02:13,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-5916,2024-11-22 10:51,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-5922,2026-02-03 12:49,Yes,Yes,Yes,9,SCM Pro,API Integration,ACME
+SURV-5928,2025-01-03 15:41,No,,,,SCM Pro,Installation,Apache
+SURV-5934,2026-01-11 17:50,No,,,,Codeguard,Renewal,Expired Cert
+SURV-5940,2026-04-16 19:06,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-5946,2026-02-04 13:11,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-5952,2024-10-05 13:33,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-5958,2025-12-15 21:14,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-5964,2024-09-17 18:33,No,,,,Codeguard,Certificate Issuance,OV Certificate
+SURV-5970,2025-01-06 00:51,Yes,Yes,Yes,7,SCM Pro,Installation,IIS
+SURV-5976,2026-06-22 13:55,Yes,Yes,Yes,9,SCM Pro,Portal Access,MFA
+SURV-5982,2025-09-14 01:18,Yes,Yes,Yes,9,WHMCS - Retail,Domain Validation,File Validation
+SURV-5988,2025-10-09 04:37,No,,,,CaaS,Billing,Invoice
+SURV-5994,2024-09-04 23:18,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-6000,2026-02-18 02:59,Yes,Yes,Yes,10,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-6006,2024-12-01 08:59,No,,,,WHMCS - Partner,Renewal,Manual Renewal
+SURV-6012,2025-06-15 03:25,No,,,,WHMCS - Partner,API Integration,SCEP
+SURV-6018,2024-08-22 15:13,No,,,,WHMCS - Partner,Installation,Apache
+SURV-6024,2026-02-01 22:06,No,,,,SCM Pro,Domain Validation,DNS Validation
+SURV-6030,2026-05-18 04:21,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-6036,2025-12-26 03:02,Yes,Yes,Yes,9,Xolphin,Portal Access,Permissions
+SURV-6042,2025-09-21 01:21,Yes,Yes,No,9,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-6048,2024-12-06 02:51,Yes,Yes,No,3,WHMCS - Partner,Installation,IIS
+SURV-6054,2024-09-19 17:24,No,,,,WHMCS - Partner,Billing,Refund
+SURV-6060,2025-09-24 12:44,Yes,Yes,Yes,8,WHMCS - Retail,Revocation,Superseded
+SURV-6066,2026-06-01 11:55,Yes,Yes,No,7,SPP Partner Platform,API Integration,SCEP
+SURV-6072,2025-03-29 05:48,No,,,,WHMCS - Retail,Billing,Refund
+SURV-6078,2025-05-07 22:13,No,,,,Xolphin,Billing,Invoice
+SURV-6084,2026-04-17 22:26,Yes,No,Yes,10,WHMCS - Partner,API Integration,ACME
+SURV-6090,2025-02-19 02:17,Yes,Yes,Yes,10,Codeguard,Certificate Issuance,OV Certificate
+SURV-6096,2025-04-19 02:18,No,,,,CaaS,API Integration,REST API
+SURV-6102,2026-05-13 14:36,No,,,,SPP Partner Platform,Portal Access,MFA
+SURV-6108,2025-09-10 19:31,Yes,No,Yes,10,SCM Pro,Certificate Issuance,OV Certificate
+SURV-6114,2026-03-14 02:53,Yes,Yes,Yes,4,WHMCS - Retail,Installation,Nginx
+SURV-6120,2024-07-10 01:02,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-6126,2025-08-31 11:24,Yes,Yes,Yes,0,CaaS,Billing,Plan Change
+SURV-6132,2025-08-27 05:45,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-6138,2025-05-31 13:10,Yes,No,Yes,9,WHMCS - Retail,API Integration,SCEP
+SURV-6144,2024-09-06 08:55,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-6150,2026-03-06 02:45,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-6156,2026-01-13 09:21,No,,,,SCM Pro,Installation,IIS
+SURV-6162,2026-01-24 09:24,No,,,,SCM Pro,Installation,Apache
+SURV-6168,2025-03-07 04:36,No,,,,SPP Partner Platform,Billing,Plan Change
+SURV-6174,2024-11-24 16:58,No,,,,Codeguard,Installation,Apache
+SURV-6180,2024-07-29 14:37,No,,,,Xolphin,Domain Validation,File Validation
+SURV-6186,2026-06-24 20:45,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-6192,2026-04-25 17:21,No,,,,Xolphin,Installation,Nginx
+SURV-6198,2026-04-05 12:16,No,,,,SPP Partner Platform,Revocation,Cessation
+SURV-6204,2025-06-23 16:36,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-6210,2024-11-12 06:05,No,,,,WHMCS - Partner,Revocation,Superseded
+SURV-6216,2026-05-22 12:23,No,,,,Codeguard,Certificate Issuance,DV Certificate
+SURV-6222,2024-10-20 19:28,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-6228,2025-06-10 06:39,No,,,,Codeguard,API Integration,ACME
+SURV-6234,2024-09-21 06:08,Yes,Yes,Yes,2,Xolphin,Certificate Issuance,OV Certificate
+SURV-6240,2026-05-27 19:43,No,,,,CaaS,Portal Access,MFA
+SURV-6246,2025-06-23 14:16,Yes,Yes,Yes,10,WHMCS - Retail,Portal Access,MFA
+SURV-6252,2025-04-08 06:31,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-6258,2026-05-22 11:48,No,,,,Xolphin,Domain Validation,Email Validation
+SURV-6264,2024-10-19 21:01,No,,,,SCM Pro,API Integration,ACME
+SURV-6270,2025-09-25 12:11,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-6276,2026-02-02 22:23,Yes,Yes,Yes,10,WHMCS - Retail,Installation,Load Balancer
+SURV-6282,2026-06-26 03:18,No,,,,WHMCS - Partner,Revocation,Cessation
+SURV-6288,2025-09-11 09:43,No,,,,WHMCS - Retail,Installation,IIS
+SURV-6294,2024-09-06 19:51,Yes,Yes,Yes,10,SCM Pro,Installation,Nginx
+SURV-6300,2025-05-05 01:44,Yes,No,No,7,Xolphin,Renewal,Expired Cert
+SURV-6306,2025-10-13 15:25,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-6312,2026-04-14 13:26,Yes,Yes,Yes,10,Codeguard,Installation,IIS
+SURV-6318,2025-02-27 21:44,No,,,,SPP Partner Platform,Domain Validation,Email Validation
+SURV-6324,2024-08-29 18:08,Yes,No,Yes,8,WHMCS - Retail,Renewal,Manual Renewal
+SURV-6330,2025-12-11 14:18,Yes,Yes,Yes,10,Codeguard,Installation,Load Balancer
+SURV-6336,2024-11-12 07:20,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-6342,2026-02-23 17:11,Yes,Yes,Yes,7,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-6348,2024-09-05 06:17,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-6354,2026-03-01 19:19,No,,,,SCM Pro,Domain Validation,DNS Validation
+SURV-6360,2024-08-06 07:18,Yes,Yes,Yes,9,WHMCS - Retail,API Integration,SCEP
+SURV-6366,2026-02-07 04:20,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-6372,2025-01-08 11:01,No,,,,WHMCS - Retail,Revocation,Superseded
+SURV-6378,2025-10-06 19:13,Yes,Yes,Yes,10,WHMCS - Partner,Installation,Load Balancer
+SURV-6384,2025-08-21 03:52,No,,,,SCM Pro,Revocation,Superseded
+SURV-6390,2025-10-12 01:33,Yes,Yes,Yes,9,WHMCS - Partner,Billing,Plan Change
+SURV-6396,2024-11-11 20:47,Yes,Yes,Yes,9,WHMCS - Retail,API Integration,REST API
+SURV-6402,2026-06-15 18:22,No,,,,SCM Pro,Installation,Apache
+SURV-6408,2025-09-30 17:55,No,,,,Xolphin,Portal Access,Permissions
+SURV-6414,2026-02-25 03:53,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-6420,2024-12-14 18:26,No,,,,SCM Pro,Domain Validation,DNS Validation
+SURV-6426,2026-02-03 02:14,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-6432,2025-05-03 15:24,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-6438,2025-06-08 17:03,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-6444,2024-10-23 21:47,Yes,Yes,Yes,7,SCM Pro,Renewal,Expired Cert
+SURV-6450,2025-03-29 10:53,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-6456,2024-11-06 19:12,No,,,,SCM Pro,API Integration,SCEP
+SURV-6462,2025-11-24 12:00,No,,,,SCM Pro,Portal Access,Login
+SURV-6468,2024-10-17 10:09,No,,,,SCM Pro,Installation,IIS
+SURV-6474,2026-04-14 10:01,No,,,,WHMCS - Retail,Installation,IIS
+SURV-6480,2024-07-08 09:43,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-6486,2025-12-30 02:36,Yes,Yes,No,9,WHMCS - Partner,Portal Access,Permissions
+SURV-6492,2025-06-23 18:16,No,,,,WHMCS - Partner,Installation,Apache
+SURV-6498,2025-06-27 21:53,Yes,No,Yes,7,WHMCS - Retail,Installation,Nginx
+SURV-6504,2025-02-15 16:39,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-6510,2026-01-19 00:28,No,,,,WHMCS - Retail,Installation,IIS
+SURV-6516,2026-02-15 02:12,No,,,,SPP Partner Platform,API Integration,SCEP
+SURV-6522,2025-04-19 16:13,Yes,Yes,Yes,5,WHMCS - Retail,Installation,Load Balancer
+SURV-6528,2026-06-16 23:44,Yes,Yes,Yes,9,WHMCS - Retail,Revocation,Cessation
+SURV-6534,2025-06-27 15:51,No,,,,SCM Pro,Domain Validation,DNS Validation
+SURV-6540,2025-04-27 06:24,Yes,Yes,No,10,SPP Partner Platform,API Integration,SCEP
+SURV-6546,2026-04-02 17:04,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-6552,2025-10-24 09:52,Yes,No,Yes,8,WHMCS - Retail,Installation,Nginx
+SURV-6558,2025-04-16 01:14,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-6564,2025-02-23 11:35,Yes,Yes,Yes,7,WHMCS - Partner,API Integration,ACME
+SURV-6570,2025-07-29 09:52,No,,,,Codeguard,Renewal,Manual Renewal
+SURV-6576,2025-08-16 09:07,No,,,,Codeguard,Portal Access,Login
+SURV-6582,2024-09-20 20:22,Yes,Yes,No,8,SCM Pro,Certificate Issuance,DV Certificate
+SURV-6588,2024-08-08 21:35,Yes,Yes,No,5,WHMCS - Partner,Portal Access,Login
+SURV-6594,2025-08-04 11:52,No,,,,SPP Partner Platform,Renewal,Manual Renewal
+SURV-6600,2025-02-09 15:11,No,,,,SPP Partner Platform,Portal Access,Permissions
+SURV-6606,2025-10-19 14:02,Yes,Yes,No,9,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-6612,2026-03-06 00:57,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-6618,2025-07-20 05:04,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-6624,2025-05-04 02:35,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-6630,2025-03-06 15:43,Yes,No,Yes,10,CaaS,Renewal,Auto-Renewal
+SURV-6636,2025-10-24 03:16,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-6642,2025-09-12 08:43,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-6648,2026-06-02 10:07,No,,,,Codeguard,API Integration,REST API
+SURV-6654,2025-09-23 14:58,No,,,,WHMCS - Partner,Renewal,Manual Renewal
+SURV-6660,2025-04-13 08:29,No,,,,Xolphin,Domain Validation,DNS Validation
+SURV-6666,2026-03-18 05:38,Yes,No,Yes,10,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-6672,2025-06-19 15:40,No,,,,SPP Partner Platform,Revocation,Superseded
+SURV-6678,2025-06-28 13:13,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-6684,2024-10-04 16:30,Yes,Yes,Yes,7,Codeguard,Certificate Issuance,EV Certificate
+SURV-6690,2026-03-27 02:02,No,,,,Codeguard,Portal Access,Login
+SURV-6696,2024-12-30 09:50,Yes,Yes,Yes,7,WHMCS - Retail,Domain Validation,File Validation
+SURV-6702,2024-11-24 20:35,No,,,,SCM Pro,Billing,Refund
+SURV-6708,2025-05-04 22:48,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-6714,2026-06-10 15:23,No,,,,SCM Pro,Installation,Apache
+SURV-6720,2025-09-29 01:13,No,,,,Xolphin,Portal Access,Login
+SURV-6726,2026-01-10 15:17,No,,,,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-6732,2025-09-02 20:08,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-6738,2026-04-15 12:40,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-6744,2026-04-21 06:57,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-6750,2025-05-22 03:14,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-6756,2024-10-29 13:32,Yes,Yes,Yes,9,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-6762,2025-08-16 08:31,Yes,No,Yes,10,WHMCS - Partner,Portal Access,MFA
+SURV-6768,2025-05-16 09:53,Yes,No,Yes,9,Codeguard,Installation,IIS
+SURV-6774,2026-03-14 11:50,No,,,,WHMCS - Retail,Billing,Plan Change
+SURV-6780,2024-08-30 11:56,Yes,Yes,Yes,1,CaaS,Certificate Issuance,DV Certificate
+SURV-6786,2026-04-06 20:12,No,,,,WHMCS - Retail,Installation,Load Balancer
+SURV-6792,2026-02-11 06:39,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-6798,2025-08-17 12:11,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-6804,2025-06-02 02:49,No,,,,Xolphin,Domain Validation,DNS Validation
+SURV-6810,2025-10-13 22:13,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-6816,2024-07-05 23:36,Yes,Yes,Yes,9,WHMCS - Retail,Portal Access,Permissions
+SURV-6822,2026-05-30 05:19,Yes,Yes,Yes,10,SPP Partner Platform,Billing,Refund
+SURV-6828,2024-12-07 19:22,No,,,,SPP Partner Platform,Billing,Refund
+SURV-6834,2026-06-20 06:58,No,,,,SCM Pro,API Integration,ACME
+SURV-6840,2025-07-31 23:02,No,,,,Xolphin,Domain Validation,Email Validation
+SURV-6846,2025-10-01 10:16,No,,,,SCM Pro,Installation,Load Balancer
+SURV-6852,2026-04-30 08:08,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-6858,2025-10-26 20:41,No,,,,WHMCS - Partner,API Integration,ACME
+SURV-6864,2025-01-21 03:25,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-6870,2025-09-09 15:10,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-6876,2026-04-29 12:19,Yes,No,Yes,9,WHMCS - Retail,Installation,IIS
+SURV-6882,2026-06-24 04:55,No,,,,Codeguard,Renewal,Expired Cert
+SURV-6888,2024-09-28 12:33,No,,,,WHMCS - Partner,Installation,IIS
+SURV-6894,2026-05-08 19:02,No,,,,CaaS,Installation,Apache
+SURV-6900,2025-11-23 23:52,Yes,Yes,Yes,7,Codeguard,Renewal,Auto-Renewal
+SURV-6906,2024-10-08 02:51,Yes,Yes,Yes,6,CaaS,Certificate Issuance,OV Certificate
+SURV-6912,2025-10-08 19:32,Yes,Yes,Yes,8,Xolphin,Renewal,Manual Renewal
+SURV-6918,2026-04-13 14:33,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-6924,2025-07-07 12:45,No,,,,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-6930,2025-06-11 15:03,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-6936,2026-06-27 01:18,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-6942,2024-07-04 11:12,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-6948,2026-05-14 17:03,Yes,No,Yes,7,SCM Pro,Domain Validation,DNS Validation
+SURV-6954,2025-06-22 06:19,No,,,,CaaS,Certificate Issuance,DV Certificate
+SURV-6960,2025-10-04 06:10,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-6966,2025-09-23 08:01,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-6972,2025-02-08 11:08,No,,,,WHMCS - Partner,Installation,Load Balancer
+SURV-6978,2024-08-04 12:45,No,,,,SCM Pro,API Integration,SCEP
+SURV-6984,2025-01-19 15:09,No,,,,Codeguard,Certificate Issuance,DV Certificate
+SURV-6990,2025-07-02 14:11,No,,,,SCM Pro,Installation,IIS
+SURV-6996,2024-09-18 12:20,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-7002,2026-04-25 02:13,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-7008,2026-01-14 08:49,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-7014,2025-07-25 07:37,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-7020,2025-07-19 12:24,No,,,,WHMCS - Retail,Portal Access,Login
+SURV-7026,2025-09-25 06:25,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-7032,2024-12-18 19:13,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-7038,2024-12-04 03:46,No,,,,Codeguard,Certificate Issuance,OV Certificate
+SURV-7044,2026-05-14 00:23,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-7050,2025-12-20 12:20,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-7056,2026-04-11 11:21,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-7062,2024-08-03 15:40,Yes,No,No,10,CaaS,Installation,Nginx
+SURV-7068,2025-01-04 12:42,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-7074,2024-11-04 05:12,No,,,,WHMCS - Partner,Domain Validation,Email Validation
+SURV-7080,2025-12-16 06:46,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-7086,2025-07-21 11:19,No,,,,WHMCS - Partner,Renewal,Manual Renewal
+SURV-7092,2025-06-06 17:45,No,,,,Codeguard,Billing,Plan Change
+SURV-7098,2026-04-10 16:38,Yes,Yes,Yes,10,Xolphin,Billing,Refund
+SURV-7104,2026-03-04 07:02,No,,,,SPP Partner Platform,Billing,Refund
+SURV-7110,2025-06-15 14:59,No,,,,WHMCS - Partner,API Integration,SCEP
+SURV-7116,2025-10-11 14:17,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-7122,2025-11-29 16:27,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-7128,2026-02-01 13:06,No,,,,WHMCS - Partner,Portal Access,MFA
+SURV-7134,2024-12-18 11:45,No,,,,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-7140,2025-12-16 18:11,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-7146,2026-01-05 04:56,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-7152,2025-02-22 08:26,No,,,,Xolphin,Renewal,Expired Cert
+SURV-7158,2025-11-03 21:08,No,,,,WHMCS - Retail,Installation,Apache
+SURV-7164,2025-08-29 03:35,Yes,Yes,No,8,WHMCS - Partner,Domain Validation,Email Validation
+SURV-7170,2024-10-03 21:32,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-7176,2026-05-25 08:01,No,,,,Codeguard,Certificate Issuance,OV Certificate
+SURV-7182,2025-08-28 08:43,No,,,,WHMCS - Partner,Domain Validation,DNS Validation
+SURV-7188,2025-12-28 15:30,Yes,Yes,Yes,9,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-7194,2026-02-25 11:45,No,,,,SPP Partner Platform,Portal Access,Permissions
+SURV-7200,2025-01-04 05:02,Yes,Yes,No,9,Codeguard,Certificate Issuance,OV Certificate
+SURV-7206,2025-06-03 23:54,Yes,Yes,Yes,8,Codeguard,Domain Validation,DNS Validation
+SURV-7212,2025-04-03 17:58,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-7218,2025-12-21 09:07,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-7224,2025-09-22 10:55,Yes,Yes,Yes,10,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-7230,2025-02-11 17:49,No,,,,Xolphin,Billing,Refund
+SURV-7236,2024-11-08 09:45,Yes,No,Yes,10,Codeguard,Domain Validation,DNS Validation
+SURV-7242,2026-06-17 02:25,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-7248,2024-07-06 21:04,No,,,,SCM Pro,Domain Validation,DNS Validation
+SURV-7254,2026-05-30 09:22,Yes,Yes,Yes,9,WHMCS - Partner,Domain Validation,File Validation
+SURV-7260,2026-01-13 11:15,No,,,,WHMCS - Retail,Portal Access,MFA
+SURV-7266,2025-12-30 20:48,Yes,Yes,Yes,7,SPP Partner Platform,Domain Validation,DNS Validation
+SURV-7272,2024-10-20 02:49,Yes,Yes,Yes,9,WHMCS - Retail,API Integration,ACME
+SURV-7278,2025-10-11 05:47,No,,,,Codeguard,API Integration,ACME
+SURV-7284,2025-10-26 02:03,Yes,Yes,No,9,CaaS,Certificate Issuance,OV Certificate
+SURV-7290,2025-03-07 00:50,No,,,,WHMCS - Partner,API Integration,REST API
+SURV-7296,2026-02-09 09:36,No,,,,SPP Partner Platform,Renewal,Auto-Renewal
+SURV-7302,2024-12-15 13:23,Yes,No,Yes,2,WHMCS - Retail,Billing,Refund
+SURV-7308,2025-08-29 03:06,No,,,,SPP Partner Platform,Portal Access,Login
+SURV-7314,2025-01-23 21:15,No,,,,SCM Pro,Installation,Nginx
+SURV-7320,2024-12-31 20:42,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-7326,2025-12-21 07:45,Yes,Yes,Yes,9,CaaS,Installation,Load Balancer
+SURV-7332,2024-07-15 23:50,No,,,,SCM Pro,Billing,Plan Change
+SURV-7338,2025-10-20 09:44,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-7344,2025-03-18 21:27,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-7350,2025-06-03 14:42,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-7356,2026-03-09 23:07,Yes,Yes,Yes,7,WHMCS - Partner,Billing,Refund
+SURV-7362,2026-03-20 08:49,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-7368,2024-07-13 02:31,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-7374,2025-04-08 11:36,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-7380,2025-04-09 00:00,No,,,,WHMCS - Partner,Billing,Invoice
+SURV-7386,2025-03-06 22:39,Yes,Yes,Yes,7,Codeguard,Installation,Nginx
+SURV-7392,2025-09-13 19:24,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-7398,2024-07-12 23:58,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-7404,2025-02-07 08:40,Yes,Yes,Yes,9,SCM Pro,Domain Validation,File Validation
+SURV-7410,2025-06-05 17:44,No,,,,Xolphin,Revocation,Key Compromise
+SURV-7416,2024-08-08 11:04,Yes,No,Yes,8,WHMCS - Retail,API Integration,SCEP
+SURV-7422,2025-02-21 00:28,No,,,,WHMCS - Retail,API Integration,REST API
+SURV-7428,2026-03-07 06:17,Yes,Yes,Yes,10,WHMCS - Retail,Domain Validation,Email Validation
+SURV-7434,2024-11-21 08:19,Yes,No,Yes,6,Codeguard,Certificate Issuance,OV Certificate
+SURV-7440,2025-07-26 06:19,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-7446,2025-07-25 02:36,No,,,,WHMCS - Partner,Installation,IIS
+SURV-7452,2025-08-01 12:05,No,,,,WHMCS - Partner,Domain Validation,File Validation
+SURV-7458,2026-05-16 14:07,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-7464,2024-11-12 00:08,No,,,,SCM Pro,Revocation,Key Compromise
+SURV-7470,2025-12-30 20:59,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-7476,2025-12-04 15:59,No,,,,CaaS,Renewal,Auto-Renewal
+SURV-7482,2025-06-28 13:20,No,,,,WHMCS - Partner,Portal Access,Login
+SURV-7488,2026-06-28 04:53,Yes,Yes,Yes,10,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-7494,2025-02-28 07:05,Yes,Yes,Yes,9,Codeguard,Revocation,Cessation
+SURV-7500,2026-03-26 08:26,No,,,,Xolphin,Billing,Invoice
+SURV-7506,2025-06-12 14:05,Yes,Yes,No,10,SCM Pro,Portal Access,MFA
+SURV-7512,2025-03-19 17:42,No,,,,SCM Pro,Billing,Plan Change
+SURV-7518,2026-06-23 11:42,Yes,Yes,Yes,10,SCM Pro,Billing,Plan Change
+SURV-7524,2026-03-29 06:22,Yes,No,Yes,8,WHMCS - Partner,API Integration,ACME
+SURV-7530,2024-11-14 10:07,No,,,,WHMCS - Partner,Installation,Apache
+SURV-7536,2024-07-14 04:37,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-7542,2025-03-04 22:29,No,,,,WHMCS - Partner,Billing,Refund
+SURV-7548,2024-07-14 07:00,Yes,No,Yes,8,WHMCS - Partner,Installation,Nginx
+SURV-7554,2025-10-06 11:31,No,,,,WHMCS - Retail,Portal Access,Login
+SURV-7560,2025-08-23 03:16,Yes,No,Yes,10,SPP Partner Platform,API Integration,REST API
+SURV-7566,2026-04-21 16:36,No,,,,WHMCS - Partner,Installation,IIS
+SURV-7572,2025-12-08 11:11,Yes,No,Yes,7,WHMCS - Retail,Revocation,Cessation
+SURV-7578,2026-01-16 06:22,No,,,,SPP Partner Platform,Renewal,Manual Renewal
+SURV-7584,2026-04-06 09:46,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-7590,2024-10-14 16:29,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-7596,2025-10-15 07:46,No,,,,SPP Partner Platform,Billing,Invoice
+SURV-7602,2025-07-19 00:34,Yes,No,Yes,0,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-7608,2026-01-05 21:56,No,,,,WHMCS - Retail,Portal Access,Permissions
+SURV-7614,2024-08-20 16:48,No,,,,CaaS,Installation,Nginx
+SURV-7620,2024-10-14 12:20,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-7626,2024-12-23 13:10,Yes,No,Yes,10,WHMCS - Partner,Revocation,Key Compromise
+SURV-7632,2025-07-16 09:27,Yes,Yes,Yes,9,Codeguard,Installation,Apache
+SURV-7638,2025-01-03 05:06,Yes,No,Yes,10,CaaS,Revocation,Key Compromise
+SURV-7644,2025-07-02 07:26,No,,,,CaaS,API Integration,ACME
+SURV-7650,2026-03-20 07:35,No,,,,CaaS,Installation,Nginx
+SURV-7656,2024-09-15 13:54,Yes,Yes,Yes,10,WHMCS - Retail,Billing,Plan Change
+SURV-7662,2025-04-18 12:06,No,,,,CaaS,Installation,Nginx
+SURV-7668,2024-12-19 00:01,No,,,,Xolphin,API Integration,SCEP
+SURV-7674,2025-10-18 02:48,Yes,No,Yes,10,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-7680,2025-03-13 13:48,No,,,,WHMCS - Partner,Portal Access,Login
+SURV-7686,2025-10-11 15:51,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-7692,2025-07-16 13:50,No,,,,Codeguard,Certificate Issuance,DV Certificate
+SURV-7698,2026-06-20 19:36,No,,,,SPP Partner Platform,Domain Validation,Email Validation
+SURV-7704,2025-02-12 21:10,Yes,Yes,Yes,0,WHMCS - Retail,Portal Access,Login
+SURV-7710,2024-09-26 12:53,Yes,Yes,No,9,SPP Partner Platform,Revocation,Superseded
+SURV-7716,2025-05-28 18:22,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-7722,2024-10-15 05:36,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-7728,2024-07-13 08:41,Yes,No,No,10,SPP Partner Platform,Portal Access,Permissions
+SURV-7734,2025-09-19 01:45,Yes,Yes,Yes,10,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-7740,2024-07-29 05:39,No,,,,Xolphin,Installation,Apache
+SURV-7746,2025-12-25 07:13,Yes,Yes,Yes,9,WHMCS - Retail,Portal Access,Login
+SURV-7752,2026-04-25 03:37,No,,,,SPP Partner Platform,Revocation,Superseded
+SURV-7758,2025-08-06 13:14,Yes,Yes,Yes,7,CaaS,Certificate Issuance,EV Certificate
+SURV-7764,2025-09-25 08:03,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-7770,2025-04-25 20:35,Yes,No,No,7,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-7776,2025-12-08 12:35,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-7782,2025-03-12 01:49,Yes,Yes,Yes,2,SCM Pro,Portal Access,MFA
+SURV-7788,2026-02-02 17:07,Yes,Yes,Yes,7,Codeguard,Certificate Issuance,EV Certificate
+SURV-7794,2026-01-22 11:14,Yes,No,Yes,9,WHMCS - Retail,Installation,Apache
+SURV-7800,2026-03-29 05:29,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-7806,2026-02-24 02:23,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-7812,2026-04-26 08:26,No,,,,CaaS,API Integration,ACME
+SURV-7818,2026-03-12 05:54,No,,,,Codeguard,Revocation,Key Compromise
+SURV-7824,2025-12-07 12:48,Yes,Yes,Yes,8,CaaS,Billing,Invoice
+SURV-7830,2026-06-13 05:47,No,,,,SPP Partner Platform,Portal Access,MFA
+SURV-7836,2025-05-18 02:54,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-7842,2025-05-09 03:30,Yes,Yes,Yes,9,WHMCS - Partner,Revocation,Cessation
+SURV-7848,2025-07-21 07:03,No,,,,CaaS,API Integration,REST API
+SURV-7854,2026-02-14 16:09,No,,,,SCM Pro,API Integration,ACME
+SURV-7860,2025-07-29 00:00,No,,,,WHMCS - Partner,Portal Access,Login
+SURV-7866,2025-07-14 17:14,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-7872,2025-12-03 23:12,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-7878,2025-05-19 07:54,No,,,,WHMCS - Retail,Installation,Apache
+SURV-7884,2026-01-27 01:24,Yes,Yes,Yes,2,WHMCS - Retail,Installation,Apache
+SURV-7890,2024-10-14 05:07,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-7896,2026-05-16 20:12,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-7902,2024-12-06 06:48,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-7908,2025-11-07 18:53,No,,,,SPP Partner Platform,Domain Validation,File Validation
+SURV-7914,2025-03-27 15:05,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-7920,2024-11-05 01:00,No,,,,Codeguard,Renewal,Expired Cert
+SURV-7926,2025-08-18 07:18,Yes,No,Yes,7,WHMCS - Partner,Portal Access,Permissions
+SURV-7932,2025-07-15 21:14,Yes,Yes,Yes,9,SCM Pro,Renewal,Expired Cert
+SURV-7938,2025-04-05 21:33,Yes,Yes,Yes,9,SPP Partner Platform,Installation,IIS
+SURV-7944,2024-08-15 08:57,No,,,,WHMCS - Partner,Renewal,Manual Renewal
+SURV-7950,2024-11-01 04:11,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-7956,2026-01-01 20:05,Yes,Yes,Yes,9,Xolphin,Installation,Nginx
+SURV-7962,2025-06-06 12:40,Yes,No,Yes,9,WHMCS - Retail,API Integration,SCEP
+SURV-7968,2024-12-03 12:53,Yes,No,Yes,7,Xolphin,Certificate Issuance,EV Certificate
+SURV-7974,2025-10-28 11:07,Yes,Yes,Yes,7,Codeguard,Billing,Refund
+SURV-7980,2024-10-01 12:09,No,,,,WHMCS - Retail,API Integration,REST API
+SURV-7986,2025-10-24 07:34,No,,,,Codeguard,Billing,Plan Change
+SURV-7992,2024-11-08 22:08,No,,,,Codeguard,Installation,Apache
+SURV-7998,2026-02-03 10:05,No,,,,CaaS,Billing,Plan Change
+SURV-8004,2025-10-28 19:30,No,,,,WHMCS - Retail,API Integration,REST API
+SURV-8010,2025-12-12 03:50,Yes,No,Yes,9,WHMCS - Retail,Billing,Refund
+SURV-8016,2024-11-17 12:33,No,,,,CaaS,Domain Validation,File Validation
+SURV-8022,2024-08-02 01:25,Yes,No,Yes,0,WHMCS - Retail,API Integration,SCEP
+SURV-8028,2026-04-03 02:38,Yes,Yes,Yes,10,WHMCS - Partner,Portal Access,Login
+SURV-8034,2025-10-23 11:15,Yes,Yes,Yes,9,SPP Partner Platform,Installation,Load Balancer
+SURV-8040,2026-01-04 01:57,Yes,Yes,Yes,9,WHMCS - Partner,Revocation,Cessation
+SURV-8046,2026-06-21 03:59,Yes,Yes,Yes,10,WHMCS - Partner,API Integration,REST API
+SURV-8052,2024-11-09 16:45,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-8058,2024-09-07 17:41,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-8064,2024-12-23 21:19,No,,,,SPP Partner Platform,Installation,Load Balancer
+SURV-8070,2026-05-18 19:11,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-8076,2026-04-29 01:42,No,,,,SCM Pro,Installation,Load Balancer
+SURV-8082,2025-03-30 02:21,No,,,,CaaS,Revocation,Superseded
+SURV-8088,2025-03-31 01:20,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-8094,2026-03-20 07:02,No,,,,Codeguard,Certificate Issuance,EV Certificate
+SURV-8100,2024-07-17 04:46,No,,,,WHMCS - Partner,Installation,Apache
+SURV-8106,2026-03-03 04:40,No,,,,Xolphin,Domain Validation,File Validation
+SURV-8112,2024-12-10 05:05,Yes,Yes,No,9,SCM Pro,Portal Access,Permissions
+SURV-8118,2024-10-09 13:50,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-8124,2026-02-19 15:04,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-8130,2025-06-23 21:49,No,,,,SCM Pro,Billing,Plan Change
+SURV-8136,2025-09-21 13:22,No,,,,WHMCS - Partner,Billing,Refund
+SURV-8142,2026-05-13 08:17,Yes,Yes,Yes,9,SCM Pro,Domain Validation,Email Validation
+SURV-8148,2025-08-23 20:03,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-8154,2026-02-24 11:50,Yes,No,Yes,10,WHMCS - Partner,Billing,Refund
+SURV-8160,2025-07-11 23:59,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-8166,2025-12-11 05:11,Yes,Yes,Yes,9,WHMCS - Partner,API Integration,ACME
+SURV-8172,2026-04-28 15:17,No,,,,Xolphin,Certificate Issuance,DV Certificate
+SURV-8178,2025-10-03 22:23,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-8184,2025-11-21 16:48,No,,,,SCM Pro,Certificate Issuance,OV Certificate
+SURV-8190,2025-07-09 11:33,Yes,Yes,Yes,10,WHMCS - Retail,Billing,Refund
+SURV-8196,2025-01-05 11:19,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-8202,2024-09-06 13:26,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-8208,2025-09-19 16:14,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-8214,2025-10-23 12:02,Yes,Yes,Yes,7,SCM Pro,Domain Validation,File Validation
+SURV-8220,2026-04-08 11:03,No,,,,SPP Partner Platform,Domain Validation,DNS Validation
+SURV-8226,2026-02-12 01:13,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-8232,2025-01-17 06:47,Yes,No,Yes,10,Xolphin,Certificate Issuance,OV Certificate
+SURV-8238,2024-12-21 21:53,Yes,Yes,Yes,7,Codeguard,Domain Validation,DNS Validation
+SURV-8244,2025-07-17 05:58,Yes,Yes,Yes,8,WHMCS - Retail,API Integration,REST API
+SURV-8250,2025-09-16 14:43,No,,,,Xolphin,Certificate Issuance,OV Certificate
+SURV-8256,2025-07-17 02:43,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-8262,2025-10-26 17:17,No,,,,SCM Pro,Revocation,Superseded
+SURV-8268,2025-12-08 23:48,Yes,Yes,No,10,CaaS,Installation,Apache
+SURV-8274,2024-09-24 13:19,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-8280,2026-03-06 17:20,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-8286,2025-05-31 10:35,No,,,,Codeguard,Domain Validation,Email Validation
+SURV-8292,2026-06-13 21:39,No,,,,WHMCS - Partner,Renewal,Auto-Renewal
+SURV-8298,2026-01-07 13:11,No,,,,WHMCS - Partner,Portal Access,Login
+SURV-8304,2025-08-12 23:28,No,,,,WHMCS - Partner,Certificate Issuance,EV Certificate
+SURV-8310,2026-02-06 05:02,Yes,Yes,Yes,4,WHMCS - Retail,Billing,Refund
+SURV-8316,2024-09-01 05:39,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-8322,2024-08-27 19:49,No,,,,CaaS,Billing,Invoice
+SURV-8328,2025-11-12 13:57,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-8334,2024-09-26 17:14,No,,,,WHMCS - Partner,Installation,Nginx
+SURV-8340,2025-08-02 03:45,Yes,Yes,No,7,WHMCS - Partner,API Integration,REST API
+SURV-8346,2026-05-13 08:35,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-8352,2026-03-10 13:24,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-8358,2024-12-26 06:08,Yes,Yes,Yes,9,WHMCS - Retail,API Integration,ACME
+SURV-8364,2024-08-10 22:08,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-8370,2025-08-06 03:30,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-8376,2024-08-02 12:52,Yes,Yes,Yes,10,SPP Partner Platform,Portal Access,Login
+SURV-8382,2024-10-05 04:36,Yes,No,Yes,9,SCM Pro,Renewal,Auto-Renewal
+SURV-8388,2025-11-18 02:25,No,,,,WHMCS - Retail,Renewal,Manual Renewal
+SURV-8394,2026-04-10 09:08,No,,,,SPP Partner Platform,Certificate Issuance,DV Certificate
+SURV-8400,2025-06-28 03:42,No,,,,SPP Partner Platform,Domain Validation,DNS Validation
+SURV-8406,2025-09-11 13:06,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-8412,2025-07-03 21:38,No,,,,SPP Partner Platform,API Integration,REST API
+SURV-8418,2026-02-05 11:10,No,,,,WHMCS - Retail,Domain Validation,Email Validation
+SURV-8424,2025-09-30 11:32,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-8430,2025-07-10 04:47,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-8436,2026-01-30 04:03,No,,,,WHMCS - Retail,Billing,Plan Change
+SURV-8442,2025-05-19 04:17,No,,,,SCM Pro,API Integration,SCEP
+SURV-8448,2024-09-10 08:44,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-8454,2026-05-26 03:31,No,,,,WHMCS - Retail,Installation,Nginx
+SURV-8460,2025-08-24 02:35,No,,,,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-8466,2026-02-18 17:23,No,,,,SCM Pro,Certificate Issuance,EV Certificate
+SURV-8472,2025-10-15 19:46,Yes,Yes,Yes,7,Xolphin,API Integration,SCEP
+SURV-8478,2026-04-03 20:38,No,,,,CaaS,Revocation,Key Compromise
+SURV-8484,2026-06-12 22:21,No,,,,WHMCS - Partner,API Integration,ACME
+SURV-8490,2026-06-30 07:23,Yes,Yes,No,8,SCM Pro,Domain Validation,DNS Validation
+SURV-8496,2024-09-01 20:22,No,,,,WHMCS - Retail,Billing,Invoice
+SURV-8502,2025-11-04 07:39,Yes,Yes,Yes,9,WHMCS - Partner,Certificate Issuance,OV Certificate
+SURV-8508,2024-10-30 10:17,No,,,,WHMCS - Retail,Revocation,Cessation
+SURV-8514,2024-08-31 15:56,Yes,No,No,10,SCM Pro,Domain Validation,Email Validation
+SURV-8520,2025-11-27 11:02,No,,,,WHMCS - Retail,Installation,IIS
+SURV-8526,2025-05-29 07:57,No,,,,SPP Partner Platform,Revocation,Key Compromise
+SURV-8532,2026-05-05 00:43,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-8538,2025-06-19 09:47,Yes,Yes,Yes,8,SPP Partner Platform,Billing,Plan Change
+SURV-8544,2024-10-05 04:08,No,,,,WHMCS - Retail,Portal Access,MFA
+SURV-8550,2024-07-23 00:21,No,,,,SCM Pro,Portal Access,Permissions
+SURV-8556,2025-12-14 23:42,No,,,,SCM Pro,Billing,Plan Change
+SURV-8562,2024-08-22 01:17,Yes,Yes,Yes,9,SCM Pro,Installation,IIS
+SURV-8568,2025-06-13 08:00,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-8574,2026-05-26 04:46,Yes,Yes,Yes,9,WHMCS - Retail,Installation,Apache
+SURV-8580,2026-01-10 19:55,No,,,,SPP Partner Platform,Certificate Issuance,EV Certificate
+SURV-8586,2024-08-21 02:37,Yes,Yes,Yes,3,CaaS,Renewal,Auto-Renewal
+SURV-8592,2025-03-21 00:26,No,,,,CaaS,Installation,Load Balancer
+SURV-8598,2024-12-24 12:28,Yes,Yes,Yes,9,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-8604,2025-04-22 01:05,No,,,,Codeguard,Installation,Load Balancer
+SURV-8610,2025-04-02 03:37,No,,,,Codeguard,Certificate Issuance,DV Certificate
+SURV-8616,2026-04-19 22:00,No,,,,SCM Pro,Domain Validation,Email Validation
+SURV-8622,2025-06-23 17:20,Yes,Yes,Yes,1,WHMCS - Retail,Installation,Load Balancer
+SURV-8628,2026-06-10 16:00,No,,,,WHMCS - Partner,Renewal,Expired Cert
+SURV-8634,2024-10-10 15:23,Yes,Yes,Yes,9,Xolphin,Portal Access,Permissions
+SURV-8640,2024-09-02 13:51,No,,,,SPP Partner Platform,API Integration,REST API
+SURV-8646,2025-05-10 21:12,No,,,,SCM Pro,Installation,IIS
+SURV-8652,2025-11-28 07:48,Yes,Yes,Yes,7,WHMCS - Retail,API Integration,SCEP
+SURV-8658,2026-06-27 15:20,Yes,Yes,Yes,6,WHMCS - Retail,Portal Access,MFA
+SURV-8664,2025-06-16 01:40,No,,,,CaaS,Renewal,Auto-Renewal
+SURV-8670,2025-09-09 01:14,No,,,,Codeguard,Certificate Issuance,EV Certificate
+SURV-8676,2026-04-18 08:22,No,,,,WHMCS - Retail,Installation,Apache
+SURV-8682,2025-12-30 19:48,Yes,Yes,Yes,8,WHMCS - Retail,Billing,Plan Change
+SURV-8688,2025-11-05 18:36,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-8694,2026-03-22 21:08,Yes,No,Yes,10,SPP Partner Platform,API Integration,SCEP
+SURV-8700,2025-03-06 07:07,Yes,Yes,Yes,9,Xolphin,Installation,Nginx
+SURV-8706,2025-05-31 11:02,Yes,Yes,No,9,SCM Pro,Certificate Issuance,OV Certificate
+SURV-8712,2025-07-10 06:12,Yes,Yes,Yes,7,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-8718,2026-01-23 02:38,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-8724,2025-07-10 11:59,Yes,Yes,Yes,5,WHMCS - Retail,Installation,Apache
+SURV-8730,2026-01-12 20:38,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-8736,2025-06-13 16:27,No,,,,WHMCS - Partner,Billing,Refund
+SURV-8742,2025-01-08 07:20,No,,,,WHMCS - Retail,Domain Validation,File Validation
+SURV-8748,2025-03-02 06:21,No,,,,Xolphin,API Integration,ACME
+SURV-8754,2025-11-26 04:44,Yes,No,Yes,10,SPP Partner Platform,Billing,Refund
+SURV-8760,2025-09-11 09:34,Yes,Yes,Yes,5,WHMCS - Partner,Renewal,Manual Renewal
+SURV-8766,2026-06-18 17:47,Yes,Yes,Yes,8,SCM Pro,Certificate Issuance,DV Certificate
+SURV-8772,2025-10-13 16:53,No,,,,WHMCS - Retail,Certificate Issuance,EV Certificate
+SURV-8778,2026-06-10 23:01,No,,,,Xolphin,Portal Access,Login
+SURV-8784,2025-02-13 09:19,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-8790,2025-06-15 13:23,No,,,,WHMCS - Retail,Certificate Issuance,DV Certificate
+SURV-8796,2024-11-29 00:07,No,,,,SCM Pro,Certificate Issuance,DV Certificate
+SURV-8802,2024-12-23 23:28,No,,,,SCM Pro,Domain Validation,File Validation
+SURV-8808,2024-07-15 15:14,No,,,,WHMCS - Partner,Certificate Issuance,DV Certificate
+SURV-8814,2025-11-20 11:34,No,,,,Xolphin,Installation,Nginx
+SURV-8820,2026-06-20 01:40,No,,,,WHMCS - Partner,Portal Access,Permissions
+SURV-8826,2025-06-28 21:09,No,,,,WHMCS - Retail,Renewal,Expired Cert
+SURV-8832,2025-04-07 22:45,No,,,,WHMCS - Retail,Domain Validation,DNS Validation
+SURV-8838,2024-11-08 12:25,Yes,No,Yes,9,WHMCS - Partner,Portal Access,MFA
+SURV-8844,2026-02-07 02:21,No,,,,SPP Partner Platform,Certificate Issuance,OV Certificate
+SURV-8850,2026-02-13 04:51,No,,,,SCM Pro,Renewal,Manual Renewal
+SURV-8856,2025-04-09 04:14,Yes,Yes,Yes,10,WHMCS - Partner,Billing,Plan Change
+SURV-8862,2025-11-17 18:39,Yes,No,Yes,9,WHMCS - Retail,Domain Validation,File Validation
+SURV-8868,2025-12-15 02:59,No,,,,CaaS,Certificate Issuance,EV Certificate
+SURV-8874,2025-07-02 07:16,No,,,,SCM Pro,Portal Access,Login
+SURV-8880,2026-02-25 00:34,No,,,,WHMCS - Retail,Certificate Issuance,OV Certificate
+SURV-8886,2024-11-16 11:31,No,,,,WHMCS - Retail,API Integration,ACME
+SURV-8892,2024-12-25 10:57,Yes,Yes,Yes,10,Codeguard,Certificate Issuance,OV Certificate
+SURV-8898,2026-03-28 19:40,No,,,,Codeguard,Domain Validation,DNS Validation
+SURV-8904,2025-10-17 08:41,No,,,,WHMCS - Retail,Revocation,Superseded
+SURV-8910,2024-10-03 19:34,Yes,Yes,No,7,WHMCS - Retail,Revocation,Key Compromise
+SURV-8916,2026-06-20 21:45,No,,,,SCM Pro,Renewal,Auto-Renewal
+SURV-8922,2026-01-08 07:27,Yes,Yes,Yes,9,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-8928,2025-09-12 21:55,Yes,Yes,Yes,9,CaaS,API Integration,ACME
+SURV-8934,2026-03-03 07:06,No,,,,WHMCS - Retail,Renewal,Auto-Renewal
+SURV-8940,2025-06-14 06:46,Yes,Yes,No,9,WHMCS - Retail,Renewal,Manual Renewal
+SURV-8946,2026-03-20 22:59,Yes,Yes,Yes,9,WHMCS - Partner,Billing,Plan Change
+SURV-8952,2025-11-28 19:22,Yes,Yes,Yes,10,CaaS,Portal Access,Login
+SURV-8958,2025-09-11 11:48,Yes,Yes,Yes,9,WHMCS - Partner,Installation,Apache
+SURV-8964,2026-03-25 20:35,No,,,,SPP Partner Platform,Portal Access,Permissions
+SURV-8970,2026-06-07 16:44,Yes,Yes,Yes,5,CaaS,Domain Validation,Email Validation
+SURV-8976,2025-08-25 07:25,Yes,Yes,No,9,SPP Partner Platform,Domain Validation,DNS Validation
+SURV-8982,2025-06-09 17:03,No,,,,WHMCS - Retail,API Integration,SCEP
+SURV-8988,2025-04-22 05:48,No,,,,SPP Partner Platform,Portal Access,MFA
+SURV-8994,2025-11-12 21:43,Yes,Yes,Yes,10,WHMCS - Partner,Certificate Issuance,OV Certificate

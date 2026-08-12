@@ -1,16 +1,15 @@
 'use strict';
 /* ============================================================================
-   app.js — Support KPI board controller.
+   app.js — Support KPI board controller (v2).
 
-   Loads raw Cases / Surveys / Calls / Chats exports (CSV or XLSX), computes
-   all metrics with the kpi.js engine at the selected grain, and renders one
-   interactive tile per metric: switchable chart type (bar/line/area/donut),
-   hover values, target status, and a per-metric deck-ready PNG export.
-   Channels with no data show an "upload export" empty state.
+   Loads Cases / Surveys / Calls / Chats exports (CSV or XLSX), computes all
+   metrics with kpi.js at the selected grain + drill filters, and renders one
+   interactive tile per metric: switchable chart type, hover values, target
+   status, and per-metric PNG export. Shows column-mapping feedback on upload
+   and channel coverage chips for what is loaded.
 ============================================================================ */
 const KPI = window.KPI, KC = window.KPICharts;
 
-/* channel → upload metadata (source names match the requirements sheet) */
 const CH = {
   calls:  { label:'Calls',  source:'Zoom',        upload:'Zoom Calls export' },
   chats:  { label:'Chats',  source:'Zoom',        upload:'Zoom Chats export' },
@@ -19,7 +18,6 @@ const CH = {
 };
 const GROUP_ORDER = ['calls','chats','cases','survey'];
 
-/* one-line definitions for the catalog (mapped from Reporting_Requirements.xlsx) */
 const DEF = {
   calls_offered:'Calls received (entered the queue).', calls_handled:'Calls answered by agents.',
   calls_abandoned:'Calls abandoned in the queue.', calls_transferred:'Warm + direct transfers.',
@@ -39,7 +37,7 @@ const DEF = {
   survey_ces:'% who found it easy to resolve their issue.', survey_csat:'Positive surveys ÷ total.',
   survey_nps:'(Promoters − Detractors) ÷ responses.',
 };
-/* metric-appropriate default chart type */
+
 function defaultType(kpi){
   if(kpi.format==='nps') return 'donut';
   if(kpi.format==='pct') return 'line';
@@ -49,25 +47,20 @@ function defaultType(kpi){
 
 const S = {
   rows:{ calls:[], chats:[], cases:[], survey:[] },
-  grain:'monthly', segVal:'__ALL__',
-  types:{},                 // kpi.id → chart type
-  views:{},                 // kpi.id → computed view (full trend, from computeKpi)
-  win:{},                   // channel → {s,e} slice of the trend to display
-  segments:[],
+  grain:'monthly',
+  filters:{ platformType:'__ALL__', issueType:'__ALL__', issueSubType:'__ALL__' },
+  types:{},
+  views:{},
+  win:{},
+  options:{ platformType:[], issueType:[], issueSubType:[] },
+  mappings:{},
+  search:'',
 };
-/* how many recent periods to show per grain */
 const WINDOW = { daily:30, weekly:16, monthly:12, quarterly:8, annual:5 };
-/* replicate kpi.js grain bucketing so we can window the trend consistently */
-function grainKey(grain, d){
-  const y=d.getFullYear();
-  if(grain==='daily')   return d.toISOString().slice(0,10);
-  if(grain==='weekly'){ const dt=new Date(d); const day=(dt.getDay()+6)%7; dt.setDate(dt.getDate()-day); return dt.toISOString().slice(0,10); }
-  if(grain==='monthly') return y+'-'+String(d.getMonth()+1).padStart(2,'0');
-  if(grain==='quarterly') return y+'-Q'+(Math.floor(d.getMonth()/3)+1);
-  if(grain==='annual')  return String(y);
-  return y+'-'+String(d.getMonth()+1).padStart(2,'0');
-}
 KPI.KPIS.forEach(k=>{ S.types[k.id]=defaultType(k); });
+
+/* Board shows 31 tiles; return rate is nested under Reopened. */
+const BOARD_IDS = KPI.KPIS.filter(k => k.id !== 'cases_return_rate').map(k => k.id);
 
 /* ---------- data loading ---------- */
 function parseTabular(file){
@@ -79,55 +72,96 @@ function parseTabular(file){
 }
 function ingest(channel, rawRows){
   const clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
-  if(!clean.length){ return 0; }
+  if(!clean.length){ return { n:0, mapping:null }; }
   const map=KPI.guessMapping(channel, Object.keys(clean[0]));
   S.rows[channel]=KPI.normalizeRows(channel, clean, map);
-  return S.rows[channel].length;
+  S.mappings[channel]=KPI.describeMapping(channel, map);
+  return { n:S.rows[channel].length, mapping:S.mappings[channel] };
 }
 async function loadFile(channel, file){
   try{
-    const n=ingest(channel, await parseTabular(file));
-    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded.`);
-    recompute();
+    setBusy(true);
+    const {n, mapping}=ingest(channel, await parseTabular(file));
+    const miss = mapping && !mapping.requiredOk ? ` · missing required: ${mapping.missingRequired.join(', ')}` : '';
+    const opt = mapping ? ` · ${mapping.optionalMapped}/${mapping.optionalTotal} optional fields mapped` : '';
+    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}.`, !!(mapping && !mapping.requiredOk));
+    showMappingPanel();
+    await recomputeAsync();
   }catch(e){ setStatus(`Could not read ${CH[channel].label} file: ${e.message}`, true); }
+  finally{ setBusy(false); }
 }
 function loadSample(){
   if(typeof SAMPLE==='undefined'){ setStatus('No sample data bundled.', true); return; }
-  const cr=Papa.parse(SAMPLE.cases,{header:true,skipEmptyLines:true}).data;
-  const sr=Papa.parse(SAMPLE.surveys,{header:true,skipEmptyLines:true}).data;
-  ingest('cases', cr); ingest('survey', sr);
-  S.rows.calls=[]; S.rows.chats=[];   // no Zoom sample — those tiles stay empty
-  setStatus(`Sample loaded: ${S.rows.cases.length.toLocaleString()} cases, ${S.rows.survey.length.toLocaleString()} surveys. Upload Zoom exports for Calls & Chats.`);
+  setBusy(true);
+  try{
+    const cr=Papa.parse(SAMPLE.cases,{header:true,skipEmptyLines:true}).data;
+    const sr=Papa.parse(SAMPLE.surveys,{header:true,skipEmptyLines:true}).data;
+    ingest('cases', cr); ingest('survey', sr);
+    S.rows.calls=[]; S.rows.chats=[];
+    delete S.mappings.calls; delete S.mappings.chats;
+    setStatus(`Sample loaded: ${S.rows.cases.length.toLocaleString()} cases, ${S.rows.survey.length.toLocaleString()} surveys. Upload Zoom exports for Calls & Chats.`);
+    showMappingPanel();
+    recomputeAsync().finally(()=>setBusy(false));
+  }catch(e){ setBusy(false); setStatus('Sample load failed: '+e.message, true); }
+}
+function clearData(){
+  S.rows={ calls:[], chats:[], cases:[], survey:[] };
+  S.mappings={}; S.views={}; S.win={};
+  S.filters={ platformType:'__ALL__', issueType:'__ALL__', issueSubType:'__ALL__' };
+  S.search='';
+  const search=document.getElementById('metric-search'); if(search) search.value='';
+  hideMappingPanel();
+  setStatus('Cleared loaded data.');
   recompute();
 }
 
-/* ---------- compute ---------- */
-function segRows(channel){ const rows=S.rows[channel]; return S.segVal==='__ALL__'?rows:rows.filter(r=>r.platformType===S.segVal); }
+/* ---------- filters & compute ---------- */
+function rowMatches(r){
+  const f=S.filters;
+  if(f.platformType!=='__ALL__' && r.platformType!==f.platformType) return false;
+  if(f.issueType!=='__ALL__' && r.issueType!==f.issueType) return false;
+  if(f.issueSubType!=='__ALL__' && r.issueSubType!==f.issueSubType) return false;
+  return true;
+}
+function segRows(channel){ return S.rows[channel].filter(rowMatches); }
 function npsBands(rows){
   const scored=rows.filter(r=>r.responded===true && r.nps!=null);
   return { promoters:scored.filter(r=>r.nps>=9).length, passives:scored.filter(r=>r.nps>=7&&r.nps<=8).length,
     detractors:scored.filter(r=>r.nps<=6).length, responses:scored.length };
 }
+function buildOptions(){
+  const dims=['platformType','issueType','issueSubType'];
+  const counts={ platformType:{}, issueType:{}, issueSubType:{} };
+  Object.values(S.rows).forEach(list=>list.forEach(r=>{
+    dims.forEach(d=>{ const v=r[d]||'(unspecified)'; counts[d][v]=(counts[d][v]||0)+1; });
+  }));
+  dims.forEach(d=>{
+    S.options[d]=Object.entries(counts[d]).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+    if(S.filters[d]!=='__ALL__' && !S.options[d].includes(S.filters[d])) S.filters[d]='__ALL__';
+  });
+}
 function recompute(){
-  buildSegments();
+  buildOptions();
   S.views={}; S.win={};
   KPI.KPIS.forEach(kpi=>{ S.views[kpi.id]=KPI.computeKpi(kpi, segRows(kpi.channel), S.grain); });
   GROUP_ORDER.forEach(ch=>{ S.win[ch]=windowFor(ch); });
-  renderBoard(); renderControls();
+  renderChannelBar(); renderControls(); renderSummary(); renderBoard();
 }
-/* window a channel's trend: drop a partial trailing period, keep the last N.
-   The returned {s,e} indices align with computeKpi's sorted-key trend arrays. */
+function recomputeAsync(){
+  return new Promise(resolve=>{
+    requestAnimationFrame(()=>{ recompute(); resolve(); });
+  });
+}
 function windowFor(channel){
   const cnt={};
-  segRows(channel).forEach(r=>{ if(r.time){ const k=grainKey(S.grain,r.time); cnt[k]=(cnt[k]||0)+1; } });
+  segRows(channel).forEach(r=>{ if(r.time){ const k=KPI.grainKey(S.grain,r.time); cnt[k]=(cnt[k]||0)+1; } });
   const keys=Object.keys(cnt).sort();
   if(!keys.length) return {s:0,e:0};
   let e=keys.length;
-  if(e>=2 && cnt[keys[e-1]] < 0.4*cnt[keys[e-2]]) e-=1;   // drop partial trailing period
+  if(e>=2 && cnt[keys[e-1]] < 0.4*cnt[keys[e-2]]) e-=1;
   const N=WINDOW[S.grain]||12;
   return { s:Math.max(0,e-N), e };
 }
-/* windowed view: trend sliced to the display window, headline = latest period */
 function viewFor(kpi){
   const v=S.views[kpi.id];
   if(!v || !v.trend) return v;
@@ -135,11 +169,6 @@ function viewFor(kpi){
   const labels=v.trend.labels.slice(w.s,w.e), values=v.trend.values.slice(w.s,w.e);
   let headline=null; for(let i=values.length-1;i>=0;i--){ if(values[i]!=null){ headline=values[i]; break; } }
   return { id:v.id, headline, grain:v.trend.grain, breakdowns:v.breakdowns, trend:{grain:v.trend.grain, labels, values} };
-}
-function buildSegments(){
-  const counts={};
-  Object.values(S.rows).forEach(list=>list.forEach(r=>{ const v=r.platformType||'(unspecified)'; counts[v]=(counts[v]||0)+1; }));
-  S.segments=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
 }
 function hasData(channel){ return S.rows[channel].length>0; }
 
@@ -159,12 +188,22 @@ function statusOf(kpi, view){
   return meets?{cls:'good',txt:'On target'}:near?{cls:'watch',txt:'Watch'}:{cls:'below',txt:'Below target'};
 }
 function donutOpts(kpi, view){
-  if(kpi.format==='int'){ const dim=S.segVal==='__ALL__'?'platformType':'issueType';
-    return { comp: view.breakdowns ? view.breakdowns[dim] : null }; }
+  if(kpi.format==='int'){
+    const dim = S.filters.platformType==='__ALL__' ? 'platformType'
+      : S.filters.issueType==='__ALL__' ? 'issueType' : 'issueSubType';
+    return { comp: view.breakdowns ? view.breakdowns[dim] : null };
+  }
   if(kpi.format==='nps') return { bands: npsBands(segRows('survey')) };
   return {};
 }
 function period(view){ const l=view.trend?view.trend.labels:[]; return l.length?`${l[0]} – ${l[l.length-1]}`:'—'; }
+function filterLabel(){
+  const parts=[];
+  if(S.filters.platformType!=='__ALL__') parts.push(S.filters.platformType);
+  if(S.filters.issueType!=='__ALL__') parts.push(S.filters.issueType);
+  if(S.filters.issueSubType!=='__ALL__') parts.push(S.filters.issueSubType);
+  return parts.length ? parts.join(' · ') : 'All segments';
+}
 
 /* ---------- board ---------- */
 const TYPES=[['bar','Bar'],['line','Line'],['area','Area'],['donut','Donut']];
@@ -175,13 +214,24 @@ const ICON={
  donut:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 8"/></svg>'};
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
+function matchesSearch(kpi){
+  const q=(S.search||'').trim().toLowerCase();
+  if(!q) return true;
+  return (kpi.label+' '+(DEF[kpi.id]||'')+' '+kpi.channel).toLowerCase().includes(q);
+}
+
 function tileHTML(kpi){
   const view=viewFor(kpi), type=S.types[kpi.id];
   const d=delta(kpi,view), st=statusOf(kpi,view);
   const val = view.headline==null ? '—' : KPI.formatValue(kpi, view.headline);
   const types=TYPES.map(([t,l])=>`<button data-t="${t}" class="${type===t?'on':''}" title="${l} chart" aria-label="${l} chart">${ICON[t]}</button>`).join('');
+  let sub='';
+  if(kpi.id==='cases_reopened'){
+    const rr=viewFor(KPI.KPI_BY_ID('cases_return_rate'));
+    if(rr && rr.headline!=null) sub=`<div class="submetric">Return rate <b>${esc(KPI.formatValue(KPI.KPI_BY_ID('cases_return_rate'), rr.headline))}</b></div>`;
+  }
   return `<div class="tile" data-id="${kpi.id}">
-    <div class="thead"><div><div class="tname">${esc(kpi.label)}</div><div class="tdef">${esc(DEF[kpi.id]||kpi.unit||'')}</div></div>
+    <div class="thead"><div><div class="tname">${esc(kpi.label)}</div><div class="tdef">${esc(DEF[kpi.id]||kpi.unit||'')}</div>${sub}</div>
       <div class="tval">${esc(val)}<small class="${d.cls}">${d.txt}</small></div></div>
     <div class="chart">${KC.chartSVG(kpi, view, type, 320, 150, donutOpts(kpi,view))}</div>
     <div class="tfoot"><div class="ctype">${types}</div>
@@ -199,20 +249,38 @@ function emptyTileHTML(kpi){
 function renderBoard(){
   const root=document.getElementById('board'); if(!root) return;
   if(!GROUP_ORDER.some(g=>hasData(g))){
-    root.innerHTML=`<div class="welcome">Load the sample, or upload your Cases, Surveys, Calls &amp; Chats exports to build the board.</div>`;
+    root.innerHTML=`<div class="welcome">
+      <h2>Build your support board</h2>
+      <p>Load the bundled Cases + Surveys sample, or upload your own Zoom / Salesforce / SurveyMonkey exports (.csv, .xlsx).</p>
+      <div class="actions">
+        <button class="btn" id="welcome-sample">Load sample data</button>
+        <label class="btn secondary lbl-upl" style="display:inline-flex;align-items:center;">Upload Cases… <input type="file" id="f-cases-welcome" accept=".csv,.xlsx,.xls"></label>
+      </div>
+    </div>`;
+    const ws=document.getElementById('welcome-sample'); if(ws) ws.onclick=loadSample;
+    const fw=document.getElementById('f-cases-welcome'); if(fw) fw.onchange=e=>{ if(e.target.files[0]) loadFile('cases', e.target.files[0]); };
     return;
   }
   root.innerHTML='';
+  let anyVisible=false;
   GROUP_ORDER.forEach(ch=>{
-    const kpis=KPI.KPIS_BY_CHANNEL(ch).filter(k=>k.id!=='cases_return_rate'); // folded into cases_reopened
+    const kpis=KPI.KPIS_BY_CHANNEL(ch).filter(k=>BOARD_IDS.includes(k.id) && matchesSearch(k));
+    if(!kpis.length) return;
+    anyVisible=true;
     const grid=document.createElement('div'); grid.className='grid';
     grid.innerHTML=kpis.map(k=>hasData(ch)?tileHTML(k):emptyTileHTML(k)).join('');
     const sec=document.createElement('div');
+    const filtered=hasData(ch)?segRows(ch).length:0;
+    const total=S.rows[ch].length;
+    const filtNote = hasData(ch) && filtered!==total ? ` · ${filtered.toLocaleString()} filtered` : '';
     sec.innerHTML=`<div class="sec"><h2>${ch==='survey'?'Voice of Customer':CH[ch].label}</h2>
-      <span class="cnt">${kpis.length} metrics</span><span class="rule"></span>
+      <span class="cnt">${kpis.length} metrics${filtNote}</span><span class="rule"></span>
       <span class="src">${esc(CH[ch].source)}${hasData(ch)?'':' · no data'}</span></div>`;
     sec.appendChild(grid); root.appendChild(sec);
   });
+  if(!anyVisible){
+    root.innerHTML=`<div class="welcome"><h2>No metrics match</h2><p>Try a different search term.</p></div>`;
+  }
 }
 function rerenderTile(tile){
   const kpi=KPI.KPI_BY_ID(tile.dataset.id), view=viewFor(kpi), type=S.types[kpi.id];
@@ -220,20 +288,64 @@ function rerenderTile(tile){
   tile.querySelectorAll('.ctype button').forEach(b=>b.classList.toggle('on', b.dataset.t===type));
 }
 
-/* ---------- controls ---------- */
-function renderControls(){
-  const sel=document.getElementById('seg-select'); if(!sel) return;
-  const cur=S.segVal;
-  sel.innerHTML=`<option value="__ALL__">All platforms</option>`+S.segments.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+/* ---------- chrome ---------- */
+function renderChannelBar(){
+  const el=document.getElementById('channel-bar'); if(!el) return;
+  el.innerHTML=GROUP_ORDER.map(ch=>{
+    const n=S.rows[ch].length;
+    return `<span class="ch-pill ${n?'on':''}"><span>${esc(CH[ch].label)}</span>${n?`<span class="n">${n.toLocaleString()}</span>`:`<span class="off">not loaded</span>`}</span>`;
+  }).join('');
+}
+function renderSummary(){
+  const el=document.getElementById('summary'); if(!el) return;
+  if(!GROUP_ORDER.some(hasData)){ el.hidden=true; el.innerHTML=''; return; }
+  let good=0, watch=0, below=0, tracked=0;
+  BOARD_IDS.forEach(id=>{
+    const kpi=KPI.KPI_BY_ID(id); if(!hasData(kpi.channel) || kpi.target==null) return;
+    const st=statusOf(kpi, viewFor(kpi)); tracked++;
+    if(st.cls==='good') good++; else if(st.cls==='watch') watch++; else if(st.cls==='below') below++;
+  });
+  const loaded=GROUP_ORDER.filter(hasData).length;
+  const rows=GROUP_ORDER.reduce((a,ch)=>a+segRows(ch).length,0);
+  el.hidden=false;
+  el.innerHTML=`
+    <span class="sum-chip muted"><b>${loaded}/4</b> channels · <b>${rows.toLocaleString()}</b> rows in view</span>
+    <span class="sum-chip muted">${esc(filterLabel())} · ${esc(grainLabel())}</span>
+    ${tracked?`<span class="sum-chip good"><span class="dot"></span><b>${good}</b> on target</span>
+    <span class="sum-chip watch"><span class="dot"></span><b>${watch}</b> watch</span>
+    <span class="sum-chip below"><span class="dot"></span><b>${below}</b> below</span>`:''}`;
+}
+function fillSelect(id, values, allLabel, cur){
+  const sel=document.getElementById(id); if(!sel) return;
+  sel.innerHTML=`<option value="__ALL__">${esc(allLabel)}</option>`+values.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
   sel.value=cur;
 }
+function renderControls(){
+  fillSelect('seg-platform', S.options.platformType, 'All platforms', S.filters.platformType);
+  fillSelect('seg-issue', S.options.issueType, 'All issue types', S.filters.issueType);
+  fillSelect('seg-subtype', S.options.issueSubType, 'All sub-types', S.filters.issueSubType);
+}
+function showMappingPanel(){
+  const panel=document.getElementById('map-panel'), grid=document.getElementById('map-grid');
+  if(!panel||!grid) return;
+  const entries=Object.entries(S.mappings);
+  if(!entries.length){ panel.classList.remove('open'); return; }
+  grid.innerHTML=entries.map(([ch,m])=>{
+    const cls=m.requiredOk?'ok':'warn';
+    const miss=m.missingRequired.length?`Missing required: ${m.missingRequired.join(', ')}. `:'';
+    return `<div class="map-card ${cls}"><h4>${esc(CH[ch].label)}</h4>
+      <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total).</p></div>`;
+  }).join('');
+  panel.classList.add('open');
+}
+function hideMappingPanel(){ const panel=document.getElementById('map-panel'); if(panel) panel.classList.remove('open'); }
+
 function pngFor(kpi){
   const view=viewFor(kpi), type=S.types[kpi.id];
-  const segLabel=S.segVal==='__ALL__'?'All platforms':S.segVal;
   KC.exportPNG(kpi, view, type, {
     delta:delta(kpi,view), status:statusOf(kpi,view), opts:donutOpts(kpi,view),
     sub: DEF[kpi.id]||kpi.unit,
-    footer:`${segLabel} · ${CH[kpi.channel].source} · ${period(view)} · ${grainLabel()}`,
+    footer:`${filterLabel()} · ${CH[kpi.channel].source} · ${period(view)} · ${grainLabel()}`,
   }, kpi.id+'.png');
 }
 function grainLabel(){ const g=KPI.GRAINS.find(x=>x.key===S.grain); return g?g.label:S.grain; }
@@ -241,14 +353,25 @@ function grainLabel(){ const g=KPI.GRAINS.find(x=>x.key===S.grain); return g?g.l
 /* ---------- wiring ---------- */
 function wire(){
   document.getElementById('btn-sample').onclick=loadSample;
+  const clear=document.getElementById('btn-clear'); if(clear) clear.onclick=clearData;
+  const mapClose=document.getElementById('map-close'); if(mapClose) mapClose.onclick=hideMappingPanel;
   [['f-cases','cases'],['f-surveys','survey'],['f-calls','calls'],['f-chats','chats']].forEach(([id,ch])=>{
     const el=document.getElementById(id); if(el) el.onchange=e=>{ if(e.target.files[0]) loadFile(ch, e.target.files[0]); };
   });
+  const ws=document.getElementById('welcome-sample'); if(ws) ws.onclick=loadSample;
+  const fw=document.getElementById('f-cases-welcome'); if(fw) fw.onchange=e=>{ if(e.target.files[0]) loadFile('cases', e.target.files[0]); };
+
   document.querySelectorAll('#grain-seg button').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('#grain-seg button').forEach(x=>x.classList.toggle('on',x===b));
-    S.grain=b.dataset.g; recompute();
+    S.grain=b.dataset.g; setBusy(true); recomputeAsync().finally(()=>setBusy(false));
   });
-  const seg=document.getElementById('seg-select'); if(seg) seg.onchange=e=>{ S.segVal=e.target.value; recompute(); };
+  [['seg-platform','platformType'],['seg-issue','issueType'],['seg-subtype','issueSubType']].forEach(([id,key])=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.onchange=e=>{ S.filters[key]=e.target.value; setBusy(true); recomputeAsync().finally(()=>setBusy(false)); };
+  });
+  const search=document.getElementById('metric-search');
+  if(search){ let t=null; search.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ S.search=search.value; renderBoard(); }, 120); }; }
+
   document.getElementById('gtype').addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
     document.querySelectorAll('#gtype button').forEach(x=>x.classList.toggle('on',x===b));
@@ -260,12 +383,10 @@ function wire(){
     const png=e.target.closest('.pngbtn');
     if(png){ pngFor(KPI.KPI_BY_ID(e.target.closest('.tile').dataset.id)); }
   });
-  // tabs
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
     ['board','catalog'].forEach(v=>document.getElementById('view-'+v).hidden=(v!==t.dataset.view));
   });
-  // tooltip
   const tt=document.getElementById('tt');
   document.addEventListener('mousemove',e=>{
     const h=e.target.closest('.hit');
@@ -274,21 +395,26 @@ function wire(){
   });
 }
 function setStatus(msg,err){ const el=document.getElementById('load-status'); if(el){ el.textContent=msg; el.className='load-status'+(err?' err':''); } }
+function setBusy(on){ const el=document.getElementById('busy'); if(el) el.classList.toggle('on', !!on); }
 
 /* ---------- catalog ---------- */
 function renderCatalog(){
   const body=document.getElementById('cat-body'); if(!body) return;
-  const cnt=document.getElementById('cat-count'); if(cnt) cnt.textContent=KPI.KPIS.length+' metrics';
+  const cnt=document.getElementById('cat-count');
+  if(cnt) cnt.textContent=`${BOARD_IDS.length} board metrics · ${KPI.KPIS.length} in catalog`;
   const outFmt={int:'Number',pct:'Percentage',hms:'Time (hh:mm:ss)',hours:'Hours',days:'Days',decimal:'Count',nps:'Score'};
-  body.innerHTML=KPI.KPIS.map(k=>`<tr>
+  body.innerHTML=KPI.KPIS.map(k=>{
+    const tgt = k.target==null ? '—' : (k.format==='pct'||k.format==='nps' ? k.target+(k.format==='pct'?'%':'') : String(k.target));
+    return `<tr>
     <td><b>${esc(k.label)}</b></td><td><span class="chip ${k.channel}">${k.channel==='survey'?'Voice of Customer':CH[k.channel].label}</span></td>
     <td class="def">${esc(DEF[k.id]||'')}</td><td class="unit">${esc(CH[k.channel].source)}</td>
-    <td class="unit">D/W/M/Q/Y</td><td class="unit">${outFmt[k.format]||''}</td></tr>`).join('');
+    <td class="unit">D/W/M/Q/Y</td><td class="unit">${outFmt[k.format]||''}</td>
+    <td class="unit">${esc(tgt)}</td></tr>`;
+  }).join('');
 }
 
-/* ---------- init ---------- */
-function init(){ wire(); renderCatalog(); recompute(); }
+function init(){ wire(); renderCatalog(); renderChannelBar(); recompute(); }
 if(typeof window!=='undefined'){
-  window.APP={S,recompute,loadSample};
+  window.APP={S,recompute,loadSample,clearData};
   window.addEventListener('DOMContentLoaded', init);
 }

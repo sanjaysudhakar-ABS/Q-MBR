@@ -114,7 +114,7 @@ function chartSVG(kpi, view, type, W, H, opts){
   opts = opts || {};
   const inner = type==='donut' ? donutMarks(kpi, view, opts, {W,H})
     : trendMarks(kpi, view, type, {W,H,pL:36,pR:8,pT:8,pB:20});
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">${inner}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet" font-family="'Avenir Next','Segoe UI','Helvetica Neue',sans-serif">${inner}</svg>`;
 }
 
 /* ---- deck-ready standalone SVG → PNG ---- */
@@ -124,7 +124,7 @@ function exportSVG(kpi, view, type, meta){
   const chart = type==='donut' ? donutMarks(kpi,view,meta.opts||{},{W:W-2*pad,H:210})
     : trendMarks(kpi,view,type,{W:W-2*pad,H:210,pL:44,pR:12,pT:10,pB:24});
   const stColor={good:'#0E6E68',watch:'#B9852B',below:'#C0544B',none:'#6E8683'}[st.cls];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'Avenir Next','Segoe UI','Helvetica Neue',sans-serif">
     <rect width="${W}" height="${H}" fill="${C.slide}"/>
     <text x="${pad}" y="${pad+8}" font-size="19" font-weight="700" fill="${C.ink}">${esc(kpi.label)}</text>
     <text x="${pad}" y="${pad+28}" font-size="11.5" fill="${C.muted}">${esc(meta.sub||kpi.unit||'')}</text>

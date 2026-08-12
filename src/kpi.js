@@ -196,6 +196,29 @@ function guessMapping(channel, headers){
   return map;
 }
 
+/* Human-readable mapping quality for upload feedback. */
+function describeMapping(channel, mapping){
+  const defs = FIELD_DEFS[channel] || [];
+  const mapped = defs.filter(d => mapping[d.key]);
+  const required = defs.filter(d => d.required);
+  const missingRequired = required.filter(d => !mapping[d.key]);
+  const optionalMapped = mapped.filter(d => !d.required).length;
+  const optionalTotal = defs.filter(d => !d.required).length;
+  return {
+    channel,
+    mapped: mapped.length,
+    total: defs.length,
+    requiredOk: missingRequired.length === 0,
+    missingRequired: missingRequired.map(d => d.label),
+    optionalMapped,
+    optionalTotal,
+    fields: defs.map(d => ({
+      key: d.key, label: d.label, required: !!d.required,
+      header: mapping[d.key] || '', matched: !!mapping[d.key],
+    })),
+  };
+}
+
 /* ---------- normalize raw rows -> typed rows for one channel ---------- */
 function normalizeRows(channel, rawRows, mapping){
   const get = (row,key)=> mapping[key] ? row[mapping[key]] : undefined;
@@ -365,10 +388,14 @@ const KPIS_BY_CHANNEL = channel => KPIS.filter(k=>k.channel===channel);
 const KPI_BY_ID = id => KPIS.find(k=>k.id===id);
 
 /* ---------- time bucketing at a chosen grain ---------- */
+/* Local calendar parts only — avoid toISOString UTC day-shift near midnight. */
+function ymdLocal(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 function grainKey(grain, d){
   const y=d.getFullYear();
-  if (grain==='daily')   return d.toISOString().slice(0,10);
-  if (grain==='weekly'){ const dt=new Date(d); const day=(dt.getDay()+6)%7; dt.setDate(dt.getDate()-day); return dt.toISOString().slice(0,10); }
+  if (grain==='daily')   return ymdLocal(d);
+  if (grain==='weekly'){ const dt=new Date(d.getFullYear(), d.getMonth(), d.getDate()); const day=(dt.getDay()+6)%7; dt.setDate(dt.getDate()-day); return ymdLocal(dt); }
   if (grain==='monthly') return y+'-'+String(d.getMonth()+1).padStart(2,'0');
   if (grain==='quarterly') return y+'-Q'+(Math.floor(d.getMonth()/3)+1);
   if (grain==='annual')  return String(y);
@@ -466,7 +493,8 @@ function axisValue(kpi, v){
 const API = {
   CHANNELS, CHANNEL_LABEL, GRAINS, FIELD_DEFS, DRILL_DIMS, KPIS,
   KPIS_BY_CHANNEL, KPI_BY_ID,
-  guessMapping, normalizeRows, computeKpi, formatValue, axisValue, autoGrain,
+  guessMapping, describeMapping, normalizeRows, computeKpi, formatValue, axisValue, autoGrain,
+  grainKey, grainLabel,
   parseDateVal, parseBool, parseNum,
 };
 root.KPI = API;

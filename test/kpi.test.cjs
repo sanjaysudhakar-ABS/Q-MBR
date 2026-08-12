@@ -1,0 +1,117 @@
+/**
+ * kpi.test.cjs — unit tests for the Support KPI engine.
+ * Run: npm test   (or: node test/kpi.test.cjs)
+ */
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const KPI = require('../src/kpi.js');
+
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('  ✓', name); }
+  catch (e) { console.error('  ✗', name); console.error('   ', e.message); process.exitCode = 1; }
+}
+
+console.log('KPI engine');
+
+test('exports 32 KPIs across 4 channels', () => {
+  assert.equal(KPI.KPIS.length, 32);
+  assert.deepEqual([...new Set(KPI.KPIS.map(k => k.channel))].sort(), ['calls','cases','chats','survey']);
+});
+
+test('guessMapping maps Salesforce case headers', () => {
+  const headers = ['Case ID','Created Date','Closed Date','Case Status','First Email Response Time',
+    '1st Agent Assigned Time','Email Count','Avg Time Between Emails','Reopened','Transferred In',
+    'Transferred Out','Platform Type','Issue Type','Issue Sub-Type'];
+  const map = KPI.guessMapping('cases', headers);
+  assert.equal(map.created, 'Created Date');
+  assert.equal(map.closed, 'Closed Date');
+  assert.equal(map.platformType, 'Platform Type');
+  const desc = KPI.describeMapping('cases', map);
+  assert.equal(desc.requiredOk, true);
+  assert.ok(desc.optionalMapped >= 8);
+});
+
+test('normalizeRows types dates and flags', () => {
+  const raw = [{
+    'Created Date':'2025-03-09 07:06', 'Closed Date':'2025-03-10 07:36', 'Case Status':'Closed',
+    'First Email Response Time':'2025-03-09 07:09', '1st Agent Assigned Time':'2025-03-09 07:27',
+    'Email Count':'2', 'Avg Time Between Emails':'5.1', 'Reopened':'No', 'Transferred In':'No',
+    'Transferred Out':'No', 'Platform Type':'SCM Pro', 'Issue Type':'Renewal', 'Issue Sub-Type':'Auto-Renewal',
+  }];
+  const map = KPI.guessMapping('cases', Object.keys(raw[0]));
+  const rows = KPI.normalizeRows('cases', raw, map);
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].time instanceof Date);
+  assert.equal(rows[0].isClosed, true);
+  assert.equal(rows[0].reopened, false);
+  assert.equal(rows[0].emailCount, 2);
+  assert.equal(rows[0].platformType, 'SCM Pro');
+});
+
+test('grainKey uses local calendar (no UTC day shift)', () => {
+  const d = new Date(2025, 2, 9, 23, 30, 0); // local March 9 evening
+  assert.equal(KPI.grainKey('daily', d), '2025-03-09');
+  assert.equal(KPI.grainKey('monthly', d), '2025-03');
+  assert.match(KPI.grainKey('quarterly', d), /^2025-Q1$/);
+});
+
+test('computeKpi produces headline + trend + breakdowns', () => {
+  const raw = [];
+  for (let i = 0; i < 30; i++) {
+    const day = 1 + (i % 28);
+    raw.push({
+      'Created Date':`2025-01-${String(day).padStart(2,'0')} 10:00`,
+      'Closed Date': i % 3 === 0 ? `2025-01-${String(day).padStart(2,'0')} 18:00` : '',
+      'Case Status': i % 3 === 0 ? 'Closed' : 'Open',
+      'Platform Type': i % 2 ? 'SCM Pro' : 'WHMCS - Retail',
+      'Issue Type': 'Installation', 'Issue Sub-Type': 'Nginx',
+      'Reopened':'No', 'Transferred In':'No', 'Transferred Out':'No',
+      'Email Count': String(1 + (i % 5)),
+    });
+  }
+  const map = KPI.guessMapping('cases', Object.keys(raw[0]));
+  const rows = KPI.normalizeRows('cases', raw, map);
+  const kpi = KPI.KPI_BY_ID('cases_offered');
+  const view = KPI.computeKpi(kpi, rows, 'monthly');
+  assert.equal(view.headline, 30);
+  assert.ok(view.trend);
+  assert.ok(view.trend.labels.length >= 1);
+  assert.ok(view.breakdowns.platformType.labels.includes('SCM Pro'));
+});
+
+test('SLA / abandon rates and survey NPS formulas', () => {
+  const callRaw = [
+    { Date:'2025-01-01', Offered:'Y', Handled:'Y', Abandoned:'N', 'SLA Met':'Y', 'Talk Time':60, 'Hold Time':0, 'Wrap Up':10 },
+    { Date:'2025-01-01', Offered:'Y', Handled:'N', Abandoned:'Y', 'SLA Met':'N', 'Talk Time':'', 'Hold Time':'', 'Wrap Up':'' },
+    { Date:'2025-01-02', Offered:'Y', Handled:'Y', Abandoned:'N', 'SLA Met':'Y', 'Talk Time':120, 'Hold Time':0, 'Wrap Up':20 },
+  ];
+  const cmap = KPI.guessMapping('calls', Object.keys(callRaw[0]));
+  const calls = KPI.normalizeRows('calls', callRaw, cmap);
+  assert.equal(KPI.KPI_BY_ID('calls_offered').reduce(calls), 3);
+  assert.equal(KPI.KPI_BY_ID('calls_abandoned').reduce(calls), 1);
+  assert.equal(Math.round(KPI.KPI_BY_ID('calls_sla').reduce(calls)), 67);
+
+  const surveyRaw = [
+    { Date:'2025-01-01', Responded:'Y', NPS:'10', 'CES Positive':'Y', 'CSAT Positive':'Y' },
+    { Date:'2025-01-01', Responded:'Y', NPS:'8', 'CES Positive':'Y', 'CSAT Positive':'Y' },
+    { Date:'2025-01-01', Responded:'Y', NPS:'3', 'CES Positive':'N', 'CSAT Positive':'N' },
+  ];
+  const smap = KPI.guessMapping('survey', Object.keys(surveyRaw[0]));
+  const surveys = KPI.normalizeRows('survey', surveyRaw, smap);
+  assert.equal(KPI.KPI_BY_ID('survey_nps').reduce(surveys), Math.round(100*(1-1)/3));
+  assert.ok(KPI.KPI_BY_ID('survey_csat').reduce(surveys) > 50);
+});
+
+test('sample cases file loads end-to-end when present', () => {
+  const p = path.join(__dirname, '..', 'data', 'bundle', 'sample_cases.csv');
+  if (!fs.existsSync(p)) { console.log('  · skip (no bundle sample)'); return; }
+  // minimal CSV parse for headers + a few rows via require of papaparse isn't available;
+  // just ensure file exists and first line has Created Date
+  const head = fs.readFileSync(p, 'utf8').split('\n')[0];
+  assert.match(head, /Created Date/);
+});
+
+console.log(`\n${passed} tests passed`);

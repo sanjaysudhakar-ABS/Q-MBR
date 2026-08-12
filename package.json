@@ -1,10 +1,11 @@
 {
   "name": "q-mbr",
-  "version": "1.0.0",
-  "description": "Support KPI Board — raw Zoom/Salesforce/SurveyMonkey exports into an interactive board of all 31 support metrics, each a switchable chart with per-metric PNG export. Runs fully offline in the browser.",
-  "type": "module",
+  "version": "2.0.0",
+  "description": "Support KPI Board — raw Zoom/Salesforce/SurveyMonkey exports into an interactive board of all 31 support metrics, each a switchable chart with filters and per-metric PNG export. Runs fully offline in the browser.",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node test/kpi.test.cjs",
+    "prepare-samples": "node scripts/prepare-samples.cjs"
   },
   "license": "MIT",
   "private": true
