@@ -10,15 +10,17 @@ Each metric is its own tile:
 
 - **A chart per metric**, with a per-tile type switcher — **Bar / Line / Area /
   Donut**. Trends show the recent window at the selected grain with target
-  reference lines; donuts show composition (platform mix for counts, NPS bands,
-  or a radial gauge).
+  reference lines; donuts show composition (platform / issue mix for counts, NPS
+  bands, or a radial gauge).
 - **Headline value**, delta vs. the prior period, and a **target status** chip.
+- **Filters** for Platform, Issue Type, and Issue Sub-Type — plus metric search.
+- **Column-mapping feedback** after every upload (what matched, what’s missing).
 - **Hover** any mark for the exact value.
 - **PNG** button → downloads a clean, titled, deck-ready image of that metric.
 
-Filter the whole board by **time grain** (Daily → Yearly) and **Platform Type**,
-and flip every chart at once with **Set all charts to**. Channels with no data
-(e.g. Calls/Chats before a Zoom export is loaded) show an "upload export" state.
+Filter the whole board by **time grain** (Daily → Yearly) and flip every chart
+at once with **Set all charts to**. Channels with no data show an “upload
+export” state. Reopened Cases also shows **Return Rate** inline.
 
 ![what it produces](docs/preview.png)
 
@@ -35,7 +37,8 @@ xdg-open index.html      # Linux
 Click **Load sample data** for the bundled Cases + Surveys, or upload your own
 **Cases / Surveys / Calls / Chats** exports (`.csv`, `.xlsx`, `.xls`). Columns are
 auto-mapped from a large synonym list, so most real-world exports work without
-renaming anything. Then hover, switch chart types, and export any tile to PNG.
+renaming anything. Then hover, switch chart types, filter, and export any tile
+to PNG.
 
 ## The 31 metrics
 
@@ -47,7 +50,8 @@ renaming anything. Then hover, switch chart types, and export any tile to PNG.
 | **Voice of Customer** (3) | CES % · CSAT % · NPS |
 
 The **Metric catalog** tab lists every metric with its definition, source, grain,
-and output — a coverage checklist mapped straight from `Reporting_Requirements.xlsx`.
+target, and output — a coverage checklist mapped straight from
+`Reporting_Requirements.xlsx`.
 
 ## Project layout
 
@@ -56,35 +60,39 @@ that is the single source of truth. Edit the sources, run the build, commit both
 
 ```
 src/
-  kpi.js              KPI engine — all 31 KPIs across calls/chats/cases/survey,
+  kpi.js              KPI engine — all KPIs across calls/chats/cases/survey,
                       column auto-mapping, trends at 5 grains, 3 drill-downs.
                       Framework-free; also runs under Node (module.exports).
   kpi-charts.js       Framework-free SVG charts (bar/line/area/donut) and the
                       self-contained per-metric PNG exporter.
-  app.js              Board controller — loads exports, computes every metric,
-                      windows the trend, renders the tiles, wires the controls.
+  app.js              Board controller — loads exports, filters, computes every
+                      metric, renders tiles, mapping feedback, PNG export.
   index.template.html HTML shell + styles, with a <!--BUILD:SCRIPTS--> marker.
 
 vendor/               Pinned third-party libraries, verbatim (PapaParse, SheetJS).
-data/                 sample_cases.csv, sample_surveys.csv — inlined at build
-                      time so "Load sample data" works with no network.
+data/                 Full sample_cases.csv / sample_surveys.csv for local testing.
+data/bundle/          Slim samples inlined at build time for a lean index.html.
 
 build.mjs             Assembles everything into a single self-contained index.html.
 index.html            Generated output. The distributable. Do not hand-edit.
 
+test/kpi.test.cjs     Unit tests for the KPI engine (npm test).
+scripts/prepare-samples.cjs  Rebuild data/bundle from full samples.
 mockups/              Design mockups used to iterate on the layout (reference).
 ```
 
-## Building
+## Building & testing
 
 Requires Node 18+ (uses only the standard library — no dependencies to install).
 
 ```
-npm run build     # or: node build.mjs
+npm run build              # or: node build.mjs
+npm test                   # KPI engine unit tests
+npm run prepare-samples    # regenerate slim bundled CSVs from data/*.csv
 ```
 
-This concatenates the vendored libraries, the `src/` modules, and the `data/`
-CSVs (inlined as `window.SAMPLE`) into `index.html`.
+This concatenates the vendored libraries, the `src/` modules, and the
+`data/bundle/` CSVs (inlined as `window.SAMPLE`) into `index.html`.
 
 > **Why a build step at all?** A single offline file is the point — it works by
 > double-clicking and nothing leaves the machine. But a monolith is painful to
@@ -126,12 +134,14 @@ only in Netlify's environment — never in the repo.
 
 `src/kpi.js` is the reusable core and is deliberately decoupled from the UI. Each
 KPI is a single `reduce(rows)` function; trend-at-any-grain and every breakdown
-are "partition the rows, apply the same reduce", so adding a KPI is a few lines
+are “partition the rows, apply the same reduce”, so adding a KPI is a few lines
 and it automatically gains a headline, trends at daily/weekly/monthly/quarterly/
 annual grains, and Platform / Issue / Sub-Type drill-downs. It aligns to the
 Sectigo Support Reporting requirements (calls, chats, cases, survey channels) and
 exports for both `window.KPI` and Node's `module.exports`, so it can be unit-tested
 or reused headlessly outside the browser.
+
+Time grains use **local calendar** bucketing (no UTC day-shift near midnight).
 
 ## Vendored libs
 

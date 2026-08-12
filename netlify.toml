@@ -11,6 +11,11 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# HTTP Basic Auth gate (SITE_USER / SITE_PASSWORD env vars in Netlify UI).
+[[edge_functions]]
+  path = "/*"
+  function = "auth"
+
 # Belt-and-suspenders security headers on every response.
 [[headers]]
   for = "/*"
