@@ -5,9 +5,9 @@
    Loads Cases / Surveys / Calls / Chats exports (CSV or XLSX), computes all
    metrics with kpi.js at the selected grain + drill filters, and renders one
    interactive tile per metric: switchable chart type, hover values, target
-   status, and per-metric PNG export. Shows column-mapping review on upload
-   (per-field matches, unmapped fields, unrecognized headers) and channel
-   coverage chips for what is loaded.
+   status, and per-metric PNG export. Editable column-mapping panel on upload
+   (per-field dropdowns, unmapped/unrecognized highlights, Edit mapping button)
+   and channel coverage chips for what is loaded.
 ============================================================================ */
 const KPI = window.KPI, KC = window.KPICharts;
 
@@ -48,6 +48,8 @@ function defaultType(kpi){
 
 const S = {
   rows:{ calls:[], chats:[], cases:[], survey:[] },
+  raw:{ calls:null, chats:null, cases:null, survey:null },
+  map:{ calls:null, chats:null, cases:null, survey:null },
   grain:'monthly',
   filters:{ platformType:'__ALL__', issueType:'__ALL__', issueSubType:'__ALL__' },
   types:{},
@@ -76,9 +78,50 @@ function ingest(channel, rawRows){
   if(!clean.length){ return { n:0, mapping:null }; }
   const headers=Object.keys(clean[0]);
   const inspected=KPI.inspectMapping(channel, headers);
-  S.rows[channel]=KPI.normalizeRows(channel, clean, inspected.mapping);
-  S.mappings[channel]=inspected;
-  return { n:S.rows[channel].length, mapping:S.mappings[channel] };
+  S.raw[channel]={ headers, rows:clean };
+  return applyChannelMapping(channel, inspected.mapping, { status:false });
+}
+function applyChannelMapping(channel, mapping, opts){
+  const raw=S.raw[channel];
+  if(!raw){ return { n:0, mapping:null }; }
+  const report={ mapping, ...KPI.describeMapping(channel, mapping, raw.headers) };
+  S.map[channel]=mapping;
+  S.rows[channel]=KPI.normalizeRows(channel, raw.rows, mapping);
+  S.mappings[channel]=report;
+  updateEditMappingBtn();
+  if(opts && opts.status!==false){
+    const miss = !report.requiredOk ? ` · missing required: ${report.missingRequired.join(', ')}` : '';
+    const unrec = report.unrecognizedCount ? ` · ${report.unrecognizedCount} unrecognized columns` : '';
+    setStatus(`${CH[channel].label}: mapping updated · ${S.rows[channel].length.toLocaleString()} rows${miss}${unrec}.`,
+      !report.requiredOk || !!report.unrecognizedCount);
+  }
+  return { n:S.rows[channel].length, mapping:report };
+}
+function updateFieldMapping(channel, fieldKey, header){
+  const cur=S.map[channel]; if(!cur) return;
+  const mapping={ ...cur };
+  const next=header||'';
+  if(next){
+    Object.keys(mapping).forEach(k=>{ if(k!==fieldKey && mapping[k]===next) mapping[k]=''; });
+  }
+  mapping[fieldKey]=next;
+  applyChannelMapping(channel, mapping);
+  showMappingPanel();
+  setBusy(true);
+  recomputeAsync().finally(()=>setBusy(false));
+}
+function resetChannelMapping(channel){
+  const raw=S.raw[channel]; if(!raw) return;
+  const inspected=KPI.inspectMapping(channel, raw.headers);
+  applyChannelMapping(channel, inspected.mapping);
+  showMappingPanel();
+  setBusy(true);
+  recomputeAsync().finally(()=>setBusy(false));
+}
+function updateEditMappingBtn(){
+  const btn=document.getElementById('btn-edit-mapping');
+  if(!btn) return;
+  btn.disabled=!Object.keys(S.mappings).length;
 }
 async function loadFile(channel, file){
   try{
@@ -102,7 +145,10 @@ function loadSample(){
     const sr=Papa.parse(SAMPLE.surveys,{header:true,skipEmptyLines:true}).data;
     ingest('cases', cr); ingest('survey', sr);
     S.rows.calls=[]; S.rows.chats=[];
+    S.raw.calls=null; S.raw.chats=null;
+    S.map.calls=null; S.map.chats=null;
     delete S.mappings.calls; delete S.mappings.chats;
+    updateEditMappingBtn();
     setStatus(`Sample loaded: ${S.rows.cases.length.toLocaleString()} cases, ${S.rows.survey.length.toLocaleString()} surveys. Upload Zoom exports for Calls & Chats.`);
     showMappingPanel();
     recomputeAsync().finally(()=>setBusy(false));
@@ -110,11 +156,14 @@ function loadSample(){
 }
 function clearData(){
   S.rows={ calls:[], chats:[], cases:[], survey:[] };
+  S.raw={ calls:null, chats:null, cases:null, survey:null };
+  S.map={ calls:null, chats:null, cases:null, survey:null };
   S.mappings={}; S.views={}; S.win={};
   S.filters={ platformType:'__ALL__', issueType:'__ALL__', issueSubType:'__ALL__' };
   S.search='';
   const search=document.getElementById('metric-search'); if(search) search.value='';
   hideMappingPanel();
+  updateEditMappingBtn();
   setStatus('Cleared loaded data.');
   recompute();
 }
@@ -216,7 +265,7 @@ const ICON={
  line:'<svg viewBox="0 0 12 12"><polyline points="0,9 4,5 7,7 12,1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
  area:'<svg viewBox="0 0 12 12"><polygon points="0,12 0,9 4,5 7,7 12,1 12,12" fill="currentColor" opacity="0.85"/></svg>',
  donut:'<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 8"/></svg>'};
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 function matchesSearch(kpi){
   const q=(S.search||'').trim().toLowerCase();
@@ -329,31 +378,50 @@ function renderControls(){
   fillSelect('seg-issue', S.options.issueType, 'All issue types', S.filters.issueType);
   fillSelect('seg-subtype', S.options.issueSubType, 'All sub-types', S.filters.issueSubType);
 }
-function fieldRowHtml(f){
-  const cls=f.status; // mapped | unmapped | missing-required
-  const val=f.matched ? esc(f.header) : (f.required ? 'Not mapped (required)' : 'Not mapped');
-  return `<li class="map-row ${cls}"><span class="map-label">${esc(f.label)}</span><span class="map-header">${val}</span></li>`;
+function fieldRowHtml(ch, f, headers, mapping){
+  const opts=['<option value="">— Not mapped —</option>'].concat(headers.map(h=>{
+    const selected=mapping[f.key]===h?' selected':'';
+    return `<option value="${esc(h)}"${selected}>${esc(h)}</option>`;
+  }));
+  return `<li class="map-row ${esc(f.status)}">
+    <label class="map-label" for="map-${esc(ch)}-${esc(f.key)}">${esc(f.label)}${f.required?' <span class="req" title="Required">*</span>':''}</label>
+    <select class="map-select" id="map-${esc(ch)}-${esc(f.key)}" data-ch="${esc(ch)}" data-key="${esc(f.key)}">${opts.join('')}</select>
+  </li>`;
 }
 function showMappingPanel(){
   const panel=document.getElementById('map-panel'), grid=document.getElementById('map-grid');
   if(!panel||!grid) return;
   const entries=Object.entries(S.mappings);
-  if(!entries.length){ panel.classList.remove('open'); return; }
+  if(!entries.length){ panel.classList.remove('open'); updateEditMappingBtn(); return; }
   grid.innerHTML=entries.map(([ch,m])=>{
+    const headers=(S.raw[ch] && S.raw[ch].headers) || [];
+    const mapping=S.map[ch] || m.mapping || {};
     const cls=m.requiredOk && !(m.unrecognizedCount||0) ? 'ok' : 'warn';
     const miss=m.missingRequired.length?`Missing required: ${m.missingRequired.join(', ')}. `:'';
     const unrec=(m.unrecognizedCount||0)
-      ? `<div class="map-unrec"><div class="map-unrec-title">Unrecognized columns (${m.unrecognizedCount})</div>
+      ? `<div class="map-unrec"><div class="map-unrec-title">Unrecognized columns (${m.unrecognizedCount}) — pick them in a field above to map</div>
           <ul class="map-list">${m.unrecognizedHeaders.map(h=>`<li class="map-row unrecognized"><span class="map-header">${esc(h)}</span></li>`).join('')}</ul></div>`
       : '';
-    const fields=(m.fields||[]).map(fieldRowHtml).join('');
-    return `<div class="map-card ${cls}"><h4>${esc(CH[ch].label)}</h4>
-      <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total)${(m.unrecognizedCount||0)?` · ${m.unrecognizedCount} unrecognized`:''}.</p>
+    const fields=(m.fields||[]).map(f=>fieldRowHtml(ch, f, headers, mapping)).join('');
+    return `<div class="map-card ${cls}" data-ch="${esc(ch)}">
+      <div class="map-card-head"><h4>${esc(CH[ch].label)}</h4>
+        <button type="button" class="map-reset" data-ch="${esc(ch)}">Reset to auto</button></div>
+      <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total)${(m.unrecognizedCount||0)?` · ${m.unrecognizedCount} unrecognized`:''}. Change a dropdown to remap.</p>
       <ul class="map-list">${fields}</ul>${unrec}</div>`;
   }).join('');
   panel.classList.add('open');
+  updateEditMappingBtn();
 }
 function hideMappingPanel(){ const panel=document.getElementById('map-panel'); if(panel) panel.classList.remove('open'); }
+function openMappingEditor(){
+  if(!Object.keys(S.mappings).length){
+    setStatus('Load data first, then edit column mapping.', true);
+    return;
+  }
+  showMappingPanel();
+  const panel=document.getElementById('map-panel');
+  if(panel) panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
 
 function pngFor(kpi){
   const view=viewFor(kpi), type=S.types[kpi.id];
@@ -369,7 +437,19 @@ function grainLabel(){ const g=KPI.GRAINS.find(x=>x.key===S.grain); return g?g.l
 function wire(){
   document.getElementById('btn-sample').onclick=loadSample;
   const clear=document.getElementById('btn-clear'); if(clear) clear.onclick=clearData;
+  const editMap=document.getElementById('btn-edit-mapping'); if(editMap) editMap.onclick=openMappingEditor;
   const mapClose=document.getElementById('map-close'); if(mapClose) mapClose.onclick=hideMappingPanel;
+  const mapGrid=document.getElementById('map-grid');
+  if(mapGrid){
+    mapGrid.addEventListener('change', e=>{
+      const sel=e.target.closest('select.map-select'); if(!sel) return;
+      updateFieldMapping(sel.dataset.ch, sel.dataset.key, sel.value);
+    });
+    mapGrid.addEventListener('click', e=>{
+      const btn=e.target.closest('button.map-reset'); if(!btn) return;
+      resetChannelMapping(btn.dataset.ch);
+    });
+  }
   [['f-cases','cases'],['f-surveys','survey'],['f-calls','calls'],['f-chats','chats']].forEach(([id,ch])=>{
     const el=document.getElementById(id); if(el) el.onchange=e=>{ if(e.target.files[0]) loadFile(ch, e.target.files[0]); };
   });
@@ -428,8 +508,8 @@ function renderCatalog(){
   }).join('');
 }
 
-function init(){ wire(); renderCatalog(); renderChannelBar(); recompute(); }
+function init(){ wire(); renderCatalog(); renderChannelBar(); updateEditMappingBtn(); recompute(); }
 if(typeof window!=='undefined'){
-  window.APP={S,recompute,loadSample,clearData};
+  window.APP={S,recompute,loadSample,clearData,openMappingEditor,updateFieldMapping,resetChannelMapping};
   window.addEventListener('DOMContentLoaded', init);
 }

@@ -45,6 +45,7 @@ button,input,select{font-family:var(--font);}
 .appbar .btn.primary{background:var(--mint);color:#04302b;border-color:var(--mint);font-weight:600;}
 .appbar .btn.primary:hover{filter:brightness(1.05);}
 .appbar .btn.ghost{opacity:.85;}
+.appbar .btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none;}
 .appbar .sep{width:1px;height:22px;background:#2E6560;margin:0 3px;}
 .appbar .lbl-upl{position:relative;overflow:hidden;}
 .appbar .lbl-upl input{position:absolute;inset:0;opacity:0;cursor:pointer;}
@@ -87,21 +88,25 @@ button,input,select{font-family:var(--font);}
 .map-panel .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;}
 .map-panel h3{margin:0;font-size:13px;color:var(--ink);}
 .map-panel .close{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;}
-.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
+.map-panel .close:hover{color:var(--ink);}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;}
 .map-card{border:1px solid var(--grid);border-radius:10px;padding:10px;background:#FAF9F5;}
-.map-card h4{margin:0 0 4px;font-size:12px;color:var(--ink);}
+.map-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;}
+.map-card h4{margin:0;font-size:12px;color:var(--ink);}
 .map-card > p{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.35;}
 .map-card.ok{border-color:#C7E6E2;} .map-card.warn{border-color:#E8C9B8;}
+.map-reset{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:7px;padding:3px 8px;font-size:10.5px;font-weight:600;cursor:pointer;}
+.map-reset:hover{border-color:var(--teal);color:var(--teal);}
 .map-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
-.map-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 7px;border-radius:6px;font-size:11px;line-height:1.3;border:1px solid transparent;}
-.map-row .map-label{color:var(--ink);font-weight:600;flex:0 1 auto;}
+.map-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 7px;border-radius:6px;font-size:11px;line-height:1.3;border:1px solid transparent;}
+.map-row .map-label{color:var(--ink);font-weight:600;flex:0 1 42%;min-width:0;}
+.map-row .map-label .req{color:var(--below);}
 .map-row .map-header{color:var(--muted);text-align:right;font-family:var(--mono);font-size:10.5px;word-break:break-word;}
+.map-select{flex:1 1 55%;min-width:0;max-width:58%;font-size:11px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink);}
+.map-select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(14,110,104,.12);}
 .map-row.mapped{background:#F0F7F5;border-color:#D5EBE6;}
-.map-row.mapped .map-header{color:var(--good);}
 .map-row.unmapped{background:#F7F4EE;border-color:#E6DFD0;}
-.map-row.unmapped .map-header{color:var(--watch);}
 .map-row.missing-required{background:#F8EEE9;border-color:#E8C9B8;}
-.map-row.missing-required .map-header{color:var(--below);font-weight:600;}
 .map-row.unrecognized{background:#F4F1EA;border-color:#E0D9C8;}
 .map-row.unrecognized .map-header{color:var(--ink);text-align:left;font-weight:500;}
 .map-unrec{margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);}
@@ -194,6 +199,7 @@ table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);m
     <label class="btn lbl-upl">Calls… <input type="file" id="f-calls" accept=".csv,.xlsx,.xls"></label>
     <label class="btn lbl-upl">Chats… <input type="file" id="f-chats" accept=".csv,.xlsx,.xls"></label>
     <span class="sep"></span>
+    <button class="btn ghost" id="btn-edit-mapping" type="button" disabled title="Review and edit column mapping">Edit mapping</button>
     <button class="btn ghost" id="btn-clear" title="Clear loaded data">Clear</button>
   </div>
   <div class="load-status" id="load-status"></div>
@@ -223,7 +229,10 @@ table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);m
   </div>
   <div class="summary" id="summary" hidden></div>
   <div class="map-panel" id="map-panel">
-    <div class="mh"><h3>Column mapping review</h3><button class="close" id="map-close" type="button">Hide</button></div>
+    <div class="mh">
+      <h3>Edit column mapping</h3>
+      <button class="close" id="map-close" type="button">Hide</button>
+    </div>
     <div class="map-grid" id="map-grid"></div>
   </div>
   <div id="board"><div class="welcome">
