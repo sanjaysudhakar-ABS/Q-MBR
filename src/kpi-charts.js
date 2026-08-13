@@ -4,8 +4,9 @@
    Every metric tile renders one of four interchangeable chart types from a
    computed KPI view (see kpi.js → computeKpi): bar / line / area (the trend
    at the selected grain) and donut (composition for counts, a radial gauge
-   otherwise). The same builders produce a standalone, titled, deck-ready SVG
-   that rasterises to a per-metric PNG — no external libraries.
+   otherwise). Trend charts draw on-mark value labels; donuts show values in
+   the center and legend. The same builders produce a standalone, titled,
+   deck-ready SVG that rasterises to a per-metric PNG — no external libraries.
 
    Depends on window.KPI (formatValue / axisValue).
 ============================================================================ */
@@ -22,6 +23,23 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 function niceMax(v){ if(v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))); const n=v/p;
   return (n<=1?1:n<=2?2:n<=5?5:10)*p; }
 
+/* Compact on-chart labels (prefer short forms for tight tiles). */
+function markLabel(kpi, v){
+  if(v==null) return '';
+  switch(kpi.format){
+    case 'hms': return KPI.axisValue(kpi, v);
+    case 'pct': return (Math.round(v*10)/10)+'%';
+    case 'nps': return (v>0?'+':'')+Math.round(v);
+    case 'int': return Math.round(v).toLocaleString();
+    case 'decimal': return (Math.round(v*10)/10).toFixed(1);
+    case 'days': return (Math.round(v*10)/10).toFixed(1);
+    case 'hours': return v<1 ? Math.round(v*60)+'m' : (Math.round(v*10)/10).toFixed(1)+'h';
+    default: return KPI.axisValue(kpi, v) || KPI.formatValue(kpi, v);
+  }
+}
+function labelStep(n){ return n<=12 ? 1 : Math.max(1, Math.ceil(n/10)); }
+function shouldLabel(i, n, step){ return i%step===0 || i===n-1; }
+
 /* ---- trend (bar / line / area) ---- */
 function trendMarks(kpi, view, type, G){
   const { W,H,pL,pR,pT,pB } = G;
@@ -34,27 +52,44 @@ function trendMarks(kpi, view, type, G){
   mn = (kpi.format==='pct'||kpi.higherBetter===true) ? mn*0.9 : Math.max(0, mn*0.85);
   const R=(mx-mn)||1; mx+=R*0.08; const R2=(mx-mn)||1;
   const n=raw.length, x=i=>pL+(i+0.5)*(W-pL-pR)/n, y=v=>H-pB-(v-mn)/R2*(H-pT-pB);
+  const step=labelStep(n);
   let g='';
   for(let t=0;t<=2;t++){ const val=mn+R2*t/2, yy=y(val);
     g+=`<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W-pR}" y2="${yy.toFixed(1)}" stroke="${C.grid}" stroke-width="1"/>`
       +`<text x="${(pL-5).toFixed(1)}" y="${(yy+3).toFixed(1)}" text-anchor="end" font-size="9" fill="${C.muted}">${esc(KPI.axisValue(kpi,val))}</text>`; }
-  let body='';
+  let body='', vals='';
   if(type==='bar'){ const bw=(W-pL-pR)/n*0.6;
     raw.forEach((v,i)=>{ if(v==null) return; const h=Math.max(1,H-pB-y(v)), xx=x(i)-bw/2, hl=i===n-1;
-      body+=`<rect x="${xx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hl?C.tealHi:C.teal}"/>`; });
+      body+=`<rect x="${xx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hl?C.tealHi:C.teal}"/>`;
+      if(shouldLabel(i,n,step)){
+        const ly=Math.max(pT+8, y(v)-4);
+        vals+=`<text class="vlab" x="${x(i).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${C.ink}">${esc(markLabel(kpi,v))}</text>`;
+      }
+    });
   } else {
     const pts=[]; raw.forEach((v,i)=>{ if(v!=null) pts.push(`${x(i).toFixed(1)},${y(v).toFixed(1)}`); });
     if(type==='area' && pts.length){ const first=x(raw.findIndex(v=>v!=null)), last=x(n-1-[...raw].reverse().findIndex(v=>v!=null));
       body+=`<polygon points="${first.toFixed(1)},${H-pB} ${pts.join(' ')} ${last.toFixed(1)},${H-pB}" fill="rgba(14,110,104,0.12)"/>`; }
     body+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${C.teal}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    for(let i=n-1;i>=0;i--){ if(raw[i]!=null){ body+=`<circle cx="${x(i).toFixed(1)}" cy="${y(raw[i]).toFixed(1)}" r="3" fill="${C.teal}" stroke="#fff" stroke-width="1.5"/>`; break; } }
+    raw.forEach((v,i)=>{
+      if(v==null) return;
+      const hl=i===n-1;
+      body+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${hl?3:2.2}" fill="${C.teal}" stroke="#fff" stroke-width="1.5"/>`;
+      if(shouldLabel(i,n,step)){
+        const ly=Math.max(pT+8, y(v)-7);
+        vals+=`<text class="vlab" x="${x(i).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${C.ink}">${esc(markLabel(kpi,v))}</text>`;
+      }
+    });
   }
-  if(kpi.target!=null){ const yy=y(kpi.target); body+=`<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W-pR}" y2="${yy.toFixed(1)}" stroke="${C.below}" stroke-width="1.2" stroke-dasharray="4 3"/>`; }
-  let xl='', step=Math.max(1,Math.ceil(n/6));
-  labels.forEach((mo,i)=>{ if(i%step===0) xl+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="8.5" fill="${C.muted}">${esc(mo)}</text>`; });
+  if(kpi.target!=null){ const yy=y(kpi.target);
+    body+=`<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W-pR}" y2="${yy.toFixed(1)}" stroke="${C.below}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    body+=`<text x="${(W-pR).toFixed(1)}" y="${(yy-3).toFixed(1)}" text-anchor="end" font-size="8" font-weight="600" fill="${C.below}">tgt ${esc(markLabel(kpi,kpi.target))}</text>`;
+  }
+  let xl='', xstep=Math.max(1,Math.ceil(n/6));
+  labels.forEach((mo,i)=>{ if(i%xstep===0) xl+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="8.5" fill="${C.muted}">${esc(mo)}</text>`; });
   let hit=''; raw.forEach((v,i)=>{ if(v==null) return; const bw=(W-pL-pR)/n;
     hit+=`<rect class="hit" x="${(x(i)-bw/2).toFixed(1)}" y="${pT}" width="${bw.toFixed(1)}" height="${(H-pT-pB).toFixed(1)}" fill="transparent" data-l="${esc(labels[i]||'')}" data-v="${esc(KPI.formatValue(kpi,v))}"/>`; });
-  return g+body+xl+hit;
+  return g+body+vals+xl+hit;
 }
 
 /* ---- donut: composition for counts, radial gauge otherwise ---- */
@@ -76,8 +111,12 @@ function donutMarks(kpi, view, opts, G){
     body+=`<text x="${cx.toFixed(1)}" y="${(cy+2).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="${C.ink}">${esc(KPI.formatValue(kpi,total))}</text>`;
     body+=`<text x="${cx.toFixed(1)}" y="${(cy+16).toFixed(1)}" text-anchor="middle" font-size="9" fill="${C.muted}">total</text>`;
     let lx=cx+r+ring/2+16, ly=cy-rows.length*9+6;
-    rows.forEach((s,i)=>{ body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${SEQ[Math.min(i,SEQ.length-1)]}"/>`
-      +`<text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${esc(s.l)}</text>`; ly+=17; });
+    rows.forEach((s,i)=>{
+      const pct=Math.round(s.v/total*100);
+      body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${SEQ[Math.min(i,SEQ.length-1)]}"/>`
+        +`<text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${esc(s.l)} · ${esc(KPI.formatValue(kpi,s.v))} (${pct}%)</text>`;
+      ly+=17;
+    });
   } else if(kpi.format==='nps' && opts.bands){
     const b=opts.bands, total=b.promoters+b.passives+b.detractors||1; let a0=-Math.PI/2;
     [['Promoters',b.promoters,BANDS.good],['Passives',b.passives,BANDS.neutral],['Detractors',b.detractors,BANDS.bad]].forEach(([l,v,col])=>{
@@ -87,7 +126,8 @@ function donutMarks(kpi, view, opts, G){
     body+=`<text x="${cx.toFixed(1)}" y="${(cy+16).toFixed(1)}" text-anchor="middle" font-size="9" fill="${C.muted}">NPS</text>`;
     let lx=cx+r+ring/2+16, ly=cy-24;
     [['Promoters',b.promoters,BANDS.good],['Passives',b.passives,BANDS.neutral],['Detractors',b.detractors,BANDS.bad]].forEach(([l,v,col])=>{
-      body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${l} · ${v.toLocaleString()}</text>`; ly+=18; });
+      const pct=Math.round(v/total*100);
+      body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${l} · ${v.toLocaleString()} (${pct}%)</text>`; ly+=18; });
   } else {
     // radial gauge of the headline value within a sensible range
     const val=view.headline;
@@ -104,8 +144,8 @@ function donutMarks(kpi, view, opts, G){
     body+=`<text x="${cx.toFixed(1)}" y="${(cy+16).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="${C.muted}">of ${esc(KPI.axisValue(kpi,max))}</text>`;
     hit+=`<circle class="hit" cx="${cx}" cy="${cy}" r="${r}" fill="transparent" data-l="${esc(kpi.label)}" data-v="${esc(KPI.formatValue(kpi,val))}"/>`;
     let lx=cx+r+ring/2+16, ly=cy-4;
-    body+=`<rect x="${lx}" y="${ly-8}" width="9" height="9" rx="2" fill="${C.teal}"/><text x="${lx+14}" y="${ly}" font-size="10.5" fill="${C.text}">Current</text>`;
-    if(kpi.target!=null) body+=`<line x1="${lx+1}" y1="${ly+13}" x2="${lx+9}" y2="${ly+13}" stroke="${C.below}" stroke-width="2"/><text x="${lx+14}" y="${ly+16}" font-size="10.5" fill="${C.text}">Target ${esc(KPI.axisValue(kpi,kpi.target))}</text>`;
+    body+=`<rect x="${lx}" y="${ly-8}" width="9" height="9" rx="2" fill="${C.teal}"/><text x="${lx+14}" y="${ly}" font-size="10.5" fill="${C.text}">Current ${esc(KPI.formatValue(kpi,val))}</text>`;
+    if(kpi.target!=null) body+=`<line x1="${lx+1}" y1="${ly+13}" x2="${lx+9}" y2="${ly+13}" stroke="${C.below}" stroke-width="2"/><text x="${lx+14}" y="${ly+16}" font-size="10.5" fill="${C.text}">Target ${esc(KPI.formatValue(kpi,kpi.target))}</text>`;
   }
   return body+hit;
 }
@@ -113,7 +153,7 @@ function donutMarks(kpi, view, opts, G){
 function chartSVG(kpi, view, type, W, H, opts){
   opts = opts || {};
   const inner = type==='donut' ? donutMarks(kpi, view, opts, {W,H})
-    : trendMarks(kpi, view, type, {W,H,pL:36,pR:8,pT:8,pB:20});
+    : trendMarks(kpi, view, type, {W,H,pL:36,pR:10,pT:18,pB:20});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet" font-family="'Avenir Next','Segoe UI','Helvetica Neue',sans-serif">${inner}</svg>`;
 }
 
@@ -122,7 +162,7 @@ function exportSVG(kpi, view, type, meta){
   const W=560,H=380,pad=28;
   const d=meta.delta||{cls:'flat',txt:'— vs prior'}, st=meta.status||{cls:'none',txt:'No target'};
   const chart = type==='donut' ? donutMarks(kpi,view,meta.opts||{},{W:W-2*pad,H:210})
-    : trendMarks(kpi,view,type,{W:W-2*pad,H:210,pL:44,pR:12,pT:10,pB:24});
+    : trendMarks(kpi,view,type,{W:W-2*pad,H:210,pL:44,pR:14,pT:22,pB:24});
   const stColor={good:'#0E6E68',watch:'#B9852B',below:'#C0544B',none:'#6E8683'}[st.cls];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'Avenir Next','Segoe UI','Helvetica Neue',sans-serif">
     <rect width="${W}" height="${H}" fill="${C.slide}"/>
