@@ -16,8 +16,8 @@ function test(name, fn) {
 
 console.log('KPI engine');
 
-test('exports 32 KPIs across 4 channels', () => {
-  assert.equal(KPI.KPIS.length, 32);
+test('exports 33 KPIs across 4 channels', () => {
+  assert.equal(KPI.KPIS.length, 33);
   assert.deepEqual([...new Set(KPI.KPIS.map(k => k.channel))].sort(), ['calls','cases','chats','survey']);
 });
 
@@ -130,6 +130,164 @@ test('SLA / abandon rates and survey NPS formulas', () => {
   const surveys = KPI.normalizeRows('survey', surveyRaw, smap);
   assert.equal(KPI.KPI_BY_ID('survey_nps').reduce(surveys), Math.round(100*(1-1)/3));
   assert.ok(KPI.KPI_BY_ID('survey_csat').reduce(surveys) > 50);
+});
+
+test('VoC category grouping: NPS / CSAT / CES formulas', () => {
+  assert.equal(KPI.classifyNps(10), 'promoter');
+  assert.equal(KPI.classifyNps(9), 'promoter');
+  assert.equal(KPI.classifyNps(8), 'passive');
+  assert.equal(KPI.classifyNps(7), 'passive');
+  assert.equal(KPI.classifyNps(6), 'detractor');
+  assert.equal(KPI.classifyNps(0), 'detractor');
+  assert.equal(KPI.classifyCsat(5), 'satisfied');
+  assert.equal(KPI.classifyCsat(4), 'satisfied');
+  assert.equal(KPI.classifyCsat(3), 'not_satisfied');
+  assert.equal(KPI.classifyCes(7), 'easy');
+  assert.equal(KPI.classifyCes(6), 'easy');
+  assert.equal(KPI.classifyCes(5), 'not_easy'); // top-2 box is 6–7, not 5–7
+
+  const raw = [
+    { Date:'2025-01-01', Responded:'Y', NPS:'10', CSAT:'5', CES:'7' }, // prom / sat / easy
+    { Date:'2025-01-01', Responded:'Y', NPS:'9',  CSAT:'4', CES:'6' }, // prom / sat / easy
+    { Date:'2025-01-01', Responded:'Y', NPS:'8',  CSAT:'3', CES:'5' }, // pass / not / not
+    { Date:'2025-01-01', Responded:'Y', NPS:'6',  CSAT:'2', CES:'4' }, // det  / not / not
+    { Date:'2025-01-01', Responded:'Y', NPS:'0',  CSAT:'1', CES:'1' }, // det  / not / not
+  ];
+  const map = KPI.guessMapping('survey', Object.keys(raw[0]));
+  const rows = KPI.normalizeRows('survey', raw, map);
+  assert.equal(rows[0].npsBand, 'promoter');
+  assert.equal(rows[2].npsBand, 'passive');
+  assert.equal(rows[2].cesBand, 'not_easy');
+  assert.equal(rows[2].cesPositive, false);
+
+  // NPS = (2/5)*100 − (2/5)*100 = 0  (passive dilutes)
+  assert.equal(KPI.scoreNps(rows), 0);
+  assert.equal(KPI.KPI_BY_ID('survey_nps').reduce(rows), 0);
+
+  // CSAT = 2 satisfied / 5 = 40%
+  assert.equal(KPI.scoreCsat(rows), 40);
+  assert.equal(KPI.KPI_BY_ID('survey_csat').reduce(rows), 40);
+
+  // CES = 2 easy / 5 = 40%  (score 5 is NOT easy)
+  assert.equal(KPI.scoreCes(rows), 40);
+  assert.equal(KPI.KPI_BY_ID('survey_ces').reduce(rows), 40);
+
+  const npsDist = KPI.npsDistribution(rows);
+  assert.deepEqual(npsDist, { promoters:2, passives:1, detractors:2, responses:5 });
+  const cesDist = KPI.cesDistribution(rows);
+  assert.deepEqual(cesDist, { easy:2, other:3, responses:5 });
+  assert.equal(KPI.avgCes(rows), (7+6+5+4+1)/5);
+});
+
+test('SurveyMonkey question headers map to CES / NPS / CSAT / Agent Knowledge', () => {
+  const headers = [
+    'Date',
+    'Sectigo made it easy for me to resolve my issue.',
+    'How likely is it that you would recommend Sectigo to a friend or colleague?',
+    'How would you rate your experience with your service agent?',
+    'How would you rate the knowledge and expertise of our support team?',
+    'Platform Type',
+  ];
+  const map = KPI.guessMapping('survey', headers);
+  assert.equal(map.created, 'Date');
+  assert.equal(map.ces, 'Sectigo made it easy for me to resolve my issue.');
+  assert.equal(map.nps, 'How likely is it that you would recommend Sectigo to a friend or colleague?');
+  assert.equal(map.csat, 'How would you rate your experience with your service agent?');
+  assert.equal(map.agentKnowledge, 'How would you rate the knowledge and expertise of our support team?');
+});
+
+test('dash "-" is treated as no response', () => {
+  assert.equal(KPI.isNoResponse('-'), true);
+  assert.equal(KPI.parseNum('-'), null);
+  assert.equal(KPI.parseBool('-'), null);
+  const raw = [{
+    Date:'2025-01-01',
+    'Sectigo made it easy for me to resolve my issue.':'-',
+    'How likely is it that you would recommend Sectigo to a friend or colleague?':'-',
+    'How would you rate your experience with your service agent?':'5',
+    'How would you rate the knowledge and expertise of our support team?':'4',
+  }];
+  const map = KPI.guessMapping('survey', Object.keys(raw[0]));
+  const rows = KPI.normalizeRows('survey', raw, map);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].ces, null);
+  assert.equal(rows[0].nps, null);
+  assert.equal(rows[0].csat, 5);
+  assert.equal(rows[0].agentKnowledge, 4);
+  assert.equal(rows[0].agentKnowledgeBand, 'satisfied');
+  assert.equal(KPI.scoreAgentKnowledge(rows), 100);
+});
+
+test('long-format survey rows pivot into CES / NPS / CSAT responses', () => {
+  const longRows = [
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'How likely is it that you would recommend the company to a friend or colleague?',
+      'Open Text Response':'Great', 'Response Option Value - Numeric Value':'10', 'NPS Result':'Promoter',
+      'CES Score':'-', 'CSAT Score':'-', Date:'05/01/2024',
+    },
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'The company made it easy for me to handle my issue.',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'7', 'NPS Result':'-',
+      'CES Score':'7', 'CSAT Score':'-', Date:'05/01/2024',
+    },
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'How would you rate the experience you had with the representative today?',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'5', 'NPS Result':'-',
+      'CES Score':'-', 'CSAT Score':'5', Date:'05/01/2024',
+    },
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'Please tell us more about the reason for your score.',
+      'Open Text Response':'Process was seamless', 'Response Option Value - Numeric Value':'-', 'NPS Result':'-',
+      'CES Score':'-', 'CSAT Score':'-', Date:'05/01/2024',
+    },
+    {
+      Source:'Genesys Cloud', 'Case Number':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'How likely is it that you would recommend the company to a friend or colleague?',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'8', 'NPS Result':'Passive',
+      'CES Score':'-', 'CSAT Score':'-', Date:'05/02/2024',
+    },
+    {
+      Source:'Genesys Cloud', 'Case Number':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'The company made it easy for me to handle my issue.',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'5', 'NPS Result':'-',
+      'CES Score':'5', 'CSAT Score':'-', Date:'05/02/2024',
+    },
+  ];
+  assert.equal(KPI.isLongSurveyFormat(Object.keys(longRows[0])), true);
+  assert.equal(KPI.classifyQuestionMetric(longRows[0]['Question Text']), 'nps');
+  assert.equal(KPI.classifyQuestionMetric(longRows[1]['Question Text']), 'ces');
+  assert.equal(KPI.classifyQuestionMetric(longRows[2]['Question Text']), 'csat');
+  assert.equal(KPI.classifyQuestionMetric(longRows[3]['Question Text']), null);
+
+  const prepared = KPI.prepareSurveyRows(longRows);
+  assert.equal(prepared.longFormat, true);
+  assert.equal(prepared.sourceRows, 6);
+  assert.equal(prepared.rows.length, 2);
+
+  const map = KPI.guessMapping('survey', prepared.headers);
+  const rows = KPI.normalizeRows('survey', prepared.rows, map);
+  assert.equal(rows.length, 2);
+  const first = rows.find(r => r.nps === 10);
+  assert.ok(first);
+  assert.equal(first.ces, 7);
+  assert.equal(first.csat, 5);
+  assert.equal(first.npsBand, 'promoter');
+  assert.equal(first.cesBand, 'easy');
+  assert.equal(first.csatBand, 'satisfied');
+
+  const second = rows.find(r => r.nps === 8);
+  assert.ok(second);
+  assert.equal(second.ces, 5);
+  assert.equal(second.cesBand, 'not_easy');
+  assert.equal(second.npsBand, 'passive');
+
+  assert.equal(KPI.scoreNps(rows), Math.round(100*(1-0)/2)); // 1 promoter, 0 detractors, 1 passive
+  assert.equal(KPI.scoreCes(rows), 50);
+  assert.equal(KPI.scoreCsat(rows), 100);
 });
 
 test('sample cases file loads end-to-end when present', () => {

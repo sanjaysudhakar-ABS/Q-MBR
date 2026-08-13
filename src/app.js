@@ -15,7 +15,7 @@ const CH = {
   calls:  { label:'Calls',  source:'Zoom',        upload:'Zoom Calls export' },
   chats:  { label:'Chats',  source:'Zoom',        upload:'Zoom Chats export' },
   cases:  { label:'Cases',  source:'Salesforce',  upload:'Salesforce Cases export' },
-  survey: { label:'Voice of Customer', source:'SurveyMonkey', upload:'SurveyMonkey export' },
+  survey: { label:'Voice of Customer', source:'Survey export', upload:'Survey export (wide or long format)' },
 };
 const GROUP_ORDER = ['calls','chats','cases','survey'];
 
@@ -35,12 +35,14 @@ const DEF = {
   cases_time_between:'Avg customer→agent reply gap.', cases_emails:'Total emails ÷ total cases.',
   cases_transfer_in:'Cases moved into Tech Support.', cases_transfer_out:'Cases moved out of Tech Support.',
   cases_reopened:'Closed cases reopened on customer reply.', cases_return_rate:'Reopened ÷ offered.',
-  survey_ces:'% who found it easy to resolve their issue.', survey_csat:'Positive surveys ÷ total.',
-  survey_nps:'(Promoters − Detractors) ÷ responses.',
+  survey_ces:'Top-2 box on a 1–7 effort scale: % scoring 6–7 on “Sectigo made it easy for me to resolve my issue.”',
+  survey_csat:'Top-2 box on a 1–5 scale: % scoring 4–5 on “How would you rate your experience with your service agent?”',
+  survey_nps:'% Promoters (9–10) minus % Detractors (0–6) on “How likely is it that you would recommend Sectigo…?”',
+  survey_agent_knowledge:'Top-2 box on a 1–5 scale: % scoring 4–5 on “How would you rate the knowledge and expertise of our support team?”',
 };
 
 function defaultType(kpi){
-  if(kpi.format==='nps') return 'donut';
+  if(kpi.format==='nps' || kpi.id==='survey_ces' || kpi.id==='survey_csat' || kpi.id==='survey_agent_knowledge') return 'donut';
   if(kpi.format==='pct') return 'line';
   if(kpi.format==='hms'||kpi.format==='hours'||kpi.format==='days') return 'area';
   return 'bar';
@@ -142,12 +144,23 @@ function parseTabular(file){
     r.onerror=rej; r.readAsArrayBuffer(file); });
 }
 function ingest(channel, rawRows){
-  const clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
+  let clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
   if(!clean.length){ return { n:0, mapping:null }; }
+  let longNote='';
+  if(channel==='survey'){
+    const prepared=KPI.prepareSurveyRows(clean);
+    clean=prepared.rows;
+    if(!clean.length){ return { n:0, mapping:null }; }
+    if(prepared.longFormat){
+      longNote=` · pivoted ${prepared.sourceRows.toLocaleString()} question rows → ${clean.length.toLocaleString()} responses`;
+    }
+  }
   const headers=Object.keys(clean[0]);
   const inspected=KPI.inspectMapping(channel, headers);
   S.raw[channel]={ headers, rows:clean };
-  return applyChannelMapping(channel, inspected.mapping, { status:false });
+  const result=applyChannelMapping(channel, inspected.mapping, { status:false });
+  if(longNote) result.longNote=longNote;
+  return result;
 }
 function applyChannelMapping(channel, mapping, opts){
   const raw=S.raw[channel];
@@ -193,12 +206,12 @@ function updateEditMappingBtn(){
 async function loadFile(channel, file){
   try{
     setBusy(true);
-    const {n, mapping}=ingest(channel, await parseTabular(file));
+    const {n, mapping, longNote}=ingest(channel, await parseTabular(file));
     const miss = mapping && !mapping.requiredOk ? ` · missing required: ${mapping.missingRequired.join(', ')}` : '';
     const opt = mapping ? ` · ${mapping.optionalMapped}/${mapping.optionalTotal} optional fields mapped` : '';
     const unrec = mapping && mapping.unrecognizedCount ? ` · ${mapping.unrecognizedCount} unrecognized columns` : '';
     const warn = !!(mapping && (!mapping.requiredOk || mapping.unrecognizedCount));
-    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}${unrec}. Open Field mapping to review columns.`, warn);
+    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${longNote||''}${opt}${miss}${unrec}. Open Field mapping to review columns.`, warn);
     S.mapChannel=channel;
     renderMappingView();
     await recomputeAsync();
@@ -247,11 +260,7 @@ function rowMatches(r){
   return true;
 }
 function segRows(channel){ return S.rows[channel].filter(rowMatches); }
-function npsBands(rows){
-  const scored=rows.filter(r=>r.responded===true && r.nps!=null);
-  return { promoters:scored.filter(r=>r.nps>=9).length, passives:scored.filter(r=>r.nps>=7&&r.nps<=8).length,
-    detractors:scored.filter(r=>r.nps<=6).length, responses:scored.length };
-}
+function npsBands(rows){ return KPI.npsDistribution(rows); }
 function buildOptions(){
   const dims=['platformType','issueType','issueSubType'];
   const counts={ platformType:{}, issueType:{}, issueSubType:{} };
@@ -319,6 +328,21 @@ function donutOpts(kpi, view){
     return { comp: view.breakdowns ? view.breakdowns[dim] : null };
   }
   if(kpi.format==='nps') return { bands: npsBands(segRows('survey')) };
+  if(kpi.id==='survey_csat'){
+    const d=KPI.csatDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'CSAT', positiveLabel:'Satisfied (4–5)', otherLabel:'Neutral / Dissatisfied (1–3)',
+      positive:d.satisfied, other:d.other, responses:d.responses } };
+  }
+  if(kpi.id==='survey_ces'){
+    const d=KPI.cesDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'CES', positiveLabel:'Easy (6–7)', otherLabel:'Neutral / Difficult (1–5)',
+      positive:d.easy, other:d.other, responses:d.responses } };
+  }
+  if(kpi.id==='survey_agent_knowledge'){
+    const d=KPI.agentKnowledgeDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'Knowledge', positiveLabel:'Positive (4–5)', otherLabel:'Neutral / Negative (1–3)',
+      positive:d.satisfied, other:d.other, responses:d.responses } };
+  }
   return {};
 }
 function period(view){ const l=view.trend?view.trend.labels:[]; return l.length?`${l[0]} – ${l[l.length-1]}`:'—'; }

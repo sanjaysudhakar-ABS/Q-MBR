@@ -411,7 +411,7 @@ const FIELD_DEFS = {
   ],
   cases: [
     {key:'created', label:'Created date', required:true,
-      synonyms:['created date','created','opened','open date','date opened','created on','date']},
+      synonyms:['created date','created','opened','opened on','open date','date opened','created on','date']},
     {key:'closed', label:'Closed date', required:false,
       synonyms:['closed date','closed','resolved','resolution date','close date','date closed','closed on']},
     {key:'status', label:'Case status', required:false,
@@ -438,25 +438,73 @@ const FIELD_DEFS = {
     {key:'created', label:'Survey / response date', required:true,
       synonyms:['date','sent date','response date','survey date','created','submitted','timestamp','responded date']},
     {key:'responded', label:'Responded (Y/N)', required:false,
-      synonyms:['responded','response','completed','answered','did respond']},
-    {key:'cesPositive', label:'CES positive (Y/N) — "made it easy"', required:false,
-      synonyms:['ces positive','effort positive','made it easy','ces agree','easy']},
-    {key:'ces', label:'CES raw score — if not pre-classified', required:false,
-      synonyms:['ces','ces score','effort score','customer effort','ces (1-7)','ces (1-5)']},
-    {key:'csatPositive', label:'CSAT positive (Y/N)', required:false,
-      synonyms:['csat positive','satisfied','positive survey','csat agree']},
-    {key:'csat', label:'CSAT raw score — if not pre-classified', required:false,
-      synonyms:['csat','csat score','satisfaction','sat score','csat (1-5)']},
-    {key:'nps', label:'NPS score (0-10)', required:false,
-      synonyms:['nps','nps score','net promoter','recommend score','nps (0-10)']},
+      synonyms:['responded','did respond','completed survey','survey completed']},
+    /* Raw score columns first so full question-text headers map here (not to Y/N flags). */
+    {key:'ces', label:'CES raw score (1–7) — easy = 6–7', required:false,
+      synonyms:[
+        'ces','ces score','effort score','customer effort','ces (1-7)','ces (1-5)',
+        'sectigo made it easy for me to resolve my issue',
+        'the company made it easy for me to handle my issue',
+        'made it easy for me to resolve my issue',
+        'made it easy for me to handle my issue',
+        'made it easy for me to resolve',
+        'made it easy for me to handle',
+        'made it easy',
+        'resolve my issue',
+        'handle my issue',
+      ]},
+    {key:'nps', label:'NPS score (0–10) — promoters 9–10, passives 7–8, detractors 0–6', required:false,
+      synonyms:[
+        'nps','nps score','net promoter','recommend score','nps (0-10)',
+        'how likely is it that you would recommend sectigo to a friend or colleague',
+        'how likely is it that you would recommend the company to a friend or colleague',
+        'recommend sectigo to a friend or colleague',
+        'recommend the company to a friend or colleague',
+        'recommend sectigo',
+        'recommend the company',
+        'recommend to a friend or colleague',
+        'friend or colleague',
+      ]},
+    {key:'csat', label:'CSAT raw score (1–5) — satisfied = 4–5', required:false,
+      synonyms:[
+        'csat','csat score','satisfaction','sat score','csat (1-5)',
+        'how would you rate your experience with your service agent',
+        'how would you rate the experience you had with the representative today',
+        'experience with your service agent',
+        'experience you had with the representative',
+        'rate your experience with your service agent',
+        'rate the experience you had with the representative',
+        'service agent',
+        'representative today',
+      ]},
+    {key:'agentKnowledge', label:'Agent knowledge score (1–5) — positive = 4–5', required:false,
+      synonyms:[
+        'agent knowledge','knowledge score','agent expertise','support knowledge',
+        'how would you rate the knowledge and expertise of our support team',
+        'knowledge and expertise of our support team',
+        'knowledge and expertise',
+        'expertise of our support team',
+      ]},
+    {key:'cesPositive', label:'CES positive (Y/N) — pre-classified easy', required:false,
+      synonyms:['ces positive','effort positive','ces agree']},
+    {key:'csatPositive', label:'CSAT positive (Y/N) — pre-classified satisfied', required:false,
+      synonyms:['csat positive','positive survey','csat agree']},
     ...CLASS_FIELDS,
   ],
 };
 
 /* ---------- parsing helpers ---------- */
+function isNoResponse(v){
+  if (v === '' || v == null) return true;
+  const s = String(v).trim();
+  if (!s) return true;
+  const low = s.toLowerCase();
+  // SurveyMonkey / Sectigo exports use "-" for no response from the customer.
+  return s === '-' || low === '—' || low === '–' || low === 'n/a' || low === 'na' || low === 'null' || low === 'none';
+}
 function parseDateVal(v){
   if (v instanceof Date && !isNaN(v)) return v;
-  if (v === '' || v == null) return null;
+  if (isNoResponse(v)) return null;
   if (typeof v === 'number'){
     const d = new Date(Math.round((v-25569)*86400*1000));
     return isNaN(d) ? null : d;
@@ -475,7 +523,7 @@ function parseDateVal(v){
 const TRUE_WORDS  = ['y','yes','true','1','met','pass','passed','on time','within sla','responded','complete','completed','positive','agree','easy','reopened','offered','handled','answered','abandoned','overflowed'];
 const FALSE_WORDS = ['n','no','false','0','miss','missed','breached','not met','fail','failed','negative','disagree'];
 function parseBool(v){
-  if (v === '' || v == null) return null;
+  if (isNoResponse(v)) return null;
   const s = String(v).trim().toLowerCase();
   if (TRUE_WORDS.includes(s)) return true;
   if (FALSE_WORDS.includes(s)) return false;
@@ -483,9 +531,164 @@ function parseBool(v){
   return null;
 }
 function parseNum(v){
-  if (v === '' || v == null) return null;
+  if (isNoResponse(v)) return null;
   const n = parseFloat(String(v).replace(/[, ]/g,''));
   return isNaN(n) ? null : n;
+}
+
+/* ---------- long-format survey pivot (one row per question → one row per response) ---------- */
+const LONG_SURVEY_QUESTION_SYNONYMS = [
+  'question text','question','question name','survey question','question title',
+];
+const LONG_SURVEY_VALUE_SYNONYMS = [
+  'response option value - numeric value','response option value numeric value',
+  'numeric value','response option value','response value','answer value','option value',
+];
+const LONG_SURVEY_CASE_SYNONYMS = [
+  'case number','case id','case','response id','survey response id','surveyed record id',
+];
+const LONG_SURVEY_DATE_SYNONYMS = [
+  'date','response date','survey date','submitted','created','completed date','timestamp',
+];
+const QUESTION_METRIC_RULES = [
+  { key:'nps', patterns:[/recommend .*(friend|colleague)/i, /net promoter/i] },
+  { key:'ces', patterns:[/made it easy/i, /handle my issue/i, /resolve my issue/i] },
+  { key:'csat', patterns:[
+    /experience .*(service agent|representative)/i,
+    /rate (your|the) experience/i,
+  ]},
+  { key:'agentKnowledge', patterns:[/knowledge and expertise/i, /expertise of (our )?support/i] },
+];
+
+function findHeaderBySynonyms(headers, synonyms){
+  const syns = synonyms.map(s => s.toLowerCase());
+  for (const h of headers){
+    const hl = h.trim().toLowerCase();
+    if (syns.includes(hl)) return h;
+  }
+  for (const h of headers){
+    const hl = h.trim().toLowerCase();
+    for (const s of syns){
+      if (s.length >= 10 && hl.includes(s)) return h;
+      if (s.length >= 5 && s.length < 10){
+        const re = new RegExp(`(?:^|[^a-z0-9])${s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?:$|[^a-z0-9])`);
+        if (re.test(hl)) return h;
+      }
+    }
+  }
+  return '';
+}
+function isLongSurveyFormat(headers){
+  if (!headers || !headers.length) return false;
+  const q = findHeaderBySynonyms(headers, LONG_SURVEY_QUESTION_SYNONYMS);
+  const v = findHeaderBySynonyms(headers, LONG_SURVEY_VALUE_SYNONYMS);
+  return !!(q && v);
+}
+function classifyQuestionMetric(questionText){
+  const q = String(questionText || '').trim();
+  if (!q || isNoResponse(q)) return null;
+  // Open-text follow-ups are not scored metrics.
+  if (/tell us more|reason for your score|additional comments|^comments$|open text/i.test(q)) return null;
+  for (const rule of QUESTION_METRIC_RULES){
+    if (rule.patterns.some(re => re.test(q))) return rule.key;
+  }
+  return null;
+}
+function npsLabelToScore(label){
+  const s = String(label || '').trim().toLowerCase();
+  if (!s || isNoResponse(s)) return null;
+  if (s.includes('promoter')) return 10;
+  if (s.includes('passive')) return 8;
+  if (s.includes('detractor')) return 3;
+  return null;
+}
+/* Collapse long survey exports (Source / Case / Question Text / Numeric Value / …)
+   into wide rows with Date, CES, CSAT, NPS, Agent Knowledge for normalizeRows. */
+function pivotLongSurvey(rawRows){
+  const rowsIn = (rawRows || []).filter(r => Object.values(r).some(v => String(v).trim() !== ''));
+  if (!rowsIn.length) return [];
+  const headers = Object.keys(rowsIn[0]);
+  const qCol = findHeaderBySynonyms(headers, LONG_SURVEY_QUESTION_SYNONYMS);
+  const vCol = findHeaderBySynonyms(headers, LONG_SURVEY_VALUE_SYNONYMS);
+  if (!qCol || !vCol) return rowsIn;
+
+  const dateCol = findHeaderBySynonyms(headers, LONG_SURVEY_DATE_SYNONYMS);
+  const caseCol = findHeaderBySynonyms(headers, LONG_SURVEY_CASE_SYNONYMS);
+  const npsResultCol = findHeaderBySynonyms(headers, ['nps result','nps category','nps band','nps label']);
+  const cesScoreCol = findHeaderBySynonyms(headers, ['ces score']);
+  const csatScoreCol = findHeaderBySynonyms(headers, ['csat score']);
+  const sourceCol = findHeaderBySynonyms(headers, ['source','platform type','channel']);
+  const surveyNameCol = findHeaderBySynonyms(headers, ['survey name','survey title']);
+
+  const groups = new Map();
+  rowsIn.forEach((row, idx) => {
+    const caseId = caseCol ? String(row[caseCol] ?? '').trim() : '';
+    const date = dateCol ? String(row[dateCol] ?? '').trim() : '';
+    const survey = surveyNameCol ? String(row[surveyNameCol] ?? '').trim() : '';
+    const key = (caseId || survey || 'row') + '||' + (date || String(idx));
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  });
+
+  const wide = [];
+  for (const [, group] of groups){
+    const first = group[0];
+    const out = {
+      Date: dateCol ? first[dateCol] : '',
+      'Case ID': caseCol ? first[caseCol] : '',
+      Responded: 'Y',
+      CES: '',
+      CSAT: '',
+      NPS: '',
+      'Agent Knowledge': '',
+      'Platform Type': sourceCol ? first[sourceCol] : '',
+      'Issue Type': '',
+      'Issue Sub-Type': '',
+    };
+
+    const takeFirstNum = (col) => {
+      if (!col) return null;
+      for (const r of group){
+        const n = parseNum(r[col]);
+        if (n != null) return n;
+      }
+      return null;
+    };
+    const cesWide = takeFirstNum(cesScoreCol);
+    const csatWide = takeFirstNum(csatScoreCol);
+    if (cesWide != null) out.CES = cesWide;
+    if (csatWide != null) out.CSAT = csatWide;
+
+    for (const r of group){
+      const metric = classifyQuestionMetric(r[qCol]);
+      if (!metric) continue;
+      let val = parseNum(r[vCol]);
+      if (val == null && metric === 'nps' && npsResultCol){
+        val = npsLabelToScore(r[npsResultCol]);
+      }
+      if (val == null) continue;
+      if (metric === 'ces' && out.CES === '') out.CES = val;
+      else if (metric === 'csat' && out.CSAT === '') out.CSAT = val;
+      else if (metric === 'nps' && out.NPS === '') out.NPS = val;
+      else if (metric === 'agentKnowledge' && out['Agent Knowledge'] === '') out['Agent Knowledge'] = val;
+    }
+
+    if (out.CES !== '' || out.CSAT !== '' || out.NPS !== '' || out['Agent Knowledge'] !== ''){
+      wide.push(out);
+    }
+  }
+  return wide;
+}
+function prepareSurveyRows(rawRows){
+  const clean = (rawRows || []).filter(r => Object.values(r).some(v => String(v).trim() !== ''));
+  if (!clean.length) return { rows:[], headers:[], longFormat:false, sourceRows:0 };
+  const headers = Object.keys(clean[0]);
+  if (!isLongSurveyFormat(headers)){
+    return { rows:clean, headers, longFormat:false, sourceRows:clean.length };
+  }
+  const pivoted = pivotLongSurvey(clean);
+  const wideHeaders = pivoted.length ? Object.keys(pivoted[0]) : ['Date','CES','CSAT','NPS','Agent Knowledge'];
+  return { rows:pivoted, headers:wideHeaders, longFormat:true, sourceRows:clean.length };
 }
 
 /* ---------- auto-map headers -> fields for one channel ---------- */
@@ -494,12 +697,22 @@ function guessMapping(channel, headers){
   const used = new Set(), map = {};
   for (const def of defs){
     let found = '';
+    // 1) Exact header match (case-insensitive)
     for (const h of headers){ if(used.has(h)) continue;
       if (def.synonyms.includes(h.trim().toLowerCase())){ found=h; break; } }
+    // 2) Substring match — only for longer phrases so short tokens like
+    //    "csat" / "nps" / "ces" do not steal "CSAT Positive" etc.
+    //    Also allow whole-word matches for medium tokens (e.g. "opened").
     if (!found) for (const h of headers){ if(used.has(h)) continue;
-      if (def.synonyms.some(s=>h.trim().toLowerCase()===s)){ found=h; break; } }
-    if (!found) for (const h of headers){ if(used.has(h)) continue;
-      if (def.synonyms.some(s=>h.trim().toLowerCase().includes(s))){ found=h; break; } }
+      const hl=h.trim().toLowerCase();
+      if (def.synonyms.some(s=>{
+        if (s.length >= 10 && hl.includes(s)) return true;
+        if (s.length >= 5 && s.length < 10){
+          const re = new RegExp(`(?:^|[^a-z0-9])${s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?:$|[^a-z0-9])`);
+          return re.test(hl);
+        }
+        return false;
+      })){ found=h; break; } }
     if (found) used.add(found);
     map[def.key] = found;
   }
@@ -593,7 +806,30 @@ function normalizeRows(channel, rawRows, mapping){
       t.csatPositive= parseBool(get(row,'csatPositive'));
       t.csat        = parseNum(get(row,'csat'));
       t.nps         = parseNum(get(row,'nps'));
-      if (t.responded == null) t.responded = (t.cesPositive!=null || t.ces!=null || t.csatPositive!=null || t.csat!=null || t.nps!=null);
+      t.agentKnowledge = parseNum(get(row,'agentKnowledge'));
+      if (t.responded == null) {
+        t.responded = (t.cesPositive!=null || t.ces!=null || t.csatPositive!=null || t.csat!=null || t.nps!=null || t.agentKnowledge!=null);
+      }
+
+      /* Voice of Customer category grouping (see VOC thresholds).
+         Raw scores win when present; otherwise use pre-classified Y/N flags. */
+      if (t.ces != null){
+        t.cesBand = classifyCes(t.ces);
+        t.cesPositive = t.cesBand === 'easy';
+      } else if (t.cesPositive != null){
+        t.cesBand = t.cesPositive ? 'easy' : 'not_easy';
+      } else t.cesBand = null;
+
+      if (t.csat != null){
+        t.csatBand = classifyCsat(t.csat);
+        t.csatPositive = t.csatBand === 'satisfied';
+      } else if (t.csatPositive != null){
+        t.csatBand = t.csatPositive ? 'satisfied' : 'not_satisfied';
+      } else t.csatBand = null;
+
+      t.npsBand = classifyNps(t.nps);
+      /* Agent Knowledge uses the same 1–5 top-2 box as CSAT (4–5 positive). */
+      t.agentKnowledgeBand = t.agentKnowledge == null ? null : classifyCsat(t.agentKnowledge);
     }
     return t;
   }).filter(t => t.time instanceof Date && !isNaN(t.time));
@@ -614,6 +850,100 @@ function hourDiff(a,b){ return (b-a)/3600000; }        // hours
 // treat a call/chat as "offered" when the offered flag is true OR unmapped (every row counts)
 const isOffered = r => r.offered !== false;
 const isHandled = r => r.handled === true || (r.handled==null && r.abandoned!==true);
+
+/* ============================================================================
+   VOICE OF CUSTOMER — category grouping + formulas
+   NPS  (0–10): Promoters 9–10 · Passives 7–8 · Detractors 0–6
+                NPS = %Promoters − %Detractors  (integer −100…+100)
+   CSAT (1–5):  Satisfied 4–5 · else Neutral/Dissatisfied
+                CSAT% = Satisfied ÷ respondents × 100  (top-2 box)
+   CES  (1–7):  Easy 6–7 · else Neutral/Difficult
+                CES%  = Easy ÷ respondents × 100  (top-2 box)
+============================================================================ */
+const VOC = {
+  npsPromoterMin: 9,
+  npsPassiveMin: 7,
+  csatSatisfiedMin: 4,
+  cesEasyMin: 6,
+};
+function classifyNps(score){
+  if (score == null || isNaN(score)) return null;
+  if (score >= VOC.npsPromoterMin) return 'promoter';
+  if (score >= VOC.npsPassiveMin) return 'passive';
+  return 'detractor';
+}
+function classifyCsat(score){
+  if (score == null || isNaN(score)) return null;
+  return score >= VOC.csatSatisfiedMin ? 'satisfied' : 'not_satisfied';
+}
+function classifyCes(score){
+  if (score == null || isNaN(score)) return null;
+  return score >= VOC.cesEasyMin ? 'easy' : 'not_easy';
+}
+function surveyRespondents(rows, bandKey){
+  return rows.filter(r => r.responded === true && r[bandKey] != null);
+}
+function scoreNps(rows){
+  const d = surveyRespondents(rows, 'npsBand');
+  if (!d.length) return null;
+  const prom = d.filter(r => r.npsBand === 'promoter').length;
+  const det  = d.filter(r => r.npsBand === 'detractor').length;
+  // Passives count in the denominator only — they dilute toward zero.
+  return 100 * (prom - det) / d.length;
+}
+function scoreCsat(rows){
+  const d = surveyRespondents(rows, 'csatBand');
+  if (!d.length) return null;
+  return 100 * d.filter(r => r.csatBand === 'satisfied').length / d.length;
+}
+function scoreCes(rows){
+  const d = surveyRespondents(rows, 'cesBand');
+  if (!d.length) return null;
+  return 100 * d.filter(r => r.cesBand === 'easy').length / d.length;
+}
+function scoreAgentKnowledge(rows){
+  const d = surveyRespondents(rows, 'agentKnowledgeBand');
+  if (!d.length) return null;
+  return 100 * d.filter(r => r.agentKnowledgeBand === 'satisfied').length / d.length;
+}
+function avgCes(rows){
+  const d = rows.filter(r => r.responded === true && r.ces != null);
+  if (!d.length) return null;
+  return avg(d.map(r => r.ces));
+}
+function npsDistribution(rows){
+  const d = surveyRespondents(rows, 'npsBand');
+  return {
+    promoters: d.filter(r => r.npsBand === 'promoter').length,
+    passives:  d.filter(r => r.npsBand === 'passive').length,
+    detractors:d.filter(r => r.npsBand === 'detractor').length,
+    responses: d.length,
+  };
+}
+function csatDistribution(rows){
+  const d = surveyRespondents(rows, 'csatBand');
+  return {
+    satisfied: d.filter(r => r.csatBand === 'satisfied').length,
+    other:     d.filter(r => r.csatBand === 'not_satisfied').length,
+    responses: d.length,
+  };
+}
+function cesDistribution(rows){
+  const d = surveyRespondents(rows, 'cesBand');
+  return {
+    easy: d.filter(r => r.cesBand === 'easy').length,
+    other:d.filter(r => r.cesBand === 'not_easy').length,
+    responses: d.length,
+  };
+}
+function agentKnowledgeDistribution(rows){
+  const d = surveyRespondents(rows, 'agentKnowledgeBand');
+  return {
+    satisfied: d.filter(r => r.agentKnowledgeBand === 'satisfied').length,
+    other:     d.filter(r => r.agentKnowledgeBand === 'not_satisfied').length,
+    responses: d.length,
+  };
+}
 
 /* ============================================================================
    KPI CATALOG — 31 KPIs from BRD §4, grouped by channel
@@ -684,34 +1014,15 @@ const KPIS = [
   { id:'cases_return_rate', channel:'cases', label:'Return Rate %', unit:'reopened ÷ offered', format:'pct', higherBetter:false, target:5,
     reduce: rows => rows.length ? 100*count(rows,r=>r.reopened===true)/rows.length : null },
 
-  /* ---------- 4.3 SURVEY (CSAT / CES / NPS) ---------- */
-  { id:'survey_ces', channel:'survey', label:'Customer Effort Score (CES %)', unit:'"made it easy"', format:'pct', higherBetter:true, target:80,
-    reduce: rows => {
-      const resp = rows.filter(r=>r.responded===true);
-      if (resp.some(r=>r.cesPositive!=null)){
-        const d = resp.filter(r=>r.cesPositive!=null); if(!d.length) return null;
-        return 100*d.filter(r=>r.cesPositive===true).length/d.length;
-      }
-      const d = resp.filter(r=>r.ces!=null); if(!d.length) return null;   // fallback: raw >=5 on 1-7 = positive
-      return 100*d.filter(r=>r.ces>=5).length/d.length;
-    } },
-  { id:'survey_csat', channel:'survey', label:'Customer Satisfaction (CSAT %)', unit:'positive ÷ total', format:'pct', higherBetter:true, target:85,
-    reduce: rows => {
-      const resp = rows.filter(r=>r.responded===true);
-      if (resp.some(r=>r.csatPositive!=null)){
-        const d = resp.filter(r=>r.csatPositive!=null); if(!d.length) return null;
-        return 100*d.filter(r=>r.csatPositive===true).length/d.length;
-      }
-      const d = resp.filter(r=>r.csat!=null); if(!d.length) return null;  // fallback: >=4 on 1-5 = positive
-      return 100*d.filter(r=>r.csat>=4).length/d.length;
-    } },
-  { id:'survey_nps', channel:'survey', label:'Net Promoter Score (NPS)', unit:'promoters − detractors', format:'nps', higherBetter:true,
-    reduce: rows => {
-      const d = rows.filter(r=>r.responded===true && r.nps!=null);
-      if (!d.length) return null;
-      const prom=d.filter(r=>r.nps>=9).length, det=d.filter(r=>r.nps<=6).length;
-      return 100*(prom-det)/d.length;
-    } },
+  /* ---------- 4.3 SURVEY (CSAT / CES / NPS) — Voice of Customer ---------- */
+  { id:'survey_ces', channel:'survey', label:'Customer Effort Score (CES %)', unit:'easy (6–7) ÷ respondents', format:'pct', higherBetter:true, target:80,
+    reduce: scoreCes },
+  { id:'survey_csat', channel:'survey', label:'Customer Satisfaction (CSAT %)', unit:'satisfied (4–5) ÷ respondents', format:'pct', higherBetter:true, target:85,
+    reduce: scoreCsat },
+  { id:'survey_nps', channel:'survey', label:'Net Promoter Score (NPS)', unit:'% promoters − % detractors', format:'nps', higherBetter:true,
+    reduce: scoreNps },
+  { id:'survey_agent_knowledge', channel:'survey', label:'Agent Knowledge %', unit:'positive (4–5) ÷ respondents', format:'pct', higherBetter:true, target:85,
+    reduce: scoreAgentKnowledge },
 ];
 
 const KPIS_BY_CHANNEL = channel => KPIS.filter(k=>k.channel===channel);
@@ -826,6 +1137,10 @@ const API = {
   guessMapping, describeMapping, inspectMapping, normalizeRows, computeKpi, formatValue, axisValue, autoGrain,
   grainKey, grainLabel,
   parseDateVal, parseBool, parseNum,
+  VOC, classifyNps, classifyCsat, classifyCes,
+  scoreNps, scoreCsat, scoreCes, scoreAgentKnowledge, avgCes,
+  npsDistribution, csatDistribution, cesDistribution, agentKnowledgeDistribution,
+  isNoResponse, isLongSurveyFormat, classifyQuestionMetric, pivotLongSurvey, prepareSurveyRows,
 };
 root.KPI = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
@@ -970,6 +1285,18 @@ function donutMarks(kpi, view, opts, G){
     [['Promoters',b.promoters,BANDS.good],['Passives',b.passives,BANDS.neutral],['Detractors',b.detractors,BANDS.bad]].forEach(([l,v,col])=>{
       const pct=Math.round(v/total*100);
       body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${l} · ${v.toLocaleString()} (${pct}%)</text>`; ly+=18; });
+  } else if(opts.catBands && opts.catBands.responses>0){
+    // CES / CSAT category distribution (top-2 box vs rest)
+    const b=opts.catBands, total=b.responses||1; let a0=-Math.PI/2;
+    [[b.positiveLabel,b.positive,BANDS.good],[b.otherLabel,b.other,BANDS.neutral]].forEach(([l,v,col])=>{
+      const a1=a0+(v/total)*2*Math.PI; body+=arc(a0,a1,col,0.03); const [hx,hy]=p((a0+a1)/2,r);
+      hit+=`<circle class="hit" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(ring/2).toFixed(1)}" fill="transparent" data-l="${esc(l)}" data-v="${v.toLocaleString()}"/>`; a0=a1; });
+    body+=`<text x="${cx.toFixed(1)}" y="${(cy+2).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="${C.ink}">${view.headline==null?'—':esc(KPI.formatValue(kpi,view.headline))}</text>`;
+    body+=`<text x="${cx.toFixed(1)}" y="${(cy+16).toFixed(1)}" text-anchor="middle" font-size="9" fill="${C.muted}">${esc(b.headlineLabel||'')}</text>`;
+    let lx=cx+r+ring/2+16, ly=cy-16;
+    [[b.positiveLabel,b.positive,BANDS.good],[b.otherLabel,b.other,BANDS.neutral]].forEach(([l,v,col])=>{
+      const pct=Math.round(v/total*100);
+      body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${esc(l)} · ${v.toLocaleString()} (${pct}%)</text>`; ly+=18; });
   } else {
     // radial gauge of the headline value within a sensible range
     const val=view.headline;
@@ -1055,7 +1382,7 @@ const CH = {
   calls:  { label:'Calls',  source:'Zoom',        upload:'Zoom Calls export' },
   chats:  { label:'Chats',  source:'Zoom',        upload:'Zoom Chats export' },
   cases:  { label:'Cases',  source:'Salesforce',  upload:'Salesforce Cases export' },
-  survey: { label:'Voice of Customer', source:'SurveyMonkey', upload:'SurveyMonkey export' },
+  survey: { label:'Voice of Customer', source:'Survey export', upload:'Survey export (wide or long format)' },
 };
 const GROUP_ORDER = ['calls','chats','cases','survey'];
 
@@ -1075,12 +1402,14 @@ const DEF = {
   cases_time_between:'Avg customer→agent reply gap.', cases_emails:'Total emails ÷ total cases.',
   cases_transfer_in:'Cases moved into Tech Support.', cases_transfer_out:'Cases moved out of Tech Support.',
   cases_reopened:'Closed cases reopened on customer reply.', cases_return_rate:'Reopened ÷ offered.',
-  survey_ces:'% who found it easy to resolve their issue.', survey_csat:'Positive surveys ÷ total.',
-  survey_nps:'(Promoters − Detractors) ÷ responses.',
+  survey_ces:'Top-2 box on a 1–7 effort scale: % scoring 6–7 on “Sectigo made it easy for me to resolve my issue.”',
+  survey_csat:'Top-2 box on a 1–5 scale: % scoring 4–5 on “How would you rate your experience with your service agent?”',
+  survey_nps:'% Promoters (9–10) minus % Detractors (0–6) on “How likely is it that you would recommend Sectigo…?”',
+  survey_agent_knowledge:'Top-2 box on a 1–5 scale: % scoring 4–5 on “How would you rate the knowledge and expertise of our support team?”',
 };
 
 function defaultType(kpi){
-  if(kpi.format==='nps') return 'donut';
+  if(kpi.format==='nps' || kpi.id==='survey_ces' || kpi.id==='survey_csat' || kpi.id==='survey_agent_knowledge') return 'donut';
   if(kpi.format==='pct') return 'line';
   if(kpi.format==='hms'||kpi.format==='hours'||kpi.format==='days') return 'area';
   return 'bar';
@@ -1182,12 +1511,23 @@ function parseTabular(file){
     r.onerror=rej; r.readAsArrayBuffer(file); });
 }
 function ingest(channel, rawRows){
-  const clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
+  let clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
   if(!clean.length){ return { n:0, mapping:null }; }
+  let longNote='';
+  if(channel==='survey'){
+    const prepared=KPI.prepareSurveyRows(clean);
+    clean=prepared.rows;
+    if(!clean.length){ return { n:0, mapping:null }; }
+    if(prepared.longFormat){
+      longNote=` · pivoted ${prepared.sourceRows.toLocaleString()} question rows → ${clean.length.toLocaleString()} responses`;
+    }
+  }
   const headers=Object.keys(clean[0]);
   const inspected=KPI.inspectMapping(channel, headers);
   S.raw[channel]={ headers, rows:clean };
-  return applyChannelMapping(channel, inspected.mapping, { status:false });
+  const result=applyChannelMapping(channel, inspected.mapping, { status:false });
+  if(longNote) result.longNote=longNote;
+  return result;
 }
 function applyChannelMapping(channel, mapping, opts){
   const raw=S.raw[channel];
@@ -1233,12 +1573,12 @@ function updateEditMappingBtn(){
 async function loadFile(channel, file){
   try{
     setBusy(true);
-    const {n, mapping}=ingest(channel, await parseTabular(file));
+    const {n, mapping, longNote}=ingest(channel, await parseTabular(file));
     const miss = mapping && !mapping.requiredOk ? ` · missing required: ${mapping.missingRequired.join(', ')}` : '';
     const opt = mapping ? ` · ${mapping.optionalMapped}/${mapping.optionalTotal} optional fields mapped` : '';
     const unrec = mapping && mapping.unrecognizedCount ? ` · ${mapping.unrecognizedCount} unrecognized columns` : '';
     const warn = !!(mapping && (!mapping.requiredOk || mapping.unrecognizedCount));
-    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}${unrec}. Open Field mapping to review columns.`, warn);
+    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${longNote||''}${opt}${miss}${unrec}. Open Field mapping to review columns.`, warn);
     S.mapChannel=channel;
     renderMappingView();
     await recomputeAsync();
@@ -1287,11 +1627,7 @@ function rowMatches(r){
   return true;
 }
 function segRows(channel){ return S.rows[channel].filter(rowMatches); }
-function npsBands(rows){
-  const scored=rows.filter(r=>r.responded===true && r.nps!=null);
-  return { promoters:scored.filter(r=>r.nps>=9).length, passives:scored.filter(r=>r.nps>=7&&r.nps<=8).length,
-    detractors:scored.filter(r=>r.nps<=6).length, responses:scored.length };
-}
+function npsBands(rows){ return KPI.npsDistribution(rows); }
 function buildOptions(){
   const dims=['platformType','issueType','issueSubType'];
   const counts={ platformType:{}, issueType:{}, issueSubType:{} };
@@ -1359,6 +1695,21 @@ function donutOpts(kpi, view){
     return { comp: view.breakdowns ? view.breakdowns[dim] : null };
   }
   if(kpi.format==='nps') return { bands: npsBands(segRows('survey')) };
+  if(kpi.id==='survey_csat'){
+    const d=KPI.csatDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'CSAT', positiveLabel:'Satisfied (4–5)', otherLabel:'Neutral / Dissatisfied (1–3)',
+      positive:d.satisfied, other:d.other, responses:d.responses } };
+  }
+  if(kpi.id==='survey_ces'){
+    const d=KPI.cesDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'CES', positiveLabel:'Easy (6–7)', otherLabel:'Neutral / Difficult (1–5)',
+      positive:d.easy, other:d.other, responses:d.responses } };
+  }
+  if(kpi.id==='survey_agent_knowledge'){
+    const d=KPI.agentKnowledgeDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'Knowledge', positiveLabel:'Positive (4–5)', otherLabel:'Neutral / Negative (1–3)',
+      positive:d.satisfied, other:d.other, responses:d.responses } };
+  }
   return {};
 }
 function period(view){ const l=view.trend?view.trend.labels:[]; return l.length?`${l[0]} – ${l[l.length-1]}`:'—'; }
