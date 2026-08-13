@@ -1,0 +1,11 @@
+{
+  "name": "Q-MBR Support KPI Board",
+  "install": "npm run build",
+  "terminals": [
+    {
+      "name": "dev-server",
+      "command": "npx --yes serve -l 3000 ."
+    }
+  ],
+  "ports": [3000]
+}
