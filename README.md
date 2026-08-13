@@ -67,9 +67,13 @@ SurveyMonkey question columns map automatically:
 
 Values of `-` in the export are treated as no response. Donut charts show the category mix.
 
-**Long-format exports** (one row per question, with `Question Text` + numeric value) are
-detected automatically and pivoted by Case Number / Date into one response row before
-scoring.
+**Long-format exports** (one row per question/metric for a Case ID, with a response
+value column) are detected automatically. Transform:
+
+1. Group rows by **Case ID**
+2. For each row, identify the metric from **Question Text** (or a **Metric** column)
+3. Take the **Response Value** / numeric value into CES, NPS, CSAT, or Agent Knowledge
+4. Score the resulting one-row-per-case responses
 
 The **Metric catalog** tab lists every metric with its definition, source, grain,
 output, and an editable **Target**.

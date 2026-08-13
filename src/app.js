@@ -61,6 +61,7 @@ const S = {
   mappings:{},
   targets:{},
   mapChannel:'',
+  surveyTransform:null,
   search:'',
 };
 const WINDOW = { daily:30, weekly:16, monthly:12, quarterly:8, annual:5 };
@@ -150,9 +151,10 @@ function ingest(channel, rawRows){
   if(channel==='survey'){
     const prepared=KPI.prepareSurveyRows(clean);
     clean=prepared.rows;
+    S.surveyTransform=prepared.meta||null;
     if(!clean.length){ return { n:0, mapping:null }; }
-    if(prepared.longFormat){
-      longNote=` · pivoted ${prepared.sourceRows.toLocaleString()} question rows → ${clean.length.toLocaleString()} responses`;
+    if(prepared.longFormat && prepared.meta){
+      longNote=` · Case ID + question transform: ${prepared.meta.sourceRows.toLocaleString()} question rows → ${prepared.meta.responseRows.toLocaleString()} cases`;
     }
   }
   const headers=Object.keys(clean[0]);
@@ -242,6 +244,7 @@ function clearData(){
   S.map={ calls:null, chats:null, cases:null, survey:null };
   S.mappings={}; S.views={}; S.win={};
   S.mapChannel='';
+  S.surveyTransform=null;
   S.filters={ platformType:'__ALL__', issueType:'__ALL__', issueSubType:'__ALL__' };
   S.search='';
   const search=document.getElementById('metric-search'); if(search) search.value='';
@@ -543,11 +546,23 @@ function renderMappingView(){
         <ul class="map-list">${m.unrecognizedHeaders.map(h=>`<li class="map-row unrecognized"><span class="map-header">${esc(h)}</span></li>`).join('')}</ul></div>`
     : '';
   const fields=(m.fields||[]).map(f=>fieldRowHtml(ch, f, headers, mapping)).join('');
+  let transformNote='';
+  if(ch==='survey' && S.surveyTransform){
+    const t=S.surveyTransform;
+    transformNote=`<div class="map-unrec"><div class="map-unrec-title">Case ID + question transform</div>
+      <p style="margin:0 0 6px;font-size:11.5px;color:var(--muted);line-height:1.4;">
+        Grouped by <b>${esc(t.caseColumn||'Case ID')}</b>.
+        Each row’s ${t.metricColumn?`metric (<b>${esc(t.metricColumn)}</b>) / `:''}question${t.questionColumn?` (<b>${esc(t.questionColumn)}</b>)`:''}
+        maps its response value (<b>${esc(t.valueColumn||'Response Value')}</b>) into CES / NPS / CSAT / Agent Knowledge.
+        ${t.sourceRows.toLocaleString()} question rows → ${t.responseRows.toLocaleString()} cases
+        (${t.mappedQuestionRows.toLocaleString()} scored question rows).
+      </p></div>`;
+  }
   grid.innerHTML=`<div class="map-card ${cls}" data-ch="${esc(ch)}">
     <div class="map-card-head"><h4>${esc(ch==='survey'?'Voice of Customer':CH[ch].label)} mapping</h4>
       <button type="button" class="map-reset" data-ch="${esc(ch)}">Reset to auto</button></div>
     <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total)${(m.unrecognizedCount||0)?` · ${m.unrecognizedCount} unrecognized`:''}. Change a dropdown to remap.</p>
-    <ul class="map-list">${fields}</ul>${unrec}</div>`;
+    <ul class="map-list">${fields}</ul>${transformNote}${unrec}</div>`;
 }
 function switchView(name){
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.view===name));
