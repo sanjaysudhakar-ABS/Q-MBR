@@ -15,7 +15,7 @@ const CH = {
   calls:  { label:'Calls',  source:'Zoom',        upload:'Zoom Calls export' },
   chats:  { label:'Chats',  source:'Zoom',        upload:'Zoom Chats export' },
   cases:  { label:'Cases',  source:'Salesforce',  upload:'Salesforce Cases export' },
-  survey: { label:'Voice of Customer', source:'SurveyMonkey', upload:'SurveyMonkey export' },
+  survey: { label:'Voice of Customer', source:'Survey export', upload:'Survey export (wide or long format)' },
 };
 const GROUP_ORDER = ['calls','chats','cases','survey'];
 
@@ -144,12 +144,23 @@ function parseTabular(file){
     r.onerror=rej; r.readAsArrayBuffer(file); });
 }
 function ingest(channel, rawRows){
-  const clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
+  let clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
   if(!clean.length){ return { n:0, mapping:null }; }
+  let longNote='';
+  if(channel==='survey'){
+    const prepared=KPI.prepareSurveyRows(clean);
+    clean=prepared.rows;
+    if(!clean.length){ return { n:0, mapping:null }; }
+    if(prepared.longFormat){
+      longNote=` · pivoted ${prepared.sourceRows.toLocaleString()} question rows → ${clean.length.toLocaleString()} responses`;
+    }
+  }
   const headers=Object.keys(clean[0]);
   const inspected=KPI.inspectMapping(channel, headers);
   S.raw[channel]={ headers, rows:clean };
-  return applyChannelMapping(channel, inspected.mapping, { status:false });
+  const result=applyChannelMapping(channel, inspected.mapping, { status:false });
+  if(longNote) result.longNote=longNote;
+  return result;
 }
 function applyChannelMapping(channel, mapping, opts){
   const raw=S.raw[channel];
@@ -195,12 +206,12 @@ function updateEditMappingBtn(){
 async function loadFile(channel, file){
   try{
     setBusy(true);
-    const {n, mapping}=ingest(channel, await parseTabular(file));
+    const {n, mapping, longNote}=ingest(channel, await parseTabular(file));
     const miss = mapping && !mapping.requiredOk ? ` · missing required: ${mapping.missingRequired.join(', ')}` : '';
     const opt = mapping ? ` · ${mapping.optionalMapped}/${mapping.optionalTotal} optional fields mapped` : '';
     const unrec = mapping && mapping.unrecognizedCount ? ` · ${mapping.unrecognizedCount} unrecognized columns` : '';
     const warn = !!(mapping && (!mapping.requiredOk || mapping.unrecognizedCount));
-    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}${unrec}. Open Field mapping to review columns.`, warn);
+    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${longNote||''}${opt}${miss}${unrec}. Open Field mapping to review columns.`, warn);
     S.mapChannel=channel;
     renderMappingView();
     await recomputeAsync();

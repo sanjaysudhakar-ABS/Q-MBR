@@ -218,6 +218,78 @@ test('dash "-" is treated as no response', () => {
   assert.equal(KPI.scoreAgentKnowledge(rows), 100);
 });
 
+test('long-format survey rows pivot into CES / NPS / CSAT responses', () => {
+  const longRows = [
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'How likely is it that you would recommend the company to a friend or colleague?',
+      'Open Text Response':'Great', 'Response Option Value - Numeric Value':'10', 'NPS Result':'Promoter',
+      'CES Score':'-', 'CSAT Score':'-', Date:'05/01/2024',
+    },
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'The company made it easy for me to handle my issue.',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'7', 'NPS Result':'-',
+      'CES Score':'7', 'CSAT Score':'-', Date:'05/01/2024',
+    },
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'How would you rate the experience you had with the representative today?',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'5', 'NPS Result':'-',
+      'CES Score':'-', 'CSAT Score':'5', Date:'05/01/2024',
+    },
+    {
+      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'Please tell us more about the reason for your score.',
+      'Open Text Response':'Process was seamless', 'Response Option Value - Numeric Value':'-', 'NPS Result':'-',
+      'CES Score':'-', 'CSAT Score':'-', Date:'05/01/2024',
+    },
+    {
+      Source:'Genesys Cloud', 'Case Number':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'How likely is it that you would recommend the company to a friend or colleague?',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'8', 'NPS Result':'Passive',
+      'CES Score':'-', 'CSAT Score':'-', Date:'05/02/2024',
+    },
+    {
+      Source:'Genesys Cloud', 'Case Number':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
+      'Question Text':'The company made it easy for me to handle my issue.',
+      'Open Text Response':'-', 'Response Option Value - Numeric Value':'5', 'NPS Result':'-',
+      'CES Score':'5', 'CSAT Score':'-', Date:'05/02/2024',
+    },
+  ];
+  assert.equal(KPI.isLongSurveyFormat(Object.keys(longRows[0])), true);
+  assert.equal(KPI.classifyQuestionMetric(longRows[0]['Question Text']), 'nps');
+  assert.equal(KPI.classifyQuestionMetric(longRows[1]['Question Text']), 'ces');
+  assert.equal(KPI.classifyQuestionMetric(longRows[2]['Question Text']), 'csat');
+  assert.equal(KPI.classifyQuestionMetric(longRows[3]['Question Text']), null);
+
+  const prepared = KPI.prepareSurveyRows(longRows);
+  assert.equal(prepared.longFormat, true);
+  assert.equal(prepared.sourceRows, 6);
+  assert.equal(prepared.rows.length, 2);
+
+  const map = KPI.guessMapping('survey', prepared.headers);
+  const rows = KPI.normalizeRows('survey', prepared.rows, map);
+  assert.equal(rows.length, 2);
+  const first = rows.find(r => r.nps === 10);
+  assert.ok(first);
+  assert.equal(first.ces, 7);
+  assert.equal(first.csat, 5);
+  assert.equal(first.npsBand, 'promoter');
+  assert.equal(first.cesBand, 'easy');
+  assert.equal(first.csatBand, 'satisfied');
+
+  const second = rows.find(r => r.nps === 8);
+  assert.ok(second);
+  assert.equal(second.ces, 5);
+  assert.equal(second.cesBand, 'not_easy');
+  assert.equal(second.npsBand, 'passive');
+
+  assert.equal(KPI.scoreNps(rows), Math.round(100*(1-0)/2)); // 1 promoter, 0 detractors, 1 passive
+  assert.equal(KPI.scoreCes(rows), 50);
+  assert.equal(KPI.scoreCsat(rows), 100);
+});
+
 test('sample cases file loads end-to-end when present', () => {
   const p = path.join(__dirname, '..', 'data', 'bundle', 'sample_cases.csv');
   if (!fs.existsSync(p)) { console.log('  · skip (no bundle sample)'); return; }
