@@ -14,7 +14,8 @@ Each metric is its own tile:
   bands, or a radial gauge).
 - **Headline value**, delta vs. the prior period, and a **target status** chip.
 - **Filters** for Platform, Issue Type, and Issue Sub-Type — plus metric search.
-- **Column-mapping feedback** after every upload (what matched, what’s missing).
+- **Column-mapping review** after every upload — per-field matches, plus
+  highlighted unmapped fields and unrecognized source columns.
 - **Hover** any mark for the exact value.
 - **PNG** button → downloads a clean, titled, deck-ready image of that metric.
 
@@ -37,8 +38,9 @@ xdg-open index.html      # Linux
 Click **Load sample data** for the bundled Cases + Surveys, or upload your own
 **Cases / Surveys / Calls / Chats** exports (`.csv`, `.xlsx`, `.xls`). Columns are
 auto-mapped from a large synonym list, so most real-world exports work without
-renaming anything. Then hover, switch chart types, filter, and export any tile
-to PNG.
+renaming anything. After upload, open the **Column mapping review** panel to
+see each field’s matched header and any **unmapped** / **unrecognized** columns
+highlighted. Then hover, switch chart types, filter, and export any tile to PNG.
 
 ## The 31 metrics
 

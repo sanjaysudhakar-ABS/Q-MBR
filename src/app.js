@@ -5,8 +5,9 @@
    Loads Cases / Surveys / Calls / Chats exports (CSV or XLSX), computes all
    metrics with kpi.js at the selected grain + drill filters, and renders one
    interactive tile per metric: switchable chart type, hover values, target
-   status, and per-metric PNG export. Shows column-mapping feedback on upload
-   and channel coverage chips for what is loaded.
+   status, and per-metric PNG export. Shows column-mapping review on upload
+   (per-field matches, unmapped fields, unrecognized headers) and channel
+   coverage chips for what is loaded.
 ============================================================================ */
 const KPI = window.KPI, KC = window.KPICharts;
 
@@ -73,9 +74,10 @@ function parseTabular(file){
 function ingest(channel, rawRows){
   const clean=rawRows.filter(r=>Object.values(r).some(v=>String(v).trim()!==''));
   if(!clean.length){ return { n:0, mapping:null }; }
-  const map=KPI.guessMapping(channel, Object.keys(clean[0]));
-  S.rows[channel]=KPI.normalizeRows(channel, clean, map);
-  S.mappings[channel]=KPI.describeMapping(channel, map);
+  const headers=Object.keys(clean[0]);
+  const inspected=KPI.inspectMapping(channel, headers);
+  S.rows[channel]=KPI.normalizeRows(channel, clean, inspected.mapping);
+  S.mappings[channel]=inspected;
   return { n:S.rows[channel].length, mapping:S.mappings[channel] };
 }
 async function loadFile(channel, file){
@@ -84,7 +86,9 @@ async function loadFile(channel, file){
     const {n, mapping}=ingest(channel, await parseTabular(file));
     const miss = mapping && !mapping.requiredOk ? ` · missing required: ${mapping.missingRequired.join(', ')}` : '';
     const opt = mapping ? ` · ${mapping.optionalMapped}/${mapping.optionalTotal} optional fields mapped` : '';
-    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}.`, !!(mapping && !mapping.requiredOk));
+    const unrec = mapping && mapping.unrecognizedCount ? ` · ${mapping.unrecognizedCount} unrecognized columns` : '';
+    const warn = !!(mapping && (!mapping.requiredOk || mapping.unrecognizedCount));
+    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}${unrec}.`, warn);
     showMappingPanel();
     await recomputeAsync();
   }catch(e){ setStatus(`Could not read ${CH[channel].label} file: ${e.message}`, true); }
@@ -325,16 +329,27 @@ function renderControls(){
   fillSelect('seg-issue', S.options.issueType, 'All issue types', S.filters.issueType);
   fillSelect('seg-subtype', S.options.issueSubType, 'All sub-types', S.filters.issueSubType);
 }
+function fieldRowHtml(f){
+  const cls=f.status; // mapped | unmapped | missing-required
+  const val=f.matched ? esc(f.header) : (f.required ? 'Not mapped (required)' : 'Not mapped');
+  return `<li class="map-row ${cls}"><span class="map-label">${esc(f.label)}</span><span class="map-header">${val}</span></li>`;
+}
 function showMappingPanel(){
   const panel=document.getElementById('map-panel'), grid=document.getElementById('map-grid');
   if(!panel||!grid) return;
   const entries=Object.entries(S.mappings);
   if(!entries.length){ panel.classList.remove('open'); return; }
   grid.innerHTML=entries.map(([ch,m])=>{
-    const cls=m.requiredOk?'ok':'warn';
+    const cls=m.requiredOk && !(m.unrecognizedCount||0) ? 'ok' : 'warn';
     const miss=m.missingRequired.length?`Missing required: ${m.missingRequired.join(', ')}. `:'';
+    const unrec=(m.unrecognizedCount||0)
+      ? `<div class="map-unrec"><div class="map-unrec-title">Unrecognized columns (${m.unrecognizedCount})</div>
+          <ul class="map-list">${m.unrecognizedHeaders.map(h=>`<li class="map-row unrecognized"><span class="map-header">${esc(h)}</span></li>`).join('')}</ul></div>`
+      : '';
+    const fields=(m.fields||[]).map(fieldRowHtml).join('');
     return `<div class="map-card ${cls}"><h4>${esc(CH[ch].label)}</h4>
-      <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total).</p></div>`;
+      <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total)${(m.unrecognizedCount||0)?` · ${m.unrecognizedCount} unrecognized`:''}.</p>
+      <ul class="map-list">${fields}</ul>${unrec}</div>`;
   }).join('');
   panel.classList.add('open');
 }
