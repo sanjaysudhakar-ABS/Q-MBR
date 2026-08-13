@@ -29,9 +29,36 @@ test('guessMapping maps Salesforce case headers', () => {
   assert.equal(map.created, 'Created Date');
   assert.equal(map.closed, 'Closed Date');
   assert.equal(map.platformType, 'Platform Type');
-  const desc = KPI.describeMapping('cases', map);
+  const desc = KPI.describeMapping('cases', map, headers);
   assert.equal(desc.requiredOk, true);
   assert.ok(desc.optionalMapped >= 8);
+  assert.deepEqual(desc.unrecognizedHeaders, ['Case ID']);
+  assert.equal(desc.unrecognizedCount, 1);
+  const created = desc.fields.find(f => f.key === 'created');
+  assert.equal(created.status, 'mapped');
+  assert.equal(created.header, 'Created Date');
+});
+
+test('inspectMapping highlights unmapped and unrecognized headers', () => {
+  const headers = ['Opened On', 'Mystery Column', 'Another Extra'];
+  const report = KPI.inspectMapping('cases', headers);
+  assert.equal(report.mapping.created, 'Opened On');
+  assert.equal(report.requiredOk, true);
+  assert.ok(report.unmappedCount > 0);
+  assert.deepEqual(report.unrecognizedHeaders, ['Mystery Column', 'Another Extra']);
+  const unmapped = report.fields.filter(f => f.status === 'unmapped');
+  assert.ok(unmapped.length > 0);
+  assert.ok(unmapped.every(f => !f.matched && !f.required));
+});
+
+test('inspectMapping flags missing required created date', () => {
+  const headers = ['Case Status', 'Weird Col'];
+  const report = KPI.inspectMapping('cases', headers);
+  assert.equal(report.requiredOk, false);
+  assert.deepEqual(report.missingRequired, ['Created date']);
+  const created = report.fields.find(f => f.key === 'created');
+  assert.equal(created.status, 'missing-required');
+  assert.ok(report.unrecognizedHeaders.includes('Weird Col'));
 });
 
 test('normalizeRows types dates and flags', () => {

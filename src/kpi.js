@@ -196,14 +196,28 @@ function guessMapping(channel, headers){
   return map;
 }
 
-/* Human-readable mapping quality for upload feedback. */
-function describeMapping(channel, mapping){
+/* Human-readable mapping quality for upload feedback.
+   Pass `headers` (source column names) to also surface unrecognized columns
+   that were not mapped to any canonical field. */
+function describeMapping(channel, mapping, headers){
   const defs = FIELD_DEFS[channel] || [];
   const mapped = defs.filter(d => mapping[d.key]);
   const required = defs.filter(d => d.required);
   const missingRequired = required.filter(d => !mapping[d.key]);
   const optionalMapped = mapped.filter(d => !d.required).length;
   const optionalTotal = defs.filter(d => !d.required).length;
+  const usedHeaders = new Set(Object.values(mapping).filter(Boolean));
+  const unrecognizedHeaders = (headers || []).filter(h => !usedHeaders.has(h));
+  const fields = defs.map(d => {
+    const header = mapping[d.key] || '';
+    const matched = !!header;
+    let status = 'mapped';
+    if (!matched) status = d.required ? 'missing-required' : 'unmapped';
+    return {
+      key: d.key, label: d.label, required: !!d.required,
+      header, matched, status,
+    };
+  });
   return {
     channel,
     mapped: mapped.length,
@@ -212,11 +226,17 @@ function describeMapping(channel, mapping){
     missingRequired: missingRequired.map(d => d.label),
     optionalMapped,
     optionalTotal,
-    fields: defs.map(d => ({
-      key: d.key, label: d.label, required: !!d.required,
-      header: mapping[d.key] || '', matched: !!mapping[d.key],
-    })),
+    unrecognizedHeaders,
+    unrecognizedCount: unrecognizedHeaders.length,
+    unmappedCount: fields.filter(f => !f.matched).length,
+    fields,
   };
+}
+
+/* Guess + describe in one call — use to review auto-mapping for a channel. */
+function inspectMapping(channel, headers){
+  const mapping = guessMapping(channel, headers || []);
+  return { mapping, ...describeMapping(channel, mapping, headers || []) };
 }
 
 /* ---------- normalize raw rows -> typed rows for one channel ---------- */
@@ -493,7 +513,7 @@ function axisValue(kpi, v){
 const API = {
   CHANNELS, CHANNEL_LABEL, GRAINS, FIELD_DEFS, DRILL_DIMS, KPIS,
   KPIS_BY_CHANNEL, KPI_BY_ID,
-  guessMapping, describeMapping, normalizeRows, computeKpi, formatValue, axisValue, autoGrain,
+  guessMapping, describeMapping, inspectMapping, normalizeRows, computeKpi, formatValue, axisValue, autoGrain,
   grainKey, grainLabel,
   parseDateVal, parseBool, parseNum,
 };
