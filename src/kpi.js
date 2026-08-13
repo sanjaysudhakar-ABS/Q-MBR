@@ -226,28 +226,39 @@ function parseNum(v){
   return isNaN(n) ? null : n;
 }
 
-/* ---------- long-format survey pivot (one row per question → one row per response) ---------- */
+/* ---------- long-format survey pivot ----------
+   Sheet shape: one row per question/metric for a Case ID.
+   Transform: group by Case ID → read Question (and/or Metric) → take Response Value
+   → build one wide response with CES / NPS / CSAT / Agent Knowledge.
+============================================================================ */
 const LONG_SURVEY_QUESTION_SYNONYMS = [
-  'question text','question','question name','survey question','question title',
+  'question text','question','question name','survey question','question title','questions',
+];
+const LONG_SURVEY_METRIC_SYNONYMS = [
+  'metric','metric name','measure','kpi','score type',
 ];
 const LONG_SURVEY_VALUE_SYNONYMS = [
   'response option value - numeric value','response option value numeric value',
-  'numeric value','response option value','response value','answer value','option value',
+  'response option value','numeric value','response value','answer value','option value',
+  'response','score value','rating','answer',
 ];
 const LONG_SURVEY_CASE_SYNONYMS = [
-  'case number','case id','case','response id','survey response id','surveyed record id',
+  'case id','case number','caseid','case #','case no','case no.',
+  'response id','survey response id','surveyed record id','number',
 ];
 const LONG_SURVEY_DATE_SYNONYMS = [
   'date','response date','survey date','submitted','created','completed date','timestamp',
 ];
 const QUESTION_METRIC_RULES = [
-  { key:'nps', patterns:[/recommend .*(friend|colleague)/i, /net promoter/i] },
-  { key:'ces', patterns:[/made it easy/i, /handle my issue/i, /resolve my issue/i] },
+  { key:'nps', patterns:[/recommend .*(friend|colleague)/i, /net promoter/i, /^\s*nps\s*$/i] },
+  { key:'ces', patterns:[/made it easy/i, /handle my issue/i, /resolve my issue/i, /^\s*ces\s*$/i, /customer effort/i] },
   { key:'csat', patterns:[
     /experience .*(service agent|representative)/i,
     /rate (your|the) experience/i,
+    /^\s*csat\s*$/i,
+    /customer satisfaction/i,
   ]},
-  { key:'agentKnowledge', patterns:[/knowledge and expertise/i, /expertise of (our )?support/i] },
+  { key:'agentKnowledge', patterns:[/knowledge and expertise/i, /expertise of (our )?support/i, /agent knowledge/i] },
 ];
 
 function findHeaderBySynonyms(headers, synonyms){
@@ -271,17 +282,39 @@ function findHeaderBySynonyms(headers, synonyms){
 function isLongSurveyFormat(headers){
   if (!headers || !headers.length) return false;
   const q = findHeaderBySynonyms(headers, LONG_SURVEY_QUESTION_SYNONYMS);
+  const metric = findHeaderBySynonyms(headers, LONG_SURVEY_METRIC_SYNONYMS);
   const v = findHeaderBySynonyms(headers, LONG_SURVEY_VALUE_SYNONYMS);
-  return !!(q && v);
+  const caseId = findHeaderBySynonyms(headers, LONG_SURVEY_CASE_SYNONYMS);
+  // Long format = Case ID + (Question or Metric label) + response value
+  return !!(caseId && v && (q || metric));
+}
+function classifyMetricLabel(text){
+  const s = String(text || '').trim().toLowerCase();
+  if (!s || isNoResponse(s)) return null;
+  if (/^nps$|net promoter/.test(s)) return 'nps';
+  if (/^ces$|customer effort|^effort$/.test(s)) return 'ces';
+  if (/^csat$|customer satisfaction|^satisfaction$/.test(s)) return 'csat';
+  if (/agent knowledge|knowledge and expertise|^knowledge$/.test(s)) return 'agentKnowledge';
+  return null;
 }
 function classifyQuestionMetric(questionText){
   const q = String(questionText || '').trim();
   if (!q || isNoResponse(q)) return null;
   // Open-text follow-ups are not scored metrics.
   if (/tell us more|reason for your score|additional comments|^comments$|open text/i.test(q)) return null;
+  const fromLabel = classifyMetricLabel(q);
+  if (fromLabel) return fromLabel;
   for (const rule of QUESTION_METRIC_RULES){
     if (rule.patterns.some(re => re.test(q))) return rule.key;
   }
+  return null;
+}
+function resolveRowMetric(row, qCol, metricCol){
+  if (metricCol){
+    const fromMetric = classifyMetricLabel(row[metricCol]);
+    if (fromMetric) return fromMetric;
+  }
+  if (qCol) return classifyQuestionMetric(row[qCol]);
   return null;
 }
 function npsLabelToScore(label){
@@ -292,40 +325,48 @@ function npsLabelToScore(label){
   if (s.includes('detractor')) return 3;
   return null;
 }
-/* Collapse long survey exports (Source / Case / Question Text / Numeric Value / …)
-   into wide rows with Date, CES, CSAT, NPS, Agent Knowledge for normalizeRows. */
+/* Group by Case ID; map each question/metric row's response value into CES/NPS/CSAT. */
 function pivotLongSurvey(rawRows){
   const rowsIn = (rawRows || []).filter(r => Object.values(r).some(v => String(v).trim() !== ''));
-  if (!rowsIn.length) return [];
+  if (!rowsIn.length) return { rows:[], meta:null };
   const headers = Object.keys(rowsIn[0]);
   const qCol = findHeaderBySynonyms(headers, LONG_SURVEY_QUESTION_SYNONYMS);
+  const metricCol = findHeaderBySynonyms(headers, LONG_SURVEY_METRIC_SYNONYMS);
   const vCol = findHeaderBySynonyms(headers, LONG_SURVEY_VALUE_SYNONYMS);
-  if (!qCol || !vCol) return rowsIn;
+  const caseCol = findHeaderBySynonyms(headers, LONG_SURVEY_CASE_SYNONYMS);
+  if (!vCol || !caseCol || (!qCol && !metricCol)) {
+    return { rows:rowsIn, meta:null };
+  }
 
   const dateCol = findHeaderBySynonyms(headers, LONG_SURVEY_DATE_SYNONYMS);
-  const caseCol = findHeaderBySynonyms(headers, LONG_SURVEY_CASE_SYNONYMS);
   const npsResultCol = findHeaderBySynonyms(headers, ['nps result','nps category','nps band','nps label']);
   const cesScoreCol = findHeaderBySynonyms(headers, ['ces score']);
   const csatScoreCol = findHeaderBySynonyms(headers, ['csat score']);
   const sourceCol = findHeaderBySynonyms(headers, ['source','platform type','channel']);
-  const surveyNameCol = findHeaderBySynonyms(headers, ['survey name','survey title']);
 
   const groups = new Map();
   rowsIn.forEach((row, idx) => {
-    const caseId = caseCol ? String(row[caseCol] ?? '').trim() : '';
-    const date = dateCol ? String(row[dateCol] ?? '').trim() : '';
-    const survey = surveyNameCol ? String(row[surveyNameCol] ?? '').trim() : '';
-    const key = (caseId || survey || 'row') + '||' + (date || String(idx));
+    const caseId = String(row[caseCol] ?? '').trim();
+    const key = caseId || `__nocase_${idx}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   });
 
   const wide = [];
-  for (const [, group] of groups){
+  let mappedQuestions = 0;
+  for (const [caseId, group] of groups){
+    if (caseId.startsWith('__nocase_')) continue; // require a Case ID
     const first = group[0];
+    let dateVal = '';
+    if (dateCol){
+      for (const r of group){
+        const d = r[dateCol];
+        if (!isNoResponse(d)){ dateVal = d; break; }
+      }
+    }
     const out = {
-      Date: dateCol ? first[dateCol] : '',
-      'Case ID': caseCol ? first[caseCol] : '',
+      Date: dateVal,
+      'Case ID': caseId,
       Responded: 'Y',
       CES: '',
       CSAT: '',
@@ -344,19 +385,21 @@ function pivotLongSurvey(rawRows){
       }
       return null;
     };
+    // Optional pre-pivoted score columns on the sheet (repeated per question row)
     const cesWide = takeFirstNum(cesScoreCol);
     const csatWide = takeFirstNum(csatScoreCol);
     if (cesWide != null) out.CES = cesWide;
     if (csatWide != null) out.CSAT = csatWide;
 
     for (const r of group){
-      const metric = classifyQuestionMetric(r[qCol]);
+      const metric = resolveRowMetric(r, qCol, metricCol);
       if (!metric) continue;
       let val = parseNum(r[vCol]);
       if (val == null && metric === 'nps' && npsResultCol){
         val = npsLabelToScore(r[npsResultCol]);
       }
       if (val == null) continue;
+      mappedQuestions++;
       if (metric === 'ces' && out.CES === '') out.CES = val;
       else if (metric === 'csat' && out.CSAT === '') out.CSAT = val;
       else if (metric === 'nps' && out.NPS === '') out.NPS = val;
@@ -367,18 +410,37 @@ function pivotLongSurvey(rawRows){
       wide.push(out);
     }
   }
-  return wide;
+  return {
+    rows: wide,
+    meta: {
+      longFormat: true,
+      caseColumn: caseCol,
+      questionColumn: qCol || '',
+      metricColumn: metricCol || '',
+      valueColumn: vCol,
+      sourceRows: rowsIn.length,
+      responseRows: wide.length,
+      mappedQuestionRows: mappedQuestions,
+    },
+  };
 }
 function prepareSurveyRows(rawRows){
   const clean = (rawRows || []).filter(r => Object.values(r).some(v => String(v).trim() !== ''));
-  if (!clean.length) return { rows:[], headers:[], longFormat:false, sourceRows:0 };
+  if (!clean.length) return { rows:[], headers:[], longFormat:false, sourceRows:0, meta:null };
   const headers = Object.keys(clean[0]);
   if (!isLongSurveyFormat(headers)){
-    return { rows:clean, headers, longFormat:false, sourceRows:clean.length };
+    return { rows:clean, headers, longFormat:false, sourceRows:clean.length, meta:null };
   }
   const pivoted = pivotLongSurvey(clean);
-  const wideHeaders = pivoted.length ? Object.keys(pivoted[0]) : ['Date','CES','CSAT','NPS','Agent Knowledge'];
-  return { rows:pivoted, headers:wideHeaders, longFormat:true, sourceRows:clean.length };
+  const wide = pivoted.rows || [];
+  const wideHeaders = wide.length ? Object.keys(wide[0]) : ['Date','Case ID','CES','CSAT','NPS','Agent Knowledge'];
+  return {
+    rows: wide,
+    headers: wideHeaders,
+    longFormat: true,
+    sourceRows: clean.length,
+    meta: pivoted.meta,
+  };
 }
 
 /* ---------- auto-map headers -> fields for one channel ---------- */
@@ -830,7 +892,8 @@ const API = {
   VOC, classifyNps, classifyCsat, classifyCes,
   scoreNps, scoreCsat, scoreCes, scoreAgentKnowledge, avgCes,
   npsDistribution, csatDistribution, cesDistribution, agentKnowledgeDistribution,
-  isNoResponse, isLongSurveyFormat, classifyQuestionMetric, pivotLongSurvey, prepareSurveyRows,
+  isNoResponse, isLongSurveyFormat, classifyQuestionMetric, classifyMetricLabel,
+  pivotLongSurvey, prepareSurveyRows,
 };
 root.KPI = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;

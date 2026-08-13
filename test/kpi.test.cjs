@@ -221,37 +221,37 @@ test('dash "-" is treated as no response', () => {
 test('long-format survey rows pivot into CES / NPS / CSAT responses', () => {
   const longRows = [
     {
-      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      Source:'Service Cloud', 'Case ID':'03525547', 'Survey Name':'Service Support Feedback Survey',
       'Question Text':'How likely is it that you would recommend the company to a friend or colleague?',
       'Open Text Response':'Great', 'Response Option Value - Numeric Value':'10', 'NPS Result':'Promoter',
       'CES Score':'-', 'CSAT Score':'-', Date:'05/01/2024',
     },
     {
-      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      Source:'Service Cloud', 'Case ID':'03525547', 'Survey Name':'Service Support Feedback Survey',
       'Question Text':'The company made it easy for me to handle my issue.',
       'Open Text Response':'-', 'Response Option Value - Numeric Value':'7', 'NPS Result':'-',
       'CES Score':'7', 'CSAT Score':'-', Date:'05/01/2024',
     },
     {
-      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      Source:'Service Cloud', 'Case ID':'03525547', 'Survey Name':'Service Support Feedback Survey',
       'Question Text':'How would you rate the experience you had with the representative today?',
       'Open Text Response':'-', 'Response Option Value - Numeric Value':'5', 'NPS Result':'-',
       'CES Score':'-', 'CSAT Score':'5', Date:'05/01/2024',
     },
     {
-      Source:'Service Cloud', 'Case Number':'03525547', 'Survey Name':'Service Support Feedback Survey',
+      Source:'Service Cloud', 'Case ID':'03525547', 'Survey Name':'Service Support Feedback Survey',
       'Question Text':'Please tell us more about the reason for your score.',
       'Open Text Response':'Process was seamless', 'Response Option Value - Numeric Value':'-', 'NPS Result':'-',
       'CES Score':'-', 'CSAT Score':'-', Date:'05/01/2024',
     },
     {
-      Source:'Genesys Cloud', 'Case Number':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
+      Source:'Genesys Cloud', 'Case ID':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
       'Question Text':'How likely is it that you would recommend the company to a friend or colleague?',
       'Open Text Response':'-', 'Response Option Value - Numeric Value':'8', 'NPS Result':'Passive',
       'CES Score':'-', 'CSAT Score':'-', Date:'05/02/2024',
     },
     {
-      Source:'Genesys Cloud', 'Case Number':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
+      Source:'Genesys Cloud', 'Case ID':'REF-1406', 'Survey Name':'Service Support Feedback Survey',
       'Question Text':'The company made it easy for me to handle my issue.',
       'Open Text Response':'-', 'Response Option Value - Numeric Value':'5', 'NPS Result':'-',
       'CES Score':'5', 'CSAT Score':'-', Date:'05/02/2024',
@@ -267,6 +267,9 @@ test('long-format survey rows pivot into CES / NPS / CSAT responses', () => {
   assert.equal(prepared.longFormat, true);
   assert.equal(prepared.sourceRows, 6);
   assert.equal(prepared.rows.length, 2);
+  assert.equal(prepared.meta.caseColumn, 'Case ID');
+  assert.equal(prepared.meta.questionColumn, 'Question Text');
+  assert.match(prepared.meta.valueColumn, /Numeric Value|Response/i);
 
   const map = KPI.guessMapping('survey', prepared.headers);
   const rows = KPI.normalizeRows('survey', prepared.rows, map);
@@ -288,6 +291,29 @@ test('long-format survey rows pivot into CES / NPS / CSAT responses', () => {
   assert.equal(KPI.scoreNps(rows), Math.round(100*(1-0)/2)); // 1 promoter, 0 detractors, 1 passive
   assert.equal(KPI.scoreCes(rows), 50);
   assert.equal(KPI.scoreCsat(rows), 100);
+});
+
+test('Case ID + Metric column + Response Value also pivots', () => {
+  const rows = [
+    { 'Case ID':'C1', Metric:'NPS', 'Response Value':'9', Date:'2024-01-01' },
+    { 'Case ID':'C1', Metric:'CES', 'Response Value':'6', Date:'2024-01-01' },
+    { 'Case ID':'C1', Metric:'CSAT', 'Response Value':'4', Date:'2024-01-01' },
+    { 'Case ID':'C2', Metric:'NPS', 'Response Value':'3', Date:'2024-01-02' },
+    { 'Case ID':'C2', Metric:'CES', 'Response Value':'-', Date:'2024-01-02' },
+  ];
+  assert.equal(KPI.isLongSurveyFormat(Object.keys(rows[0])), true);
+  const prepared = KPI.prepareSurveyRows(rows);
+  assert.equal(prepared.rows.length, 2);
+  const map = KPI.guessMapping('survey', prepared.headers);
+  const typed = KPI.normalizeRows('survey', prepared.rows, map);
+  const c1 = typed.find(r => r.nps === 9);
+  assert.ok(c1);
+  assert.equal(c1.ces, 6);
+  assert.equal(c1.csat, 4);
+  const c2 = typed.find(r => r.nps === 3);
+  assert.ok(c2);
+  assert.equal(c2.ces, null);
+  assert.equal(c2.npsBand, 'detractor');
 });
 
 test('sample cases file loads end-to-end when present', () => {
