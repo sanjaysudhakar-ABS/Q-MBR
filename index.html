@@ -439,15 +439,15 @@ const FIELD_DEFS = {
       synonyms:['date','sent date','response date','survey date','created','submitted','timestamp','responded date']},
     {key:'responded', label:'Responded (Y/N)', required:false,
       synonyms:['responded','response','completed','answered','did respond']},
-    {key:'cesPositive', label:'CES positive (Y/N) — "made it easy"', required:false,
+    {key:'cesPositive', label:'CES positive (Y/N) — easy / made it easy', required:false,
       synonyms:['ces positive','effort positive','made it easy','ces agree','easy']},
-    {key:'ces', label:'CES raw score — if not pre-classified', required:false,
+    {key:'ces', label:'CES raw score (1–7) — easy = 6–7', required:false,
       synonyms:['ces','ces score','effort score','customer effort','ces (1-7)','ces (1-5)']},
-    {key:'csatPositive', label:'CSAT positive (Y/N)', required:false,
+    {key:'csatPositive', label:'CSAT positive (Y/N) — satisfied', required:false,
       synonyms:['csat positive','satisfied','positive survey','csat agree']},
-    {key:'csat', label:'CSAT raw score — if not pre-classified', required:false,
+    {key:'csat', label:'CSAT raw score (1–5) — satisfied = 4–5', required:false,
       synonyms:['csat','csat score','satisfaction','sat score','csat (1-5)']},
-    {key:'nps', label:'NPS score (0-10)', required:false,
+    {key:'nps', label:'NPS score (0–10) — promoters 9–10, passives 7–8, detractors 0–6', required:false,
       synonyms:['nps','nps score','net promoter','recommend score','nps (0-10)']},
     ...CLASS_FIELDS,
   ],
@@ -594,6 +594,24 @@ function normalizeRows(channel, rawRows, mapping){
       t.csat        = parseNum(get(row,'csat'));
       t.nps         = parseNum(get(row,'nps'));
       if (t.responded == null) t.responded = (t.cesPositive!=null || t.ces!=null || t.csatPositive!=null || t.csat!=null || t.nps!=null);
+
+      /* Voice of Customer category grouping (see VOC thresholds).
+         Raw scores win when present; otherwise use pre-classified Y/N flags. */
+      if (t.ces != null){
+        t.cesBand = classifyCes(t.ces);
+        t.cesPositive = t.cesBand === 'easy';
+      } else if (t.cesPositive != null){
+        t.cesBand = t.cesPositive ? 'easy' : 'not_easy';
+      } else t.cesBand = null;
+
+      if (t.csat != null){
+        t.csatBand = classifyCsat(t.csat);
+        t.csatPositive = t.csatBand === 'satisfied';
+      } else if (t.csatPositive != null){
+        t.csatBand = t.csatPositive ? 'satisfied' : 'not_satisfied';
+      } else t.csatBand = null;
+
+      t.npsBand = classifyNps(t.nps);
     }
     return t;
   }).filter(t => t.time instanceof Date && !isNaN(t.time));
@@ -614,6 +632,87 @@ function hourDiff(a,b){ return (b-a)/3600000; }        // hours
 // treat a call/chat as "offered" when the offered flag is true OR unmapped (every row counts)
 const isOffered = r => r.offered !== false;
 const isHandled = r => r.handled === true || (r.handled==null && r.abandoned!==true);
+
+/* ============================================================================
+   VOICE OF CUSTOMER — category grouping + formulas
+   NPS  (0–10): Promoters 9–10 · Passives 7–8 · Detractors 0–6
+                NPS = %Promoters − %Detractors  (integer −100…+100)
+   CSAT (1–5):  Satisfied 4–5 · else Neutral/Dissatisfied
+                CSAT% = Satisfied ÷ respondents × 100  (top-2 box)
+   CES  (1–7):  Easy 6–7 · else Neutral/Difficult
+                CES%  = Easy ÷ respondents × 100  (top-2 box)
+============================================================================ */
+const VOC = {
+  npsPromoterMin: 9,
+  npsPassiveMin: 7,
+  csatSatisfiedMin: 4,
+  cesEasyMin: 6,
+};
+function classifyNps(score){
+  if (score == null || isNaN(score)) return null;
+  if (score >= VOC.npsPromoterMin) return 'promoter';
+  if (score >= VOC.npsPassiveMin) return 'passive';
+  return 'detractor';
+}
+function classifyCsat(score){
+  if (score == null || isNaN(score)) return null;
+  return score >= VOC.csatSatisfiedMin ? 'satisfied' : 'not_satisfied';
+}
+function classifyCes(score){
+  if (score == null || isNaN(score)) return null;
+  return score >= VOC.cesEasyMin ? 'easy' : 'not_easy';
+}
+function surveyRespondents(rows, bandKey){
+  return rows.filter(r => r.responded === true && r[bandKey] != null);
+}
+function scoreNps(rows){
+  const d = surveyRespondents(rows, 'npsBand');
+  if (!d.length) return null;
+  const prom = d.filter(r => r.npsBand === 'promoter').length;
+  const det  = d.filter(r => r.npsBand === 'detractor').length;
+  // Passives count in the denominator only — they dilute toward zero.
+  return 100 * (prom - det) / d.length;
+}
+function scoreCsat(rows){
+  const d = surveyRespondents(rows, 'csatBand');
+  if (!d.length) return null;
+  return 100 * d.filter(r => r.csatBand === 'satisfied').length / d.length;
+}
+function scoreCes(rows){
+  const d = surveyRespondents(rows, 'cesBand');
+  if (!d.length) return null;
+  return 100 * d.filter(r => r.cesBand === 'easy').length / d.length;
+}
+function avgCes(rows){
+  const d = rows.filter(r => r.responded === true && r.ces != null);
+  if (!d.length) return null;
+  return avg(d.map(r => r.ces));
+}
+function npsDistribution(rows){
+  const d = surveyRespondents(rows, 'npsBand');
+  return {
+    promoters: d.filter(r => r.npsBand === 'promoter').length,
+    passives:  d.filter(r => r.npsBand === 'passive').length,
+    detractors:d.filter(r => r.npsBand === 'detractor').length,
+    responses: d.length,
+  };
+}
+function csatDistribution(rows){
+  const d = surveyRespondents(rows, 'csatBand');
+  return {
+    satisfied: d.filter(r => r.csatBand === 'satisfied').length,
+    other:     d.filter(r => r.csatBand === 'not_satisfied').length,
+    responses: d.length,
+  };
+}
+function cesDistribution(rows){
+  const d = surveyRespondents(rows, 'cesBand');
+  return {
+    easy: d.filter(r => r.cesBand === 'easy').length,
+    other:d.filter(r => r.cesBand === 'not_easy').length,
+    responses: d.length,
+  };
+}
 
 /* ============================================================================
    KPI CATALOG — 31 KPIs from BRD §4, grouped by channel
@@ -684,34 +783,13 @@ const KPIS = [
   { id:'cases_return_rate', channel:'cases', label:'Return Rate %', unit:'reopened ÷ offered', format:'pct', higherBetter:false, target:5,
     reduce: rows => rows.length ? 100*count(rows,r=>r.reopened===true)/rows.length : null },
 
-  /* ---------- 4.3 SURVEY (CSAT / CES / NPS) ---------- */
-  { id:'survey_ces', channel:'survey', label:'Customer Effort Score (CES %)', unit:'"made it easy"', format:'pct', higherBetter:true, target:80,
-    reduce: rows => {
-      const resp = rows.filter(r=>r.responded===true);
-      if (resp.some(r=>r.cesPositive!=null)){
-        const d = resp.filter(r=>r.cesPositive!=null); if(!d.length) return null;
-        return 100*d.filter(r=>r.cesPositive===true).length/d.length;
-      }
-      const d = resp.filter(r=>r.ces!=null); if(!d.length) return null;   // fallback: raw >=5 on 1-7 = positive
-      return 100*d.filter(r=>r.ces>=5).length/d.length;
-    } },
-  { id:'survey_csat', channel:'survey', label:'Customer Satisfaction (CSAT %)', unit:'positive ÷ total', format:'pct', higherBetter:true, target:85,
-    reduce: rows => {
-      const resp = rows.filter(r=>r.responded===true);
-      if (resp.some(r=>r.csatPositive!=null)){
-        const d = resp.filter(r=>r.csatPositive!=null); if(!d.length) return null;
-        return 100*d.filter(r=>r.csatPositive===true).length/d.length;
-      }
-      const d = resp.filter(r=>r.csat!=null); if(!d.length) return null;  // fallback: >=4 on 1-5 = positive
-      return 100*d.filter(r=>r.csat>=4).length/d.length;
-    } },
-  { id:'survey_nps', channel:'survey', label:'Net Promoter Score (NPS)', unit:'promoters − detractors', format:'nps', higherBetter:true,
-    reduce: rows => {
-      const d = rows.filter(r=>r.responded===true && r.nps!=null);
-      if (!d.length) return null;
-      const prom=d.filter(r=>r.nps>=9).length, det=d.filter(r=>r.nps<=6).length;
-      return 100*(prom-det)/d.length;
-    } },
+  /* ---------- 4.3 SURVEY (CSAT / CES / NPS) — Voice of Customer ---------- */
+  { id:'survey_ces', channel:'survey', label:'Customer Effort Score (CES %)', unit:'easy (6–7) ÷ respondents', format:'pct', higherBetter:true, target:80,
+    reduce: scoreCes },
+  { id:'survey_csat', channel:'survey', label:'Customer Satisfaction (CSAT %)', unit:'satisfied (4–5) ÷ respondents', format:'pct', higherBetter:true, target:85,
+    reduce: scoreCsat },
+  { id:'survey_nps', channel:'survey', label:'Net Promoter Score (NPS)', unit:'% promoters − % detractors', format:'nps', higherBetter:true,
+    reduce: scoreNps },
 ];
 
 const KPIS_BY_CHANNEL = channel => KPIS.filter(k=>k.channel===channel);
@@ -826,6 +904,9 @@ const API = {
   guessMapping, describeMapping, inspectMapping, normalizeRows, computeKpi, formatValue, axisValue, autoGrain,
   grainKey, grainLabel,
   parseDateVal, parseBool, parseNum,
+  VOC, classifyNps, classifyCsat, classifyCes,
+  scoreNps, scoreCsat, scoreCes, avgCes,
+  npsDistribution, csatDistribution, cesDistribution,
 };
 root.KPI = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
@@ -970,6 +1051,18 @@ function donutMarks(kpi, view, opts, G){
     [['Promoters',b.promoters,BANDS.good],['Passives',b.passives,BANDS.neutral],['Detractors',b.detractors,BANDS.bad]].forEach(([l,v,col])=>{
       const pct=Math.round(v/total*100);
       body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${l} · ${v.toLocaleString()} (${pct}%)</text>`; ly+=18; });
+  } else if(opts.catBands && opts.catBands.responses>0){
+    // CES / CSAT category distribution (top-2 box vs rest)
+    const b=opts.catBands, total=b.responses||1; let a0=-Math.PI/2;
+    [[b.positiveLabel,b.positive,BANDS.good],[b.otherLabel,b.other,BANDS.neutral]].forEach(([l,v,col])=>{
+      const a1=a0+(v/total)*2*Math.PI; body+=arc(a0,a1,col,0.03); const [hx,hy]=p((a0+a1)/2,r);
+      hit+=`<circle class="hit" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(ring/2).toFixed(1)}" fill="transparent" data-l="${esc(l)}" data-v="${v.toLocaleString()}"/>`; a0=a1; });
+    body+=`<text x="${cx.toFixed(1)}" y="${(cy+2).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="${C.ink}">${view.headline==null?'—':esc(KPI.formatValue(kpi,view.headline))}</text>`;
+    body+=`<text x="${cx.toFixed(1)}" y="${(cy+16).toFixed(1)}" text-anchor="middle" font-size="9" fill="${C.muted}">${esc(b.headlineLabel||'')}</text>`;
+    let lx=cx+r+ring/2+16, ly=cy-16;
+    [[b.positiveLabel,b.positive,BANDS.good],[b.otherLabel,b.other,BANDS.neutral]].forEach(([l,v,col])=>{
+      const pct=Math.round(v/total*100);
+      body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${esc(l)} · ${v.toLocaleString()} (${pct}%)</text>`; ly+=18; });
   } else {
     // radial gauge of the headline value within a sensible range
     const val=view.headline;
@@ -1075,12 +1168,13 @@ const DEF = {
   cases_time_between:'Avg customer→agent reply gap.', cases_emails:'Total emails ÷ total cases.',
   cases_transfer_in:'Cases moved into Tech Support.', cases_transfer_out:'Cases moved out of Tech Support.',
   cases_reopened:'Closed cases reopened on customer reply.', cases_return_rate:'Reopened ÷ offered.',
-  survey_ces:'% who found it easy to resolve their issue.', survey_csat:'Positive surveys ÷ total.',
-  survey_nps:'(Promoters − Detractors) ÷ responses.',
+  survey_ces:'Top-2 box on a 1–7 effort scale: % of respondents scoring 6–7 (Easy).',
+  survey_csat:'Top-2 box on a 1–5 satisfaction scale: % of respondents scoring 4–5 (Satisfied).',
+  survey_nps:'% Promoters (9–10) minus % Detractors (0–6); Passives (7–8) dilute toward zero.',
 };
 
 function defaultType(kpi){
-  if(kpi.format==='nps') return 'donut';
+  if(kpi.format==='nps' || kpi.id==='survey_ces' || kpi.id==='survey_csat') return 'donut';
   if(kpi.format==='pct') return 'line';
   if(kpi.format==='hms'||kpi.format==='hours'||kpi.format==='days') return 'area';
   return 'bar';
@@ -1287,11 +1381,7 @@ function rowMatches(r){
   return true;
 }
 function segRows(channel){ return S.rows[channel].filter(rowMatches); }
-function npsBands(rows){
-  const scored=rows.filter(r=>r.responded===true && r.nps!=null);
-  return { promoters:scored.filter(r=>r.nps>=9).length, passives:scored.filter(r=>r.nps>=7&&r.nps<=8).length,
-    detractors:scored.filter(r=>r.nps<=6).length, responses:scored.length };
-}
+function npsBands(rows){ return KPI.npsDistribution(rows); }
 function buildOptions(){
   const dims=['platformType','issueType','issueSubType'];
   const counts={ platformType:{}, issueType:{}, issueSubType:{} };
@@ -1359,6 +1449,16 @@ function donutOpts(kpi, view){
     return { comp: view.breakdowns ? view.breakdowns[dim] : null };
   }
   if(kpi.format==='nps') return { bands: npsBands(segRows('survey')) };
+  if(kpi.id==='survey_csat'){
+    const d=KPI.csatDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'CSAT', positiveLabel:'Satisfied (4–5)', otherLabel:'Neutral / Dissatisfied (1–3)',
+      positive:d.satisfied, other:d.other, responses:d.responses } };
+  }
+  if(kpi.id==='survey_ces'){
+    const d=KPI.cesDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'CES', positiveLabel:'Easy (6–7)', otherLabel:'Neutral / Difficult (1–5)',
+      positive:d.easy, other:d.other, responses:d.responses } };
+  }
   return {};
 }
 function period(view){ const l=view.trend?view.trend.labels:[]; return l.length?`${l[0]} – ${l[l.length-1]}`:'—'; }

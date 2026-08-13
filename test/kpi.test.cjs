@@ -132,6 +132,53 @@ test('SLA / abandon rates and survey NPS formulas', () => {
   assert.ok(KPI.KPI_BY_ID('survey_csat').reduce(surveys) > 50);
 });
 
+test('VoC category grouping: NPS / CSAT / CES formulas', () => {
+  assert.equal(KPI.classifyNps(10), 'promoter');
+  assert.equal(KPI.classifyNps(9), 'promoter');
+  assert.equal(KPI.classifyNps(8), 'passive');
+  assert.equal(KPI.classifyNps(7), 'passive');
+  assert.equal(KPI.classifyNps(6), 'detractor');
+  assert.equal(KPI.classifyNps(0), 'detractor');
+  assert.equal(KPI.classifyCsat(5), 'satisfied');
+  assert.equal(KPI.classifyCsat(4), 'satisfied');
+  assert.equal(KPI.classifyCsat(3), 'not_satisfied');
+  assert.equal(KPI.classifyCes(7), 'easy');
+  assert.equal(KPI.classifyCes(6), 'easy');
+  assert.equal(KPI.classifyCes(5), 'not_easy'); // top-2 box is 6–7, not 5–7
+
+  const raw = [
+    { Date:'2025-01-01', Responded:'Y', NPS:'10', CSAT:'5', CES:'7' }, // prom / sat / easy
+    { Date:'2025-01-01', Responded:'Y', NPS:'9',  CSAT:'4', CES:'6' }, // prom / sat / easy
+    { Date:'2025-01-01', Responded:'Y', NPS:'8',  CSAT:'3', CES:'5' }, // pass / not / not
+    { Date:'2025-01-01', Responded:'Y', NPS:'6',  CSAT:'2', CES:'4' }, // det  / not / not
+    { Date:'2025-01-01', Responded:'Y', NPS:'0',  CSAT:'1', CES:'1' }, // det  / not / not
+  ];
+  const map = KPI.guessMapping('survey', Object.keys(raw[0]));
+  const rows = KPI.normalizeRows('survey', raw, map);
+  assert.equal(rows[0].npsBand, 'promoter');
+  assert.equal(rows[2].npsBand, 'passive');
+  assert.equal(rows[2].cesBand, 'not_easy');
+  assert.equal(rows[2].cesPositive, false);
+
+  // NPS = (2/5)*100 − (2/5)*100 = 0  (passive dilutes)
+  assert.equal(KPI.scoreNps(rows), 0);
+  assert.equal(KPI.KPI_BY_ID('survey_nps').reduce(rows), 0);
+
+  // CSAT = 2 satisfied / 5 = 40%
+  assert.equal(KPI.scoreCsat(rows), 40);
+  assert.equal(KPI.KPI_BY_ID('survey_csat').reduce(rows), 40);
+
+  // CES = 2 easy / 5 = 40%  (score 5 is NOT easy)
+  assert.equal(KPI.scoreCes(rows), 40);
+  assert.equal(KPI.KPI_BY_ID('survey_ces').reduce(rows), 40);
+
+  const npsDist = KPI.npsDistribution(rows);
+  assert.deepEqual(npsDist, { promoters:2, passives:1, detractors:2, responses:5 });
+  const cesDist = KPI.cesDistribution(rows);
+  assert.deepEqual(cesDist, { easy:2, other:3, responses:5 });
+  assert.equal(KPI.avgCes(rows), (7+6+5+4+1)/5);
+});
+
 test('sample cases file loads end-to-end when present', () => {
   const p = path.join(__dirname, '..', 'data', 'bundle', 'sample_cases.csv');
   if (!fs.existsSync(p)) { console.log('  · skip (no bundle sample)'); return; }

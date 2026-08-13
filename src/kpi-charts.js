@@ -135,6 +135,18 @@ function donutMarks(kpi, view, opts, G){
     [['Promoters',b.promoters,BANDS.good],['Passives',b.passives,BANDS.neutral],['Detractors',b.detractors,BANDS.bad]].forEach(([l,v,col])=>{
       const pct=Math.round(v/total*100);
       body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${l} · ${v.toLocaleString()} (${pct}%)</text>`; ly+=18; });
+  } else if(opts.catBands && opts.catBands.responses>0){
+    // CES / CSAT category distribution (top-2 box vs rest)
+    const b=opts.catBands, total=b.responses||1; let a0=-Math.PI/2;
+    [[b.positiveLabel,b.positive,BANDS.good],[b.otherLabel,b.other,BANDS.neutral]].forEach(([l,v,col])=>{
+      const a1=a0+(v/total)*2*Math.PI; body+=arc(a0,a1,col,0.03); const [hx,hy]=p((a0+a1)/2,r);
+      hit+=`<circle class="hit" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(ring/2).toFixed(1)}" fill="transparent" data-l="${esc(l)}" data-v="${v.toLocaleString()}"/>`; a0=a1; });
+    body+=`<text x="${cx.toFixed(1)}" y="${(cy+2).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="${C.ink}">${view.headline==null?'—':esc(KPI.formatValue(kpi,view.headline))}</text>`;
+    body+=`<text x="${cx.toFixed(1)}" y="${(cy+16).toFixed(1)}" text-anchor="middle" font-size="9" fill="${C.muted}">${esc(b.headlineLabel||'')}</text>`;
+    let lx=cx+r+ring/2+16, ly=cy-16;
+    [[b.positiveLabel,b.positive,BANDS.good],[b.otherLabel,b.other,BANDS.neutral]].forEach(([l,v,col])=>{
+      const pct=Math.round(v/total*100);
+      body+=`<rect x="${lx}" y="${(ly-8).toFixed(1)}" width="9" height="9" rx="2" fill="${col}"/><text x="${lx+14}" y="${ly.toFixed(1)}" font-size="10" fill="${C.text}">${esc(l)} · ${v.toLocaleString()} (${pct}%)</text>`; ly+=18; });
   } else {
     // radial gauge of the headline value within a sensible range
     const val=view.headline;
