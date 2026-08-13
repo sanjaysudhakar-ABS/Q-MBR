@@ -83,34 +83,36 @@ button,input,select{font-family:var(--font);}
 .sum-chip.good .dot{background:var(--good);} .sum-chip.watch .dot{background:var(--watch);} .sum-chip.below .dot{background:var(--below);}
 .sum-chip.muted{color:var(--muted);}
 
-.map-panel{margin:14px 26px 0;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);display:none;}
-.map-panel.open{display:block; animation:fadeUp .28s ease;}
-.map-panel .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;}
-.map-panel h3{margin:0;font-size:13px;color:var(--ink);}
-.map-panel .close{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;}
-.map-panel .close:hover{color:var(--ink);}
-.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;}
-.map-card{border:1px solid var(--grid);border-radius:10px;padding:10px;background:#FAF9F5;}
-.map-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;}
-.map-card h4{margin:0;font-size:12px;color:var(--ink);}
-.map-card > p{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.35;}
+.map-toolbar{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:18px 26px 0;box-shadow:var(--shadow);}
+.map-view-body{margin:14px 26px 0;}
+.map-empty{background:var(--panel);border:1px dashed var(--border);border-radius:14px;padding:48px 24px;text-align:center;color:var(--muted);font-size:14px;box-shadow:var(--shadow);}
+.map-empty h2{margin:0 0 8px;color:var(--ink);font-size:18px;}
+.map-empty p{margin:0 auto;max-width:44ch;line-height:1.45;}
+.map-grid{display:grid;grid-template-columns:minmax(0,560px);gap:10px;}
+.map-card{border:1px solid var(--grid);border-radius:12px;padding:14px;background:var(--panel);box-shadow:var(--shadow);}
+.map-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
+.map-card h4{margin:0;font-size:14px;color:var(--ink);}
+.map-card > p{margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.4;}
 .map-card.ok{border-color:#C7E6E2;} .map-card.warn{border-color:#E8C9B8;}
-.map-reset{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:7px;padding:3px 8px;font-size:10.5px;font-weight:600;cursor:pointer;}
+.map-reset{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;}
 .map-reset:hover{border-color:var(--teal);color:var(--teal);}
-.map-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
-.map-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 7px;border-radius:6px;font-size:11px;line-height:1.3;border:1px solid transparent;}
+.map-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;}
+.map-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 9px;border-radius:7px;font-size:12px;line-height:1.3;border:1px solid transparent;}
 .map-row .map-label{color:var(--ink);font-weight:600;flex:0 1 42%;min-width:0;}
 .map-row .map-label .req{color:var(--below);}
-.map-row .map-header{color:var(--muted);text-align:right;font-family:var(--mono);font-size:10.5px;word-break:break-word;}
-.map-select{flex:1 1 55%;min-width:0;max-width:58%;font-size:11px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink);}
+.map-row .map-header{color:var(--muted);text-align:right;font-family:var(--mono);font-size:11px;word-break:break-word;}
+.map-select{flex:1 1 55%;min-width:0;max-width:58%;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);}
 .map-select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(14,110,104,.12);}
 .map-row.mapped{background:#F0F7F5;border-color:#D5EBE6;}
 .map-row.unmapped{background:#F7F4EE;border-color:#E6DFD0;}
 .map-row.missing-required{background:#F8EEE9;border-color:#E8C9B8;}
 .map-row.unrecognized{background:#F4F1EA;border-color:#E0D9C8;}
 .map-row.unrecognized .map-header{color:var(--ink);text-align:left;font-weight:500;}
-.map-unrec{margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);}
-.map-unrec-title{font-size:11px;font-weight:700;color:var(--watch);margin-bottom:5px;}
+.map-unrec{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);}
+.map-unrec-title{font-size:12px;font-weight:700;color:var(--watch);margin-bottom:6px;}
+.cat-tgt{width:78px;border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:12px;font-family:var(--mono);font-weight:600;color:var(--ink);background:#fff;text-align:right;}
+.cat-tgt:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(14,110,104,.12);}
+.cat-tgt::placeholder{color:var(--faint);font-weight:500;}
 
 .view{padding:16px 26px 40px;} .view[hidden]{display:none;}
 .welcome{background:var(--panel);border:1px dashed var(--border);border-radius:16px;padding:64px 24px;text-align:center;color:var(--muted);font-size:14px;box-shadow:var(--shadow);animation:fadeUp .35s ease;}
@@ -136,7 +138,7 @@ button,input,select{font-family:var(--font);}
 .tile .tval small.good{color:var(--good);} .tile .tval small.bad{color:var(--below);} .tile .tval small.flat{color:var(--muted);}
 .tile .submetric{margin-top:6px;font-size:11px;color:var(--muted);}
 .tile .submetric b{color:var(--ink);font-family:var(--mono);font-weight:600;}
-.tile .chart{margin-top:8px;position:relative;min-height:168px;}
+.tile .chart{margin-top:8px;position:relative;min-height:180px;}
 .tile .chart.nodata{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--faint);font-size:12px;border:1px dashed var(--border);border-radius:9px;padding:12px;}
 .tfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
 .ctype{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;}
@@ -186,7 +188,7 @@ table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);m
 
 @media (max-width:720px){
   .appbar,.tabs,.channel-bar,.view,.footline{padding-left:16px;padding-right:16px;}
-  .toolbar,.summary,.map-panel{margin-left:16px;margin-right:16px;}
+  .toolbar,.summary,.map-toolbar,.map-view-body{margin-left:16px;margin-right:16px;}
   .tile .tval{font-size:18px;}
 }
 </style>
@@ -204,7 +206,6 @@ table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);m
     <label class="btn lbl-upl">Calls… <input type="file" id="f-calls" accept=".csv,.xlsx,.xls"></label>
     <label class="btn lbl-upl">Chats… <input type="file" id="f-chats" accept=".csv,.xlsx,.xls"></label>
     <span class="sep"></span>
-    <button class="btn ghost" id="btn-edit-mapping" type="button" disabled title="Review and edit column mapping">Edit mapping</button>
     <button class="btn ghost" id="btn-clear" title="Clear loaded data">Clear</button>
   </div>
   <div class="load-status" id="load-status"></div>
@@ -214,6 +215,7 @@ table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);m
 
 <div class="tabs">
   <button class="tab on" data-view="board">Metric board</button>
+  <button class="tab" data-view="mapping">Field mapping</button>
   <button class="tab" data-view="catalog">Metric catalog</button>
 </div>
 
@@ -233,13 +235,6 @@ table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);m
       <div class="gtype" id="gtype"><button data-t="bar" class="on">Bar</button><button data-t="line">Line</button><button data-t="area">Area</button><button data-t="donut">Donut</button></div></div>
   </div>
   <div class="summary" id="summary" hidden></div>
-  <div class="map-panel" id="map-panel">
-    <div class="mh">
-      <h3>Edit column mapping</h3>
-      <button class="close" id="map-close" type="button">Hide</button>
-    </div>
-    <div class="map-grid" id="map-grid"></div>
-  </div>
   <div id="board"><div class="welcome">
     <h2>Build your support board</h2>
     <p>Load the bundled Cases + Surveys sample, or upload your own Zoom / Salesforce / SurveyMonkey exports (.csv, .xlsx).</p>
@@ -250,9 +245,24 @@ table.cat tr:hover td{background:#FAF9F5;} table.cat td.def{color:var(--muted);m
   </div></div>
 </div>
 
+<div class="view" id="view-mapping" hidden>
+  <div class="map-toolbar">
+    <div class="fg"><label>Data set</label>
+      <select class="pill" id="map-channel" aria-label="Select data set for field mapping">
+        <option value="">No data loaded</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <p style="margin:0;font-size:12.5px;color:var(--muted);max-width:46ch;line-height:1.4;">Map each export column to the KPI field it represents. Unmapped and unrecognized columns are highlighted.</p>
+  </div>
+  <div class="map-view-body">
+    <div class="map-grid" id="map-grid"></div>
+  </div>
+</div>
+
 <div class="view" id="view-catalog" hidden>
   <div class="sec"><h2>Metric catalog</h2><span class="cnt" id="cat-count"></span><span class="rule"></span>
-    <span class="src">Source: Reporting_Requirements.xlsx · Sigma Requirements</span></div>
+    <span class="src">Source: Reporting_Requirements.xlsx · Sigma Requirements · edit Target inline</span></div>
   <div class="cat-wrap"><table class="cat">
     <thead><tr><th>Metric</th><th>Channel</th><th>Definition</th><th>Source</th><th>Grain</th><th>Output</th><th>Target</th></tr></thead>
     <tbody id="cat-body"></tbody></table></div>

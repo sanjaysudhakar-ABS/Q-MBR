@@ -13,12 +13,13 @@ Each metric is its own tile:
   values** and target reference lines; donuts show composition values (platform /
   issue mix for counts, NPS bands, or a radial gauge).
 - **Headline value**, delta vs. the prior period, and a **target status** chip.
-- **Editable Target** on every tile — overrides the catalog default, drawn on the
-  chart, and saved in the browser (`localStorage`).
 - **Filters** for Platform, Issue Type, and Issue Sub-Type — plus metric search.
-- **Editable column mapping** after every upload — per-field dropdowns, highlighted
-  unmapped / unrecognized columns, and an **Edit mapping** button to reopen anytime.
-- **Hover** any mark for the exact value.
+- **Editable column mapping** on the **Field mapping** tab — pick Calls / Chats /
+  Cases / Surveys from the data-set dropdown, remap fields, and reset to auto.
+- **Editable Target** on every board tile and in the Metric catalog — overrides
+  the catalog default, drawn on the chart, and saved in the browser (`localStorage`).
+- Chart marks show **persistent values** (not hover-only); donut legends include
+  value + percent.
 - **PNG** button → downloads a clean, titled, deck-ready image of that metric.
 
 Filter the whole board by **time grain** (Daily → Yearly) and flip every chart
@@ -39,11 +40,10 @@ xdg-open index.html      # Linux
 
 Click **Load sample data** for the bundled Cases + Surveys, or upload your own
 **Cases / Surveys / Calls / Chats** exports (`.csv`, `.xlsx`, `.xls`). Columns are
-auto-mapped from a large synonym list, so most real-world exports work without
-renaming anything. Use **Edit mapping** to open the panel anytime, change a
-field’s source column via the dropdowns, or **Reset to auto**. Unmapped and
-unrecognized columns are highlighted. Then hover, switch chart types, filter,
-and export any tile to PNG.
+auto-mapped from a large synonym list. Open the **Field mapping** tab and pick a
+data set to review or remap columns. Edit **Target** on the board or in the
+Metric catalog. Chart values are shown on the marks themselves. Then switch
+chart types, filter, and export any tile to PNG.
 
 ## The 31 metrics
 
@@ -55,8 +55,7 @@ and export any tile to PNG.
 | **Voice of Customer** (3) | CES % · CSAT % · NPS |
 
 The **Metric catalog** tab lists every metric with its definition, source, grain,
-target, and output — a coverage checklist mapped straight from
-`Reporting_Requirements.xlsx`.
+output, and an editable **Target**.
 
 ## Project layout
 

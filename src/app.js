@@ -58,11 +58,12 @@ const S = {
   options:{ platformType:[], issueType:[], issueSubType:[] },
   mappings:{},
   targets:{},
+  mapChannel:'',
   search:'',
 };
 const WINDOW = { daily:30, weekly:16, monthly:12, quarterly:8, annual:5 };
 const TARGETS_KEY='q-mbr-kpi-targets';
-const CHART_W=320, CHART_H=168;
+const CHART_W=320, CHART_H=180;
 KPI.KPIS.forEach(k=>{ S.types[k.id]=defaultType(k); });
 
 function loadTargets(){
@@ -156,6 +157,7 @@ function applyChannelMapping(channel, mapping, opts){
   S.rows[channel]=KPI.normalizeRows(channel, raw.rows, mapping);
   S.mappings[channel]=report;
   updateEditMappingBtn();
+  renderMappingView();
   if(opts && opts.status!==false){
     const miss = !report.requiredOk ? ` · missing required: ${report.missingRequired.join(', ')}` : '';
     const unrec = report.unrecognizedCount ? ` · ${report.unrecognizedCount} unrecognized columns` : '';
@@ -173,7 +175,7 @@ function updateFieldMapping(channel, fieldKey, header){
   }
   mapping[fieldKey]=next;
   applyChannelMapping(channel, mapping);
-  showMappingPanel();
+  renderMappingView();
   setBusy(true);
   recomputeAsync().finally(()=>setBusy(false));
 }
@@ -181,14 +183,12 @@ function resetChannelMapping(channel){
   const raw=S.raw[channel]; if(!raw) return;
   const inspected=KPI.inspectMapping(channel, raw.headers);
   applyChannelMapping(channel, inspected.mapping);
-  showMappingPanel();
+  renderMappingView();
   setBusy(true);
   recomputeAsync().finally(()=>setBusy(false));
 }
 function updateEditMappingBtn(){
-  const btn=document.getElementById('btn-edit-mapping');
-  if(!btn) return;
-  btn.disabled=!Object.keys(S.mappings).length;
+  /* retained no-op for call sites; mapping lives on its own tab now */
 }
 async function loadFile(channel, file){
   try{
@@ -198,8 +198,9 @@ async function loadFile(channel, file){
     const opt = mapping ? ` · ${mapping.optionalMapped}/${mapping.optionalTotal} optional fields mapped` : '';
     const unrec = mapping && mapping.unrecognizedCount ? ` · ${mapping.unrecognizedCount} unrecognized columns` : '';
     const warn = !!(mapping && (!mapping.requiredOk || mapping.unrecognizedCount));
-    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}${unrec}.`, warn);
-    showMappingPanel();
+    setStatus(`${CH[channel].label}: ${n.toLocaleString()} rows loaded${opt}${miss}${unrec}. Open Field mapping to review columns.`, warn);
+    S.mapChannel=channel;
+    renderMappingView();
     await recomputeAsync();
   }catch(e){ setStatus(`Could not read ${CH[channel].label} file: ${e.message}`, true); }
   finally{ setBusy(false); }
@@ -216,8 +217,9 @@ function loadSample(){
     S.map.calls=null; S.map.chats=null;
     delete S.mappings.calls; delete S.mappings.chats;
     updateEditMappingBtn();
-    setStatus(`Sample loaded: ${S.rows.cases.length.toLocaleString()} cases, ${S.rows.survey.length.toLocaleString()} surveys. Upload Zoom exports for Calls & Chats.`);
-    showMappingPanel();
+    setStatus(`Sample loaded: ${S.rows.cases.length.toLocaleString()} cases, ${S.rows.survey.length.toLocaleString()} surveys. Open Field mapping to review columns.`);
+    S.mapChannel='cases';
+    renderMappingView();
     recomputeAsync().finally(()=>setBusy(false));
   }catch(e){ setBusy(false); setStatus('Sample load failed: '+e.message, true); }
 }
@@ -226,10 +228,11 @@ function clearData(){
   S.raw={ calls:null, chats:null, cases:null, survey:null };
   S.map={ calls:null, chats:null, cases:null, survey:null };
   S.mappings={}; S.views={}; S.win={};
+  S.mapChannel='';
   S.filters={ platformType:'__ALL__', issueType:'__ALL__', issueSubType:'__ALL__' };
   S.search='';
   const search=document.getElementById('metric-search'); if(search) search.value='';
-  hideMappingPanel();
+  renderMappingView();
   updateEditMappingBtn();
   setStatus('Cleared loaded data.');
   recompute();
@@ -478,39 +481,57 @@ function fieldRowHtml(ch, f, headers, mapping){
     <select class="map-select" id="map-${esc(ch)}-${esc(f.key)}" data-ch="${esc(ch)}" data-key="${esc(f.key)}">${opts.join('')}</select>
   </li>`;
 }
-function showMappingPanel(){
-  const panel=document.getElementById('map-panel'), grid=document.getElementById('map-grid');
-  if(!panel||!grid) return;
-  const entries=Object.entries(S.mappings);
-  if(!entries.length){ panel.classList.remove('open'); updateEditMappingBtn(); return; }
-  grid.innerHTML=entries.map(([ch,m])=>{
-    const headers=(S.raw[ch] && S.raw[ch].headers) || [];
-    const mapping=S.map[ch] || m.mapping || {};
-    const cls=m.requiredOk && !(m.unrecognizedCount||0) ? 'ok' : 'warn';
-    const miss=m.missingRequired.length?`Missing required: ${m.missingRequired.join(', ')}. `:'';
-    const unrec=(m.unrecognizedCount||0)
-      ? `<div class="map-unrec"><div class="map-unrec-title">Unrecognized columns (${m.unrecognizedCount}) — pick them in a field above to map</div>
-          <ul class="map-list">${m.unrecognizedHeaders.map(h=>`<li class="map-row unrecognized"><span class="map-header">${esc(h)}</span></li>`).join('')}</ul></div>`
-      : '';
-    const fields=(m.fields||[]).map(f=>fieldRowHtml(ch, f, headers, mapping)).join('');
-    return `<div class="map-card ${cls}" data-ch="${esc(ch)}">
-      <div class="map-card-head"><h4>${esc(CH[ch].label)}</h4>
-        <button type="button" class="map-reset" data-ch="${esc(ch)}">Reset to auto</button></div>
-      <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total)${(m.unrecognizedCount||0)?` · ${m.unrecognizedCount} unrecognized`:''}. Change a dropdown to remap.</p>
-      <ul class="map-list">${fields}</ul>${unrec}</div>`;
-  }).join('');
-  panel.classList.add('open');
-  updateEditMappingBtn();
+function loadedMapChannels(){
+  return GROUP_ORDER.filter(ch => S.mappings[ch] && S.raw[ch]);
 }
-function hideMappingPanel(){ const panel=document.getElementById('map-panel'); if(panel) panel.classList.remove('open'); }
-function openMappingEditor(){
-  if(!Object.keys(S.mappings).length){
-    setStatus('Load data first, then edit column mapping.', true);
+function ensureMapChannel(){
+  const loaded=loadedMapChannels();
+  if(!loaded.length){ S.mapChannel=''; return; }
+  if(!loaded.includes(S.mapChannel)) S.mapChannel=loaded[0];
+}
+function renderMappingView(){
+  const sel=document.getElementById('map-channel');
+  const grid=document.getElementById('map-grid');
+  if(!sel||!grid) return;
+  ensureMapChannel();
+  const loaded=loadedMapChannels();
+  if(!loaded.length){
+    sel.innerHTML='<option value="">No data loaded</option>';
+    sel.disabled=true;
+    grid.innerHTML=`<div class="map-empty"><h2>No exports loaded</h2>
+      <p>Upload Cases, Surveys, Calls, or Chats — then choose the data set here to review and edit column mapping.</p></div>`;
     return;
   }
-  showMappingPanel();
-  const panel=document.getElementById('map-panel');
-  if(panel) panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  sel.disabled=false;
+  sel.innerHTML=loaded.map(ch=>{
+    const label=ch==='survey'?'Voice of Customer':CH[ch].label;
+    return `<option value="${esc(ch)}"${ch===S.mapChannel?' selected':''}>${esc(label)}</option>`;
+  }).join('');
+  const ch=S.mapChannel;
+  const m=S.mappings[ch];
+  if(!m){ grid.innerHTML=''; return; }
+  const headers=(S.raw[ch] && S.raw[ch].headers) || [];
+  const mapping=S.map[ch] || m.mapping || {};
+  const cls=m.requiredOk && !(m.unrecognizedCount||0) ? 'ok' : 'warn';
+  const miss=m.missingRequired.length?`Missing required: ${m.missingRequired.join(', ')}. `:'';
+  const unrec=(m.unrecognizedCount||0)
+    ? `<div class="map-unrec"><div class="map-unrec-title">Unrecognized columns (${m.unrecognizedCount}) — pick them in a field above to map</div>
+        <ul class="map-list">${m.unrecognizedHeaders.map(h=>`<li class="map-row unrecognized"><span class="map-header">${esc(h)}</span></li>`).join('')}</ul></div>`
+    : '';
+  const fields=(m.fields||[]).map(f=>fieldRowHtml(ch, f, headers, mapping)).join('');
+  grid.innerHTML=`<div class="map-card ${cls}" data-ch="${esc(ch)}">
+    <div class="map-card-head"><h4>${esc(ch==='survey'?'Voice of Customer':CH[ch].label)} mapping</h4>
+      <button type="button" class="map-reset" data-ch="${esc(ch)}">Reset to auto</button></div>
+    <p>${miss}${m.optionalMapped}/${m.optionalTotal} optional fields mapped (${m.mapped}/${m.total} total)${(m.unrecognizedCount||0)?` · ${m.unrecognizedCount} unrecognized`:''}. Change a dropdown to remap.</p>
+    <ul class="map-list">${fields}</ul>${unrec}</div>`;
+}
+function switchView(name){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.view===name));
+  ['board','mapping','catalog'].forEach(v=>{
+    const el=document.getElementById('view-'+v); if(el) el.hidden=(v!==name);
+  });
+  if(name==='mapping') renderMappingView();
+  if(name==='catalog') renderCatalog();
 }
 
 function pngFor(kpi){
@@ -527,8 +548,8 @@ function grainLabel(){ const g=KPI.GRAINS.find(x=>x.key===S.grain); return g?g.l
 function wire(){
   document.getElementById('btn-sample').onclick=loadSample;
   const clear=document.getElementById('btn-clear'); if(clear) clear.onclick=clearData;
-  const editMap=document.getElementById('btn-edit-mapping'); if(editMap) editMap.onclick=openMappingEditor;
-  const mapClose=document.getElementById('map-close'); if(mapClose) mapClose.onclick=hideMappingPanel;
+  const mapChannel=document.getElementById('map-channel');
+  if(mapChannel) mapChannel.onchange=e=>{ S.mapChannel=e.target.value; renderMappingView(); };
   const mapGrid=document.getElementById('map-grid');
   if(mapGrid){
     mapGrid.addEventListener('change', e=>{
@@ -576,10 +597,18 @@ function wire(){
     const inp=e.target.closest('input.tgt-input'); if(!inp) return;
     if(e.key==='Enter'){ e.preventDefault(); inp.blur(); }
   });
-  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
-    ['board','catalog'].forEach(v=>document.getElementById('view-'+v).hidden=(v!==t.dataset.view));
-  });
+  const catBody=document.getElementById('cat-body');
+  if(catBody){
+    catBody.addEventListener('change',e=>{
+      const inp=e.target.closest('input.cat-tgt'); if(!inp) return;
+      applyTargetInput(inp);
+    });
+    catBody.addEventListener('keydown',e=>{
+      const inp=e.target.closest('input.cat-tgt'); if(!inp) return;
+      if(e.key==='Enter'){ e.preventDefault(); inp.blur(); }
+    });
+  }
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchView(t.dataset.view));
   const tt=document.getElementById('tt');
   document.addEventListener('mousemove',e=>{
     const h=e.target.closest('.hit');
@@ -613,23 +642,18 @@ function renderCatalog(){
   const outFmt={int:'Number',pct:'Percentage',hms:'Time (hh:mm:ss)',hours:'Hours',days:'Days',decimal:'Count',nps:'Score'};
   body.innerHTML=KPI.KPIS.map(k=>{
     const t=effectiveTarget(k);
-    let tgt='—';
-    if(t!=null){
-      if(k.format==='pct') tgt=t+'%';
-      else if(k.format==='nps') tgt=String(Math.round(t));
-      else tgt=KPI.formatValue(k, t);
-      if(Object.prototype.hasOwnProperty.call(S.targets, k.id)) tgt += ' · custom';
-    }
+    const tgtVal=formatTargetDisplay(k, t);
+    const custom=Object.prototype.hasOwnProperty.call(S.targets, k.id);
     return `<tr>
     <td><b>${esc(k.label)}</b></td><td><span class="chip ${k.channel}">${k.channel==='survey'?'Voice of Customer':CH[k.channel].label}</span></td>
     <td class="def">${esc(DEF[k.id]||'')}</td><td class="unit">${esc(CH[k.channel].source)}</td>
     <td class="unit">D/W/M/Q/Y</td><td class="unit">${outFmt[k.format]||''}</td>
-    <td class="unit">${esc(tgt)}</td></tr>`;
+    <td class="unit"><input class="cat-tgt" type="text" inputmode="decimal" data-id="${esc(k.id)}" value="${esc(tgtVal)}" placeholder="${esc(targetPlaceholder(k))}" aria-label="Target for ${esc(k.label)}" title="${custom?'Custom target — clear to remove':'Set target — clear to remove'}"/></td></tr>`;
   }).join('');
 }
 
-function init(){ loadTargets(); wire(); renderCatalog(); renderChannelBar(); updateEditMappingBtn(); recompute(); }
+function init(){ loadTargets(); wire(); renderCatalog(); renderChannelBar(); renderMappingView(); recompute(); }
 if(typeof window!=='undefined'){
-  window.APP={S,recompute,loadSample,clearData,openMappingEditor,updateFieldMapping,resetChannelMapping,setKpiTarget,effectiveTarget};
+  window.APP={S,recompute,loadSample,clearData,switchView,updateFieldMapping,resetChannelMapping,setKpiTarget,effectiveTarget};
   window.addEventListener('DOMContentLoaded', init);
 }

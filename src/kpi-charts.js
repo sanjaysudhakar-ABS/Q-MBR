@@ -37,8 +37,13 @@ function markLabel(kpi, v){
     default: return KPI.axisValue(kpi, v) || KPI.formatValue(kpi, v);
   }
 }
-function labelStep(n){ return n<=12 ? 1 : Math.max(1, Math.ceil(n/10)); }
+function labelStep(n){ return n<=24 ? 1 : Math.max(1, Math.ceil(n/12)); }
 function shouldLabel(i, n, step){ return i%step===0 || i===n-1; }
+function valueText(kpi, v, x, y){
+  const label=esc(markLabel(kpi,v));
+  // Halo stroke keeps labels readable on bars/lines without relying on hover.
+  return `<text class="vlab" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${C.ink}" stroke="#fff" stroke-width="3" paint-order="stroke fill" style="pointer-events:none">${label}</text>`;
+}
 
 /* ---- trend (bar / line / area) ---- */
 function trendMarks(kpi, view, type, G){
@@ -50,7 +55,7 @@ function trendMarks(kpi, view, type, G){
   let mn=Math.min(...nn), mx=Math.max(...nn);
   if(kpi.target!=null){ mn=Math.min(mn,kpi.target); mx=Math.max(mx,kpi.target); }
   mn = (kpi.format==='pct'||kpi.higherBetter===true) ? mn*0.9 : Math.max(0, mn*0.85);
-  const R=(mx-mn)||1; mx+=R*0.08; const R2=(mx-mn)||1;
+  const R=(mx-mn)||1; mx+=R*0.12; const R2=(mx-mn)||1;
   const n=raw.length, x=i=>pL+(i+0.5)*(W-pL-pR)/n, y=v=>H-pB-(v-mn)/R2*(H-pT-pB);
   const step=labelStep(n);
   let g='';
@@ -62,8 +67,9 @@ function trendMarks(kpi, view, type, G){
     raw.forEach((v,i)=>{ if(v==null) return; const h=Math.max(1,H-pB-y(v)), xx=x(i)-bw/2, hl=i===n-1;
       body+=`<rect x="${xx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${hl?C.tealHi:C.teal}"/>`;
       if(shouldLabel(i,n,step)){
-        const ly=Math.max(pT+8, y(v)-4);
-        vals+=`<text class="vlab" x="${x(i).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${C.ink}">${esc(markLabel(kpi,v))}</text>`;
+        const inside=h>=18;
+        const ly=inside ? y(v)+12 : Math.max(pT+10, y(v)-5);
+        vals+=valueText(kpi, v, x(i), ly);
       }
     });
   } else {
@@ -74,22 +80,23 @@ function trendMarks(kpi, view, type, G){
     raw.forEach((v,i)=>{
       if(v==null) return;
       const hl=i===n-1;
-      body+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${hl?3:2.2}" fill="${C.teal}" stroke="#fff" stroke-width="1.5"/>`;
+      body+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${hl?3.2:2.4}" fill="${C.teal}" stroke="#fff" stroke-width="1.5"/>`;
       if(shouldLabel(i,n,step)){
-        const ly=Math.max(pT+8, y(v)-7);
-        vals+=`<text class="vlab" x="${x(i).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="${C.ink}">${esc(markLabel(kpi,v))}</text>`;
+        const ly=Math.max(pT+10, y(v)-9);
+        vals+=valueText(kpi, v, x(i), ly);
       }
     });
   }
   if(kpi.target!=null){ const yy=y(kpi.target);
     body+=`<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W-pR}" y2="${yy.toFixed(1)}" stroke="${C.below}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
-    body+=`<text x="${(W-pR).toFixed(1)}" y="${(yy-3).toFixed(1)}" text-anchor="end" font-size="8" font-weight="600" fill="${C.below}">tgt ${esc(markLabel(kpi,kpi.target))}</text>`;
+    body+=`<text x="${(W-pR).toFixed(1)}" y="${(yy-4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="${C.below}" stroke="#fff" stroke-width="3" paint-order="stroke fill">tgt ${esc(markLabel(kpi,kpi.target))}</text>`;
   }
   let xl='', xstep=Math.max(1,Math.ceil(n/6));
   labels.forEach((mo,i)=>{ if(i%xstep===0) xl+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="8.5" fill="${C.muted}">${esc(mo)}</text>`; });
   let hit=''; raw.forEach((v,i)=>{ if(v==null) return; const bw=(W-pL-pR)/n;
     hit+=`<rect class="hit" x="${(x(i)-bw/2).toFixed(1)}" y="${pT}" width="${bw.toFixed(1)}" height="${(H-pT-pB).toFixed(1)}" fill="transparent" data-l="${esc(labels[i]||'')}" data-v="${esc(KPI.formatValue(kpi,v))}"/>`; });
-  return g+body+vals+xl+hit;
+  // Value labels last so they stay visible above hover hit areas.
+  return g+body+xl+hit+vals;
 }
 
 /* ---- donut: composition for counts, radial gauge otherwise ---- */
@@ -153,7 +160,7 @@ function donutMarks(kpi, view, opts, G){
 function chartSVG(kpi, view, type, W, H, opts){
   opts = opts || {};
   const inner = type==='donut' ? donutMarks(kpi, view, opts, {W,H})
-    : trendMarks(kpi, view, type, {W,H,pL:36,pR:10,pT:18,pB:20});
+    : trendMarks(kpi, view, type, {W,H,pL:36,pR:12,pT:22,pB:20});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="xMidYMid meet" font-family="'Avenir Next','Segoe UI','Helvetica Neue',sans-serif">${inner}</svg>`;
 }
 
@@ -162,7 +169,7 @@ function exportSVG(kpi, view, type, meta){
   const W=560,H=380,pad=28;
   const d=meta.delta||{cls:'flat',txt:'— vs prior'}, st=meta.status||{cls:'none',txt:'No target'};
   const chart = type==='donut' ? donutMarks(kpi,view,meta.opts||{},{W:W-2*pad,H:210})
-    : trendMarks(kpi,view,type,{W:W-2*pad,H:210,pL:44,pR:14,pT:22,pB:24});
+    : trendMarks(kpi,view,type,{W:W-2*pad,H:210,pL:44,pR:16,pT:26,pB:24});
   const stColor={good:'#0E6E68',watch:'#B9852B',below:'#C0544B',none:'#6E8683'}[st.cls];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'Avenir Next','Segoe UI','Helvetica Neue',sans-serif">
     <rect width="${W}" height="${H}" fill="${C.slide}"/>
