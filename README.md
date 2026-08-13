@@ -52,20 +52,20 @@ chart types, filter, and export any tile to PNG.
 | **Calls** (7) | Offered · Handled · Abandoned · Transferred · SLA % · Abandoned % · AHT |
 | **Chats** (8) | Offered · Handled · Overflowed · Transferred · SLA % · Overflow % · AHT · Avg messages/chat |
 | **Cases** (13) | Offered · Closed · FRT · First-Day-Resolution % · Resolution Time · FRT-from-assignment · FDR-from-assignment · Resolution-from-assignment · Avg time between emails · Avg emails/case · Transferred-in · Transferred-out · Reopened (+ Return Rate) |
-| **Voice of Customer** (3) | CES % · CSAT % · NPS |
+| **Voice of Customer** (4) | CES % · CSAT % · NPS · Agent Knowledge % |
 
 ### Voice of Customer formulas
 
-Responses are grouped into performance categories, then scored:
+SurveyMonkey question columns map automatically:
 
-| Metric | Scale | Positive / band | Formula |
-| --- | --- | --- | --- |
-| **NPS** | 0–10 | Promoters 9–10 · Passives 7–8 · Detractors 0–6 | `%Promoters − %Detractors` (integer −100…+100; passives dilute) |
-| **CSAT %** | 1–5 | Satisfied 4–5 | Satisfied ÷ respondents × 100 (top-2 box) |
-| **CES %** | 1–7 | Easy 6–7 | Easy ÷ respondents × 100 (top-2 box) |
+| Metric | Question header | Scale | Positive / band | Formula |
+| --- | --- | --- | --- | --- |
+| **CES %** | Sectigo made it easy for me to resolve my issue. | 1–7 | Easy 6–7 | Easy ÷ respondents × 100 |
+| **NPS** | How likely is it that you would recommend Sectigo to a friend or colleague? | 0–10 | Promoters 9–10 · Passives 7–8 · Detractors 0–6 | `%Promoters − %Detractors` |
+| **CSAT %** | How would you rate your experience with your service agent? | 1–5 | Satisfied 4–5 | Satisfied ÷ respondents × 100 |
+| **Agent Knowledge %** | How would you rate the knowledge and expertise of our support team? | 1–5 | Positive 4–5 | Positive ÷ respondents × 100 |
 
-Donut charts for these metrics show the category mix. Raw scores are preferred when
-present; otherwise pre-classified Yes/No flags from the export are used.
+Values of `-` in the export are treated as no response. Donut charts show the category mix.
 
 The **Metric catalog** tab lists every metric with its definition, source, grain,
 output, and an editable **Target**.

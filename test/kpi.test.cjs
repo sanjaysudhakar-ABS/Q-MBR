@@ -16,8 +16,8 @@ function test(name, fn) {
 
 console.log('KPI engine');
 
-test('exports 32 KPIs across 4 channels', () => {
-  assert.equal(KPI.KPIS.length, 32);
+test('exports 33 KPIs across 4 channels', () => {
+  assert.equal(KPI.KPIS.length, 33);
   assert.deepEqual([...new Set(KPI.KPIS.map(k => k.channel))].sort(), ['calls','cases','chats','survey']);
 });
 
@@ -177,6 +177,45 @@ test('VoC category grouping: NPS / CSAT / CES formulas', () => {
   const cesDist = KPI.cesDistribution(rows);
   assert.deepEqual(cesDist, { easy:2, other:3, responses:5 });
   assert.equal(KPI.avgCes(rows), (7+6+5+4+1)/5);
+});
+
+test('SurveyMonkey question headers map to CES / NPS / CSAT / Agent Knowledge', () => {
+  const headers = [
+    'Date',
+    'Sectigo made it easy for me to resolve my issue.',
+    'How likely is it that you would recommend Sectigo to a friend or colleague?',
+    'How would you rate your experience with your service agent?',
+    'How would you rate the knowledge and expertise of our support team?',
+    'Platform Type',
+  ];
+  const map = KPI.guessMapping('survey', headers);
+  assert.equal(map.created, 'Date');
+  assert.equal(map.ces, 'Sectigo made it easy for me to resolve my issue.');
+  assert.equal(map.nps, 'How likely is it that you would recommend Sectigo to a friend or colleague?');
+  assert.equal(map.csat, 'How would you rate your experience with your service agent?');
+  assert.equal(map.agentKnowledge, 'How would you rate the knowledge and expertise of our support team?');
+});
+
+test('dash "-" is treated as no response', () => {
+  assert.equal(KPI.isNoResponse('-'), true);
+  assert.equal(KPI.parseNum('-'), null);
+  assert.equal(KPI.parseBool('-'), null);
+  const raw = [{
+    Date:'2025-01-01',
+    'Sectigo made it easy for me to resolve my issue.':'-',
+    'How likely is it that you would recommend Sectigo to a friend or colleague?':'-',
+    'How would you rate your experience with your service agent?':'5',
+    'How would you rate the knowledge and expertise of our support team?':'4',
+  }];
+  const map = KPI.guessMapping('survey', Object.keys(raw[0]));
+  const rows = KPI.normalizeRows('survey', raw, map);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].ces, null);
+  assert.equal(rows[0].nps, null);
+  assert.equal(rows[0].csat, 5);
+  assert.equal(rows[0].agentKnowledge, 4);
+  assert.equal(rows[0].agentKnowledgeBand, 'satisfied');
+  assert.equal(KPI.scoreAgentKnowledge(rows), 100);
 });
 
 test('sample cases file loads end-to-end when present', () => {

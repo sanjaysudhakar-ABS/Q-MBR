@@ -35,13 +35,14 @@ const DEF = {
   cases_time_between:'Avg customer→agent reply gap.', cases_emails:'Total emails ÷ total cases.',
   cases_transfer_in:'Cases moved into Tech Support.', cases_transfer_out:'Cases moved out of Tech Support.',
   cases_reopened:'Closed cases reopened on customer reply.', cases_return_rate:'Reopened ÷ offered.',
-  survey_ces:'Top-2 box on a 1–7 effort scale: % of respondents scoring 6–7 (Easy).',
-  survey_csat:'Top-2 box on a 1–5 satisfaction scale: % of respondents scoring 4–5 (Satisfied).',
-  survey_nps:'% Promoters (9–10) minus % Detractors (0–6); Passives (7–8) dilute toward zero.',
+  survey_ces:'Top-2 box on a 1–7 effort scale: % scoring 6–7 on “Sectigo made it easy for me to resolve my issue.”',
+  survey_csat:'Top-2 box on a 1–5 scale: % scoring 4–5 on “How would you rate your experience with your service agent?”',
+  survey_nps:'% Promoters (9–10) minus % Detractors (0–6) on “How likely is it that you would recommend Sectigo…?”',
+  survey_agent_knowledge:'Top-2 box on a 1–5 scale: % scoring 4–5 on “How would you rate the knowledge and expertise of our support team?”',
 };
 
 function defaultType(kpi){
-  if(kpi.format==='nps' || kpi.id==='survey_ces' || kpi.id==='survey_csat') return 'donut';
+  if(kpi.format==='nps' || kpi.id==='survey_ces' || kpi.id==='survey_csat' || kpi.id==='survey_agent_knowledge') return 'donut';
   if(kpi.format==='pct') return 'line';
   if(kpi.format==='hms'||kpi.format==='hours'||kpi.format==='days') return 'area';
   return 'bar';
@@ -325,6 +326,11 @@ function donutOpts(kpi, view){
     const d=KPI.cesDistribution(segRows('survey'));
     return { catBands:{ headlineLabel:'CES', positiveLabel:'Easy (6–7)', otherLabel:'Neutral / Difficult (1–5)',
       positive:d.easy, other:d.other, responses:d.responses } };
+  }
+  if(kpi.id==='survey_agent_knowledge'){
+    const d=KPI.agentKnowledgeDistribution(segRows('survey'));
+    return { catBands:{ headlineLabel:'Knowledge', positiveLabel:'Positive (4–5)', otherLabel:'Neutral / Negative (1–3)',
+      positive:d.satisfied, other:d.other, responses:d.responses } };
   }
   return {};
 }

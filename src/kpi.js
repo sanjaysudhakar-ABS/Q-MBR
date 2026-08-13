@@ -101,7 +101,7 @@ const FIELD_DEFS = {
   ],
   cases: [
     {key:'created', label:'Created date', required:true,
-      synonyms:['created date','created','opened','open date','date opened','created on','date']},
+      synonyms:['created date','created','opened','opened on','open date','date opened','created on','date']},
     {key:'closed', label:'Closed date', required:false,
       synonyms:['closed date','closed','resolved','resolution date','close date','date closed','closed on']},
     {key:'status', label:'Case status', required:false,
@@ -128,25 +128,61 @@ const FIELD_DEFS = {
     {key:'created', label:'Survey / response date', required:true,
       synonyms:['date','sent date','response date','survey date','created','submitted','timestamp','responded date']},
     {key:'responded', label:'Responded (Y/N)', required:false,
-      synonyms:['responded','response','completed','answered','did respond']},
-    {key:'cesPositive', label:'CES positive (Y/N) — easy / made it easy', required:false,
-      synonyms:['ces positive','effort positive','made it easy','ces agree','easy']},
+      synonyms:['responded','did respond','completed survey','survey completed']},
+    /* Raw score columns first so full question-text headers map here (not to Y/N flags). */
     {key:'ces', label:'CES raw score (1–7) — easy = 6–7', required:false,
-      synonyms:['ces','ces score','effort score','customer effort','ces (1-7)','ces (1-5)']},
-    {key:'csatPositive', label:'CSAT positive (Y/N) — satisfied', required:false,
-      synonyms:['csat positive','satisfied','positive survey','csat agree']},
-    {key:'csat', label:'CSAT raw score (1–5) — satisfied = 4–5', required:false,
-      synonyms:['csat','csat score','satisfaction','sat score','csat (1-5)']},
+      synonyms:[
+        'ces','ces score','effort score','customer effort','ces (1-7)','ces (1-5)',
+        'sectigo made it easy for me to resolve my issue',
+        'made it easy for me to resolve my issue',
+        'made it easy for me to resolve',
+        'resolve my issue',
+      ]},
     {key:'nps', label:'NPS score (0–10) — promoters 9–10, passives 7–8, detractors 0–6', required:false,
-      synonyms:['nps','nps score','net promoter','recommend score','nps (0-10)']},
+      synonyms:[
+        'nps','nps score','net promoter','recommend score','nps (0-10)',
+        'how likely is it that you would recommend sectigo to a friend or colleague',
+        'recommend sectigo to a friend or colleague',
+        'recommend sectigo',
+        'recommend to a friend or colleague',
+        'friend or colleague',
+      ]},
+    {key:'csat', label:'CSAT raw score (1–5) — satisfied = 4–5', required:false,
+      synonyms:[
+        'csat','csat score','satisfaction','sat score','csat (1-5)',
+        'how would you rate your experience with your service agent',
+        'experience with your service agent',
+        'rate your experience with your service agent',
+        'service agent',
+      ]},
+    {key:'agentKnowledge', label:'Agent knowledge score (1–5) — positive = 4–5', required:false,
+      synonyms:[
+        'agent knowledge','knowledge score','agent expertise','support knowledge',
+        'how would you rate the knowledge and expertise of our support team',
+        'knowledge and expertise of our support team',
+        'knowledge and expertise',
+        'expertise of our support team',
+      ]},
+    {key:'cesPositive', label:'CES positive (Y/N) — pre-classified easy', required:false,
+      synonyms:['ces positive','effort positive','ces agree']},
+    {key:'csatPositive', label:'CSAT positive (Y/N) — pre-classified satisfied', required:false,
+      synonyms:['csat positive','positive survey','csat agree']},
     ...CLASS_FIELDS,
   ],
 };
 
 /* ---------- parsing helpers ---------- */
+function isNoResponse(v){
+  if (v === '' || v == null) return true;
+  const s = String(v).trim();
+  if (!s) return true;
+  const low = s.toLowerCase();
+  // SurveyMonkey / Sectigo exports use "-" for no response from the customer.
+  return s === '-' || low === '—' || low === '–' || low === 'n/a' || low === 'na' || low === 'null' || low === 'none';
+}
 function parseDateVal(v){
   if (v instanceof Date && !isNaN(v)) return v;
-  if (v === '' || v == null) return null;
+  if (isNoResponse(v)) return null;
   if (typeof v === 'number'){
     const d = new Date(Math.round((v-25569)*86400*1000));
     return isNaN(d) ? null : d;
@@ -165,7 +201,7 @@ function parseDateVal(v){
 const TRUE_WORDS  = ['y','yes','true','1','met','pass','passed','on time','within sla','responded','complete','completed','positive','agree','easy','reopened','offered','handled','answered','abandoned','overflowed'];
 const FALSE_WORDS = ['n','no','false','0','miss','missed','breached','not met','fail','failed','negative','disagree'];
 function parseBool(v){
-  if (v === '' || v == null) return null;
+  if (isNoResponse(v)) return null;
   const s = String(v).trim().toLowerCase();
   if (TRUE_WORDS.includes(s)) return true;
   if (FALSE_WORDS.includes(s)) return false;
@@ -173,7 +209,7 @@ function parseBool(v){
   return null;
 }
 function parseNum(v){
-  if (v === '' || v == null) return null;
+  if (isNoResponse(v)) return null;
   const n = parseFloat(String(v).replace(/[, ]/g,''));
   return isNaN(n) ? null : n;
 }
@@ -184,12 +220,22 @@ function guessMapping(channel, headers){
   const used = new Set(), map = {};
   for (const def of defs){
     let found = '';
+    // 1) Exact header match (case-insensitive)
     for (const h of headers){ if(used.has(h)) continue;
       if (def.synonyms.includes(h.trim().toLowerCase())){ found=h; break; } }
+    // 2) Substring match — only for longer phrases so short tokens like
+    //    "csat" / "nps" / "ces" do not steal "CSAT Positive" etc.
+    //    Also allow whole-word matches for medium tokens (e.g. "opened").
     if (!found) for (const h of headers){ if(used.has(h)) continue;
-      if (def.synonyms.some(s=>h.trim().toLowerCase()===s)){ found=h; break; } }
-    if (!found) for (const h of headers){ if(used.has(h)) continue;
-      if (def.synonyms.some(s=>h.trim().toLowerCase().includes(s))){ found=h; break; } }
+      const hl=h.trim().toLowerCase();
+      if (def.synonyms.some(s=>{
+        if (s.length >= 10 && hl.includes(s)) return true;
+        if (s.length >= 5 && s.length < 10){
+          const re = new RegExp(`(?:^|[^a-z0-9])${s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?:$|[^a-z0-9])`);
+          return re.test(hl);
+        }
+        return false;
+      })){ found=h; break; } }
     if (found) used.add(found);
     map[def.key] = found;
   }
@@ -283,7 +329,10 @@ function normalizeRows(channel, rawRows, mapping){
       t.csatPositive= parseBool(get(row,'csatPositive'));
       t.csat        = parseNum(get(row,'csat'));
       t.nps         = parseNum(get(row,'nps'));
-      if (t.responded == null) t.responded = (t.cesPositive!=null || t.ces!=null || t.csatPositive!=null || t.csat!=null || t.nps!=null);
+      t.agentKnowledge = parseNum(get(row,'agentKnowledge'));
+      if (t.responded == null) {
+        t.responded = (t.cesPositive!=null || t.ces!=null || t.csatPositive!=null || t.csat!=null || t.nps!=null || t.agentKnowledge!=null);
+      }
 
       /* Voice of Customer category grouping (see VOC thresholds).
          Raw scores win when present; otherwise use pre-classified Y/N flags. */
@@ -302,6 +351,8 @@ function normalizeRows(channel, rawRows, mapping){
       } else t.csatBand = null;
 
       t.npsBand = classifyNps(t.nps);
+      /* Agent Knowledge uses the same 1–5 top-2 box as CSAT (4–5 positive). */
+      t.agentKnowledgeBand = t.agentKnowledge == null ? null : classifyCsat(t.agentKnowledge);
     }
     return t;
   }).filter(t => t.time instanceof Date && !isNaN(t.time));
@@ -373,6 +424,11 @@ function scoreCes(rows){
   if (!d.length) return null;
   return 100 * d.filter(r => r.cesBand === 'easy').length / d.length;
 }
+function scoreAgentKnowledge(rows){
+  const d = surveyRespondents(rows, 'agentKnowledgeBand');
+  if (!d.length) return null;
+  return 100 * d.filter(r => r.agentKnowledgeBand === 'satisfied').length / d.length;
+}
 function avgCes(rows){
   const d = rows.filter(r => r.responded === true && r.ces != null);
   if (!d.length) return null;
@@ -400,6 +456,14 @@ function cesDistribution(rows){
   return {
     easy: d.filter(r => r.cesBand === 'easy').length,
     other:d.filter(r => r.cesBand === 'not_easy').length,
+    responses: d.length,
+  };
+}
+function agentKnowledgeDistribution(rows){
+  const d = surveyRespondents(rows, 'agentKnowledgeBand');
+  return {
+    satisfied: d.filter(r => r.agentKnowledgeBand === 'satisfied').length,
+    other:     d.filter(r => r.agentKnowledgeBand === 'not_satisfied').length,
     responses: d.length,
   };
 }
@@ -480,6 +544,8 @@ const KPIS = [
     reduce: scoreCsat },
   { id:'survey_nps', channel:'survey', label:'Net Promoter Score (NPS)', unit:'% promoters − % detractors', format:'nps', higherBetter:true,
     reduce: scoreNps },
+  { id:'survey_agent_knowledge', channel:'survey', label:'Agent Knowledge %', unit:'positive (4–5) ÷ respondents', format:'pct', higherBetter:true, target:85,
+    reduce: scoreAgentKnowledge },
 ];
 
 const KPIS_BY_CHANNEL = channel => KPIS.filter(k=>k.channel===channel);
@@ -595,8 +661,9 @@ const API = {
   grainKey, grainLabel,
   parseDateVal, parseBool, parseNum,
   VOC, classifyNps, classifyCsat, classifyCes,
-  scoreNps, scoreCsat, scoreCes, avgCes,
-  npsDistribution, csatDistribution, cesDistribution,
+  scoreNps, scoreCsat, scoreCes, scoreAgentKnowledge, avgCes,
+  npsDistribution, csatDistribution, cesDistribution, agentKnowledgeDistribution,
+  isNoResponse,
 };
 root.KPI = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
