@@ -142,3 +142,42 @@ test('sample cases file loads end-to-end when present', () => {
 });
 
 console.log(`\n${passed} tests passed`);
+
+/* ---- chart value labels ---- */
+console.log('\nKPI charts');
+globalThis.KPI = KPI;
+const KC = require('../src/kpi-charts.js');
+let chartPassed = 0;
+function ctest(name, fn) {
+  try { fn(); chartPassed++; console.log('  ✓', name); }
+  catch (e) { console.error('  ✗', name); console.error('   ', e.message); process.exitCode = 1; }
+}
+
+ctest('bar chart includes on-mark value labels', () => {
+  const kpi = Object.assign({}, KPI.KPI_BY_ID('cases_offered'), { target: 20 });
+  const view = {
+    headline: 25,
+    trend: { grain: 'monthly', labels: ['2025-01', '2025-02', '2025-03'], values: [10, 20, 25] },
+    breakdowns: {},
+  };
+  const svg = KC.chartSVG(kpi, view, 'bar', 320, 168, {});
+  assert.match(svg, /class="vlab"/);
+  assert.match(svg, />10</);
+  assert.match(svg, />25</);
+  assert.match(svg, /tgt/);
+});
+
+ctest('donut composition legend includes segment values', () => {
+  const kpi = KPI.KPI_BY_ID('cases_offered');
+  const view = {
+    headline: 30,
+    trend: { grain: 'monthly', labels: ['2025-01'], values: [30] },
+    breakdowns: { platformType: { labels: ['A', 'B'], values: [18, 12] } },
+  };
+  const svg = KC.chartSVG(kpi, view, 'donut', 320, 168, { comp: view.breakdowns.platformType });
+  assert.match(svg, /A · 18/);
+  assert.match(svg, /B · 12/);
+  assert.match(svg, /\(60%\)/);
+});
+
+console.log(`\n${chartPassed} chart tests passed`);

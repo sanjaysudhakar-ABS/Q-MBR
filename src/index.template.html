@@ -136,20 +136,25 @@ button,input,select{font-family:var(--font);}
 .tile .tval small.good{color:var(--good);} .tile .tval small.bad{color:var(--below);} .tile .tval small.flat{color:var(--muted);}
 .tile .submetric{margin-top:6px;font-size:11px;color:var(--muted);}
 .tile .submetric b{color:var(--ink);font-family:var(--mono);font-weight:600;}
-.tile .chart{margin-top:8px;position:relative;min-height:150px;}
+.tile .chart{margin-top:8px;position:relative;min-height:168px;}
 .tile .chart.nodata{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--faint);font-size:12px;border:1px dashed var(--border);border-radius:9px;padding:12px;}
 .tfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
 .ctype{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;}
 .ctype button{border:none;background:#fff;color:var(--muted);padding:6px 9px;cursor:pointer;border-right:1px solid var(--border);display:inline-flex;align-items:center;}
 .ctype button:last-child{border-right:none;} .ctype button.on{background:var(--teal);color:#fff;}
 .ctype button svg{width:14px;height:14px;display:block;}
-.tright{display:flex;align-items:center;gap:8px;}
+.tright{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
 .status{font-size:10px;font-weight:700;padding:2.5px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;}
 .status .sd{width:6px;height:6px;border-radius:50%;}
 .status.good{color:var(--good);background:var(--goodBg);} .status.good .sd{background:var(--good);}
 .status.watch{color:var(--watch);background:var(--watchBg);} .status.watch .sd{background:var(--watch);}
 .status.below{color:var(--below);background:var(--belowBg);} .status.below .sd{background:var(--below);}
 .status.none{color:var(--muted);background:#EEEBE3;} .status.none .sd{background:var(--muted);}
+.tgt{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--muted);background:#F7F5F0;border:1px solid var(--border);border-radius:7px;padding:3px 6px 3px 8px;}
+.tgt span{letter-spacing:.02em;}
+.tgt-input{width:52px;border:none;background:transparent;color:var(--ink);font-size:11px;font-weight:700;font-family:var(--mono);padding:2px 0;text-align:right;}
+.tgt-input:focus{outline:none;}
+.tgt-input::placeholder{color:var(--faint);font-weight:600;}
 .pngbtn{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:7px;padding:5px 8px;font-size:11px;font-weight:600;cursor:pointer;}
 .pngbtn:hover{border-color:var(--teal);color:var(--teal);}
 

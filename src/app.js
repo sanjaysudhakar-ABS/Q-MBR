@@ -5,9 +5,9 @@
    Loads Cases / Surveys / Calls / Chats exports (CSV or XLSX), computes all
    metrics with kpi.js at the selected grain + drill filters, and renders one
    interactive tile per metric: switchable chart type, hover values, target
-   status, and per-metric PNG export. Editable column-mapping panel on upload
-   (per-field dropdowns, unmapped/unrecognized highlights, Edit mapping button)
-   and channel coverage chips for what is loaded.
+   status, and per-metric PNG export. Charts show on-mark values; each tile
+   has an editable Target field (persisted locally). Editable column-mapping
+   panel on upload and channel coverage chips for what is loaded.
 ============================================================================ */
 const KPI = window.KPI, KC = window.KPICharts;
 
@@ -57,10 +57,77 @@ const S = {
   win:{},
   options:{ platformType:[], issueType:[], issueSubType:[] },
   mappings:{},
+  targets:{},
   search:'',
 };
 const WINDOW = { daily:30, weekly:16, monthly:12, quarterly:8, annual:5 };
+const TARGETS_KEY='q-mbr-kpi-targets';
+const CHART_W=320, CHART_H=168;
 KPI.KPIS.forEach(k=>{ S.types[k.id]=defaultType(k); });
+
+function loadTargets(){
+  try{
+    const raw=localStorage.getItem(TARGETS_KEY);
+    S.targets = raw ? (JSON.parse(raw)||{}) : {};
+  }catch(e){ S.targets={}; }
+}
+function saveTargets(){
+  try{ localStorage.setItem(TARGETS_KEY, JSON.stringify(S.targets)); }catch(e){}
+}
+/* Effective target: explicit override (incl. null = cleared) else catalog default. */
+function effectiveTarget(kpi){
+  if(Object.prototype.hasOwnProperty.call(S.targets, kpi.id)) return S.targets[kpi.id];
+  return kpi.target==null ? null : kpi.target;
+}
+function effectiveKpi(kpi){
+  return Object.assign({}, kpi, { target: effectiveTarget(kpi) });
+}
+function formatTargetDisplay(kpi, t){
+  if(t==null) return '';
+  if(kpi.format==='pct') return String(Math.round(t*10)/10);
+  if(kpi.format==='hms'){
+    const s=Math.round(t), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+    return h>0 ? `${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}` : `${m}:${String(ss).padStart(2,'0')}`;
+  }
+  if(kpi.format==='nps') return String(Math.round(t));
+  if(kpi.format==='int') return String(Math.round(t));
+  return String(Math.round(t*10)/10);
+}
+function parseTargetInput(kpi, raw){
+  const s=String(raw==null?'':raw).trim();
+  if(!s) return { ok:true, value:null };
+  if(kpi.format==='hms'){
+    if(/^\d+:\d{1,2}(:\d{1,2})?$/.test(s)){
+      const parts=s.split(':').map(Number);
+      let sec=0;
+      if(parts.length===3) sec=parts[0]*3600+parts[1]*60+parts[2];
+      else sec=parts[0]*60+parts[1];
+      return { ok:true, value:sec };
+    }
+    const n=parseFloat(s.replace(/,/g,''));
+    if(isNaN(n) || n<0) return { ok:false };
+    return { ok:true, value:n }; // treat bare number as seconds
+  }
+  const n=parseFloat(s.replace(/[%+,]/g,''));
+  if(isNaN(n)) return { ok:false };
+  return { ok:true, value:n };
+}
+function setKpiTarget(id, raw){
+  const kpi=KPI.KPI_BY_ID(id); if(!kpi) return false;
+  const parsed=parseTargetInput(kpi, raw);
+  if(!parsed.ok){ setStatus(`Invalid target for ${kpi.label}.`, true); return false; }
+  if(parsed.value==null) S.targets[id]=null;
+  else S.targets[id]=parsed.value;
+  saveTargets();
+  return true;
+}
+function targetPlaceholder(kpi){
+  if(kpi.format==='pct') return '%';
+  if(kpi.format==='hms') return 'm:ss';
+  if(kpi.format==='hours') return 'h';
+  if(kpi.format==='days') return 'd';
+  return '—';
+}
 
 /* Board shows 31 tiles; return rate is nested under Reopened. */
 const BOARD_IDS = KPI.KPIS.filter(k => k.id !== 'cases_return_rate').map(k => k.id);
@@ -235,9 +302,11 @@ function delta(kpi, view){
   return {cls: Math.abs(d)<0.15?'flat':(imp?'good':'bad'), txt:`${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(1)}% vs prior`};
 }
 function statusOf(kpi, view){
-  if(kpi.target==null || view.headline==null) return {cls:'none', txt:'No target'};
-  const meets=kpi.higherBetter ? view.headline>=kpi.target : view.headline<=kpi.target;
-  const near =kpi.higherBetter ? view.headline>=kpi.target*0.97 : view.headline<=kpi.target*1.05;
+  const ek=effectiveKpi(kpi);
+  if(ek.target==null || view.headline==null) return {cls:'none', txt:'No target'};
+  if(ek.higherBetter==null) return {cls:'none', txt:'Target '+KPI.formatValue(ek, ek.target)};
+  const meets=ek.higherBetter ? view.headline>=ek.target : view.headline<=ek.target;
+  const near =ek.higherBetter ? view.headline>=ek.target*0.97 : view.headline<=ek.target*1.05;
   return meets?{cls:'good',txt:'On target'}:near?{cls:'watch',txt:'Watch'}:{cls:'below',txt:'Below target'};
 }
 function donutOpts(kpi, view){
@@ -274,21 +343,30 @@ function matchesSearch(kpi){
 }
 
 function tileHTML(kpi){
+  const ek=effectiveKpi(kpi);
   const view=viewFor(kpi), type=S.types[kpi.id];
   const d=delta(kpi,view), st=statusOf(kpi,view);
   const val = view.headline==null ? '—' : KPI.formatValue(kpi, view.headline);
   const types=TYPES.map(([t,l])=>`<button data-t="${t}" class="${type===t?'on':''}" title="${l} chart" aria-label="${l} chart">${ICON[t]}</button>`).join('');
   let sub='';
   if(kpi.id==='cases_reopened'){
-    const rr=viewFor(KPI.KPI_BY_ID('cases_return_rate'));
-    if(rr && rr.headline!=null) sub=`<div class="submetric">Return rate <b>${esc(KPI.formatValue(KPI.KPI_BY_ID('cases_return_rate'), rr.headline))}</b></div>`;
+    const rrK=KPI.KPI_BY_ID('cases_return_rate');
+    const rr=viewFor(rrK);
+    if(rr && rr.headline!=null) sub=`<div class="submetric">Return rate <b>${esc(KPI.formatValue(rrK, rr.headline))}</b></div>`;
   }
+  const tgtVal=formatTargetDisplay(kpi, ek.target);
+  const defTxt=kpi.target==null?'none':formatTargetDisplay(kpi,kpi.target);
+  const tgtTitle=`Set target for this metric (catalog default: ${defTxt}). Clear to remove.`;
   return `<div class="tile" data-id="${kpi.id}">
     <div class="thead"><div><div class="tname">${esc(kpi.label)}</div><div class="tdef">${esc(DEF[kpi.id]||kpi.unit||'')}</div>${sub}</div>
       <div class="tval">${esc(val)}<small class="${d.cls}">${d.txt}</small></div></div>
-    <div class="chart">${KC.chartSVG(kpi, view, type, 320, 150, donutOpts(kpi,view))}</div>
+    <div class="chart">${KC.chartSVG(ek, view, type, CHART_W, CHART_H, donutOpts(kpi,view))}</div>
     <div class="tfoot"><div class="ctype">${types}</div>
-      <div class="tright"><span class="status ${st.cls}"><span class="sd"></span>${st.txt}</span>
+      <div class="tright">
+        <label class="tgt" title="${esc(tgtTitle)}"><span>Target</span>
+          <input class="tgt-input" type="text" inputmode="decimal" data-id="${esc(kpi.id)}" value="${esc(tgtVal)}" placeholder="${esc(targetPlaceholder(kpi))}" aria-label="Target for ${esc(kpi.label)}"/>
+        </label>
+        <span class="status ${st.cls}"><span class="sd"></span>${st.txt}</span>
         <button class="pngbtn" title="Download this metric as PNG">PNG</button></div></div>
   </div>`;
 }
@@ -336,9 +414,20 @@ function renderBoard(){
   }
 }
 function rerenderTile(tile){
-  const kpi=KPI.KPI_BY_ID(tile.dataset.id), view=viewFor(kpi), type=S.types[kpi.id];
-  tile.querySelector('.chart').innerHTML=KC.chartSVG(kpi, view, type, 320, 150, donutOpts(kpi,view));
+  const kpi=KPI.KPI_BY_ID(tile.dataset.id), ek=effectiveKpi(kpi), view=viewFor(kpi), type=S.types[kpi.id];
+  tile.querySelector('.chart').innerHTML=KC.chartSVG(ek, view, type, CHART_W, CHART_H, donutOpts(kpi,view));
   tile.querySelectorAll('.ctype button').forEach(b=>b.classList.toggle('on', b.dataset.t===type));
+  const st=statusOf(kpi,view);
+  const statusEl=tile.querySelector('.status');
+  if(statusEl){ statusEl.className='status '+st.cls; statusEl.innerHTML=`<span class="sd"></span>${st.txt}`; }
+}
+function refreshTile(id){
+  const tile=document.querySelector(`.tile[data-id="${id}"]`);
+  if(!tile || tile.classList.contains('empty')) return;
+  const kpi=KPI.KPI_BY_ID(id);
+  const next=document.createElement('div');
+  next.innerHTML=tileHTML(kpi);
+  tile.replaceWith(next.firstElementChild);
 }
 
 /* ---------- chrome ---------- */
@@ -354,7 +443,8 @@ function renderSummary(){
   if(!GROUP_ORDER.some(hasData)){ el.hidden=true; el.innerHTML=''; return; }
   let good=0, watch=0, below=0, tracked=0;
   BOARD_IDS.forEach(id=>{
-    const kpi=KPI.KPI_BY_ID(id); if(!hasData(kpi.channel) || kpi.target==null) return;
+    const kpi=KPI.KPI_BY_ID(id); if(!hasData(kpi.channel) || effectiveTarget(kpi)==null) return;
+    if(kpi.higherBetter==null) return;
     const st=statusOf(kpi, viewFor(kpi)); tracked++;
     if(st.cls==='good') good++; else if(st.cls==='watch') watch++; else if(st.cls==='below') below++;
   });
@@ -424,8 +514,8 @@ function openMappingEditor(){
 }
 
 function pngFor(kpi){
-  const view=viewFor(kpi), type=S.types[kpi.id];
-  KC.exportPNG(kpi, view, type, {
+  const ek=effectiveKpi(kpi), view=viewFor(kpi), type=S.types[kpi.id];
+  KC.exportPNG(ek, view, type, {
     delta:delta(kpi,view), status:statusOf(kpi,view), opts:donutOpts(kpi,view),
     sub: DEF[kpi.id]||kpi.unit,
     footer:`${filterLabel()} · ${CH[kpi.channel].source} · ${period(view)} · ${grainLabel()}`,
@@ -478,6 +568,14 @@ function wire(){
     const png=e.target.closest('.pngbtn');
     if(png){ pngFor(KPI.KPI_BY_ID(e.target.closest('.tile').dataset.id)); }
   });
+  document.getElementById('board').addEventListener('change',e=>{
+    const inp=e.target.closest('input.tgt-input'); if(!inp) return;
+    applyTargetInput(inp);
+  });
+  document.getElementById('board').addEventListener('keydown',e=>{
+    const inp=e.target.closest('input.tgt-input'); if(!inp) return;
+    if(e.key==='Enter'){ e.preventDefault(); inp.blur(); }
+  });
   document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
     ['board','catalog'].forEach(v=>document.getElementById('view-'+v).hidden=(v!==t.dataset.view));
@@ -493,13 +591,35 @@ function setStatus(msg,err){ const el=document.getElementById('load-status'); if
 function setBusy(on){ const el=document.getElementById('busy'); if(el) el.classList.toggle('on', !!on); }
 
 /* ---------- catalog ---------- */
+function applyTargetInput(inp){
+  const id=inp.dataset.id;
+  if(!setKpiTarget(id, inp.value)){
+    const kpi=KPI.KPI_BY_ID(id);
+    inp.value=formatTargetDisplay(kpi, effectiveTarget(kpi));
+    return;
+  }
+  const kpi=KPI.KPI_BY_ID(id);
+  inp.value=formatTargetDisplay(kpi, effectiveTarget(kpi));
+  refreshTile(id);
+  renderSummary();
+  renderCatalog();
+  setStatus(`Target updated for ${kpi.label}.`);
+}
+
 function renderCatalog(){
   const body=document.getElementById('cat-body'); if(!body) return;
   const cnt=document.getElementById('cat-count');
   if(cnt) cnt.textContent=`${BOARD_IDS.length} board metrics · ${KPI.KPIS.length} in catalog`;
   const outFmt={int:'Number',pct:'Percentage',hms:'Time (hh:mm:ss)',hours:'Hours',days:'Days',decimal:'Count',nps:'Score'};
   body.innerHTML=KPI.KPIS.map(k=>{
-    const tgt = k.target==null ? '—' : (k.format==='pct'||k.format==='nps' ? k.target+(k.format==='pct'?'%':'') : String(k.target));
+    const t=effectiveTarget(k);
+    let tgt='—';
+    if(t!=null){
+      if(k.format==='pct') tgt=t+'%';
+      else if(k.format==='nps') tgt=String(Math.round(t));
+      else tgt=KPI.formatValue(k, t);
+      if(Object.prototype.hasOwnProperty.call(S.targets, k.id)) tgt += ' · custom';
+    }
     return `<tr>
     <td><b>${esc(k.label)}</b></td><td><span class="chip ${k.channel}">${k.channel==='survey'?'Voice of Customer':CH[k.channel].label}</span></td>
     <td class="def">${esc(DEF[k.id]||'')}</td><td class="unit">${esc(CH[k.channel].source)}</td>
@@ -508,8 +628,8 @@ function renderCatalog(){
   }).join('');
 }
 
-function init(){ wire(); renderCatalog(); renderChannelBar(); updateEditMappingBtn(); recompute(); }
+function init(){ loadTargets(); wire(); renderCatalog(); renderChannelBar(); updateEditMappingBtn(); recompute(); }
 if(typeof window!=='undefined'){
-  window.APP={S,recompute,loadSample,clearData,openMappingEditor,updateFieldMapping,resetChannelMapping};
+  window.APP={S,recompute,loadSample,clearData,openMappingEditor,updateFieldMapping,resetChannelMapping,setKpiTarget,effectiveTarget};
   window.addEventListener('DOMContentLoaded', init);
 }

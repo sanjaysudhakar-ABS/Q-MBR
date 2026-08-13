@@ -9,10 +9,12 @@ _use_ it, and no data leaves the machine.
 Each metric is its own tile:
 
 - **A chart per metric**, with a per-tile type switcher — **Bar / Line / Area /
-  Donut**. Trends show the recent window at the selected grain with target
-  reference lines; donuts show composition (platform / issue mix for counts, NPS
-  bands, or a radial gauge).
+  Donut**. Trends show the recent window at the selected grain with **on-mark
+  values** and target reference lines; donuts show composition values (platform /
+  issue mix for counts, NPS bands, or a radial gauge).
 - **Headline value**, delta vs. the prior period, and a **target status** chip.
+- **Editable Target** on every tile — overrides the catalog default, drawn on the
+  chart, and saved in the browser (`localStorage`).
 - **Filters** for Platform, Issue Type, and Issue Sub-Type — plus metric search.
 - **Editable column mapping** after every upload — per-field dropdowns, highlighted
   unmapped / unrecognized columns, and an **Edit mapping** button to reopen anytime.
